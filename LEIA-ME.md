@@ -22,5 +22,5 @@ Adicionar música (Python = `.venv\Scripts\python.exe`):
 Site (Vercel, projeto `estudio-cordas`; músicas no Blob privado):
 - Enviar músicas: `npx vercel env pull .env.local --yes` e `node --env-file=.env.local site/enviar.mjs [pasta]`
 - Convites: `node site/convidar.mjs Nome` (ou `--tirar Nome`), depois `npx vercel deploy --prod`. Códigos em `~/.segredos/estudio-cordas-convites.json`.
-- Publicar o jogo: `npx vercel deploy --prod`
+- Editar sempre no PC (localhost:7780). O site só muda quando o Francisco pedir para publicar: `npx vercel deploy --prod`
 - Falta: adicionar música pela tela.
