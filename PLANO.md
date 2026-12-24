@@ -60,3 +60,10 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - [x] Primeira música enviada
 - [ ] Francisco testar com a pedaleira no site
 - [ ] Limpar a cópia local depois que ele aprovar o site (envio: `site/enviar.mjs`)
+
+## Carreira (pedido em 24/12/2026)
+- 25 a 30 músicas em blocos de 5, da mais fácil para a mais difícil. O bloco seguinte só libera depois de passar todas as 5.
+- Em aberto: nota para passar, carreira separada de baixo e guitarra, o que acontece ao errar demais, nomes dos blocos.
+- [ ] Lista de músicas (Francisco)
+- [ ] Carreira no jogo local, testada com a música atual
+- [ ] Tabs, separação e conferência, um bloco por vez
