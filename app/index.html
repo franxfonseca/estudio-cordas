@@ -43,9 +43,12 @@ label{display:flex;gap:10px;align-items:center}
 #fim h2{margin:0 0 14px;font-size:54px;font-weight:300;line-height:1.05}#fim p{margin:7px 0;color:#c4c4c4}#fim div{display:flex;gap:26px;margin-top:26px}
 @media (prefers-reduced-motion:reduce){#placar .sobe{animation:none}}
 </style><link rel="stylesheet" href="/menu.css">
-<main id="inicio" class="tela"><canvas id="cordas"></canvas><h1>Estúdio de Cordas</h1><nav id="menu"></nav></main>
+<canvas id="cena" aria-hidden="true"></canvas>
+<main id="titulo" class="tela"><h1>Estúdio de Cordas</h1><button id="start">Aperte Enter</button></main>
+<main id="inicio" class="tela" hidden><nav id="menu"></nav><p id="diz"></p></main>
 <main id="carreira" class="tela" hidden></main><main id="tplacar" class="tela" hidden></main><main id="stats" class="tela" hidden></main><main id="opcoes" class="tela" hidden></main>
 <main id="lib" class="tela" hidden><div id="lista"></div></main>
+<div id="dicas"></div><div id="cortina" aria-hidden="true"></div>
 <div id="jogo" hidden><canvas id="c"></canvas>
 <div id="topo"><div><b id="nome"></b><span id="partes"></span></div>
 <div class="acoes"><button id="voltar">Voltar</button><button id="btreino">Treino</button><button id="bsom">Som</button><button id="bajustes">Ajustes</button><button id="ouvir" class="on">Conectar instrumento</button><button id="play" class="cheio">Tocar</button></div></div>
@@ -64,6 +67,7 @@ label{display:flex;gap:10px;align-items:center}
 <label title="Só a pontuação, além do ajuste da tab. Aumente se você toca certo e o jogo diz atrasado">Escuta <input id="lat" type="range" min="-100" max="300" step="5"><span id="latv"></span></label>
 <label title="Quanto antes ou depois do momento exato a nota ainda vale">Tolerância <input id="tol" type="range" min="80" max="350" step="10"><span id="tolv"></span></label><hr>
 <label title="Cada saída guarda o seu próprio ajuste de Tab">Som sai em <select id="sai"><option value="">Padrão do Windows</option></select></label>
+<label id="lsm" title="Cordas e acordes ao andar pelos menus">Sons do menu <input id="sm" type="checkbox"></label>
 <label id="lent" hidden>Instrumento <select id="ent"></select></label>
 <label>Sinal <div id="nivel"><i></i></div><b id="nota" style="width:34px;text-align:right"></b></label></div>
 <div id="msg"></div></div>
@@ -99,17 +103,17 @@ async function biblioteca(){
   const l=(await rs.json()).filter(liberada),d=cria('div','m');if(SITE)await verPlacar().catch(()=>{});if(vb!==verBib)return;
   if(!l.length){$('lista').textContent='Nenhuma música ainda.';return}
   const m=l.find(x=>x.pasta===escolhida)||l[0],info=await fetch(url(m,'musica.json')).then(r=>r.ok?r.json():{}).catch(()=>({}));
-  const capa=cria('canvas','capa');capa.width=capa.height=900;if(info.onda)zigue(capa.getContext('2d'),900,900,info.onda);
-  const lado=cria('div');lado.append(cria('h2','',m.nome),cria('div','art',info.artista||''));
+  const capa=cria('canvas','capa');capa.width=capa.height=900;capa.style.background=corDaMusica(m.pasta);if(info.onda)zigue(capa.getContext('2d'),900,900,info.onda);
+  const lado=cria('div','folha');lado.append(cria('h2','',m.nome),cria('div','art',info.artista||''));
   let q=m.partes.find(x=>x.id===guarda('parte:'+m.pasta))||m.partes[0];
   const linhas=m.partes.map(x=>{const rec=guarda('rec:'+m.pasta+':'+x.id),pt=guarda('pts:'+m.pasta+':'+x.id),b=cria('button','q'+(SITE?' site':'')+(x===q?' on':''));
     const o=ordem(m.pasta+'/'+x.id),meu=o.find(e=>e[0]===eu)?.[1];
     b.append(cria('span','',rotulo(m,x)),...SITE?[cria('span','',meu?mil(meu.pts):'Sem pontuação'),cria('span','',o[0]?'1º '+o[0][0]+', '+mil(o[0][1].pts):'')]:[cria('span','',rec?rec+'%':'Sem recorde'),cria('span','',pt?mil(+pt)+' pontos':'')]);
-    b.onclick=()=>{q=x;guarda('parte:'+m.pasta,x.id);linhas.forEach(y=>y.classList.toggle('on',y===b))};b.ondblclick=()=>vai(false);return b});
+    b.onclick=()=>{if(q!==x)dedilha(1);q=x;guarda('parte:'+m.pasta,x.id);linhas.forEach(y=>y.classList.toggle('on',y===b))};b.ondblclick=()=>vai(false);return b});
   const vai=async tr=>{vel=1;treino=null;guarda('parte:'+m.pasta,q.id);jogar(m,q.id);if(tr)painel('treino',true)};
   const acao=cria('div','acao'),a=cria('button','cheio','Tocar'),b=cria('button','','Treinar');a.onclick=()=>vai(false);b.onclick=()=>vai(true);acao.append(a);if(TREINO)acao.append(b);
   lado.append(...linhas,acao);d.append(capa,lado);
-  const outras=cria('div');outras.id='outras';if(l.length>1)outras.append(...l.map(x=>{const b=cria('button',x===m?'on':'',x.nome);b.onclick=()=>{escolhida=x.pasta;guarda('musica',x.pasta);biblioteca()};return b}));
+  const outras=cria('div');outras.id='outras';if(l.length>1)outras.append(...l.map(x=>{const b=cria('button',x===m?'on':'',x.nome);b.onclick=()=>{escolhida=x.pasta;guarda('musica',x.pasta);dedilha(1);biblioteca()};return b}));
   $('lista').replaceChildren(d,outras);
 }
 // um painel aberto por vez
@@ -132,6 +136,7 @@ async function som(nome){
   const ks=Object.keys(sons);if(ks.length>5)delete sons[ks[0]];return sons[k]=b;
 }
 async function abrir(m,id,doInicio){
+  Cena.liga(false);$('cena').classList.add('fora');$('dicas').hidden=true;
   const p=++pedido,t=musica===m&&!doInicio?agora():0;if(tocando)parar();audio();ac.resume();
   musica=m;parte=m.partes.find(q=>q.id===id);modo=parte.inst;for(const x of document.querySelectorAll('.tela'))x.hidden=true;$('jogo').hidden=false;$('fim').hidden=true;$('treino').hidden=$('ajustes').hidden=true;$('nome').textContent=m.nome;$('play').disabled=true;$('play').textContent='Carregando';
   $('partes').replaceChildren(...m.partes.map(q=>{const b=document.createElement('button');b.textContent=rotulo(m,q);b.className=q===parte?'on':'';b.onclick=()=>{if(q!==parte)abrir(m,q.id)};return b}));
@@ -449,4 +454,4 @@ function quadro(){
   for(const [n,consome] of acertos)estouro(n,n.vai&&t>n.vai.ini&&t<n.vai.t?rampa(n.vai,(t-n.vai.ini)/(n.vai.t-n.vai.ini),0):p(n.c,0,n.f),agoraMs-n.g.fx,consome,cabeca);
 }
 quadro();
-</script><script src="/carreira.js"></script><script src="/menu.js"></script></html>
+</script><script src="/cena.js"></script><script src="/carreira.js"></script><script src="/menu.js"></script></html>
