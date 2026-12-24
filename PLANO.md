@@ -54,6 +54,7 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - Nada de infraestrutura do trabalho (Grifo) neste projeto.
 - [x] Código no GitHub privado, sem músicas nem tabs
 - [ ] Contas da Vercel e da Cloudflare (Francisco)
-- [ ] Login e links temporários para os arquivos do R2
+- [ ] Link de convite por pessoa, com nome (sem tela de login), e links temporários para os arquivos do R2
+- [ ] Placar coletivo: maior pontuação por música e por parte, entre os convidados
 - [ ] Enviar a primeira música e testar com a pedaleira no site
 - [ ] Importador envia para o R2 e limpa a cópia local
