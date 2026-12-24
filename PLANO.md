@@ -63,7 +63,9 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 
 ## Carreira (pedido em 24/12/2026)
 - 25 a 30 músicas em blocos de 5, da mais fácil para a mais difícil. O bloco seguinte só libera depois de passar todas as 5.
-- Em aberto: nota para passar, carreira separada de baixo e guitarra, o que acontece ao errar demais, nomes dos blocos.
+- Passar: música inteira, 70% das notas, tolerância até 150 ms. Estrelas: 70% = 3, 85% = 4, 95% = 5. Baixo e guitarra são carreiras separadas. Errar muito não para a música.
+- Lugares: Garagem, Bar da esquina, Casa de show, Teatro, Arena, Festival (`app/carreira.js`).
+- [x] Menu de cordas, Carreira, Tocar livre, Placar, Estatísticas e Opções (`app/menu.js`), só no PC; o site ainda não foi atualizado
 - [ ] Lista de músicas (Francisco)
-- [ ] Carreira no jogo local, testada com a música atual
+- [x] Carreira no jogo local, testada com a música atual
 - [ ] Tabs, separação e conferência, um bloco por vez

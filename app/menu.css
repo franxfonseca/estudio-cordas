@@ -1,0 +1,41 @@
+/* telas fora do jogo: menu de cordas, carreira, placar, estatisticas e opcoes */
+.tela{height:100vh;overflow:auto;padding:6vh 7vw}
+.cab{display:flex;align-items:baseline;gap:34px;margin-bottom:6vh}
+.cab h1,#lib .cab h1{font-size:clamp(34px,3.4vw,60px);font-weight:300;line-height:1;margin:0;margin-right:auto}
+.cab button{font-size:18px}
+#inicio{padding:0;overflow:hidden;position:relative}
+#cordas{position:absolute;inset:0;width:100%;height:100%}
+#inicio h1{position:absolute;left:7vw;top:7vh;margin:0;font-size:28px;font-weight:300}
+#menu{position:absolute;left:7vw;right:7vw;top:21vh;bottom:9vh;display:flex;flex-direction:column;justify-content:space-between}
+#menu button{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;padding:0;text-align:left;color:#7d7d7d;outline:0}
+#menu b{font-weight:300;font-size:clamp(38px,8vh,92px);line-height:1.1}
+#menu span{font-size:20px;color:#c4c4c4;opacity:0}
+#menu .on{color:#fff}#menu .on span{opacity:1}
+.car{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:7vw;align-items:start}
+.lugar{margin-bottom:5vh}.lugar canvas{width:100%;height:54px;display:block}
+.lugar h2{display:flex;justify-content:space-between;align-items:baseline;margin:0;font-size:30px;font-weight:300}.lugar h2 span{font-size:16px;color:var(--cinza)}
+.lugar.preso h2{color:#6b6b6b}.lugar.preso{margin-bottom:0;padding:15px 0;border-top:1px solid #222}.lugar.preso h2{font-size:24px}.lugar p{margin:14px 0 0;color:var(--cinza)}
+.faixa{display:grid;grid-template-columns:minmax(0,1fr) 104px 92px;gap:20px;align-items:baseline;width:100%;text-align:left;border:0;border-bottom:1px solid #222;padding:13px 0;font-size:21px}
+.faixa small{font-size:15px;color:var(--cinza);margin-left:14px}.faixa span:last-child{text-align:right;font-size:17px}
+.lugar .faixa.on{border-bottom:2px solid var(--cor);padding-bottom:12px}
+.est{letter-spacing:3px;font-size:17px;color:#3c3c3c;white-space:nowrap}.est i{font-style:normal;color:#fff}
+.ficha{position:sticky;top:0}.ficha canvas{width:100%;aspect-ratio:16/10;display:block;background:#0c0c0c}
+.ficha h2{font-size:clamp(30px,2.7vw,50px);font-weight:300;line-height:1.1;margin:24px 0 4px}.ficha p{margin:0 0 14px;color:var(--cinza);font-size:18px}
+.ficha .est{font-size:28px}.ficha .linha{display:flex;flex-wrap:wrap;gap:8px 24px;margin:18px 0;font-size:17px}
+.ficha .cheio{font-size:20px;padding:11px 34px;margin-top:8px}
+.duas{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:7vw;align-items:start}
+.duas h2,#tplacar h2{font-size:20px;font-weight:400;color:var(--cinza);margin:0 0 18px}
+.porcorda{display:grid;grid-template-columns:30px minmax(0,1fr) 70px;gap:16px;align-items:center;font-size:20px;height:58px}.porcorda span:last-child{text-align:right}
+.porcorda canvas{width:100%;height:46px;display:block}
+.dado{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #222;padding:13px 0;font-size:18px;color:var(--cinza)}.dado b{color:#fff;font-weight:400;text-align:right}
+.vazio{font-size:24px;font-weight:300;line-height:1.5;color:#c4c4c4;max-width:640px}
+.pos{display:grid;grid-template-columns:56px minmax(0,1fr) 120px 80px 130px;gap:18px;align-items:baseline;border-top:1px solid #222;padding:14px 0;font-size:21px;color:#b5b5b5}
+.pos span:nth-child(n+4){text-align:right}.pos.eu,.pos:first-of-type{color:#fff}.pos:first-of-type{font-size:32px;font-weight:300}
+#escolha{display:flex;flex-wrap:wrap;gap:8px 30px;margin-bottom:5vh;font-size:18px}
+#opcoes .painel{position:static;width:min(860px,100%);max-height:none;background:none;border:0;padding:0;font-size:19px;gap:0}
+#opcoes .painel hr{display:none}#opcoes .painel label{display:grid;grid-template-columns:190px minmax(0,300px) 80px;gap:4px 28px;border-top:1px solid #222;padding:17px 0;justify-content:start}
+#opcoes .painel label:has(#nivel),#opcoes .painel #lent{display:none}
+#opcoes .painel input[type=range]{width:100%;margin:0}#opcoes .painel select{max-width:300px}#opcoes .painel label>span{width:auto}
+#opcoes .painel label[title]::after{content:attr(title);grid-column:2/4;font-size:15px;line-height:1.45;color:var(--cinza)}
+#fim .est{display:block;font-size:30px;margin:2px 0 6px}#fim .passou{color:#fff;font-size:20px}
+@media (max-width:1000px){.car,.duas{grid-template-columns:1fr}.ficha{position:static}}
