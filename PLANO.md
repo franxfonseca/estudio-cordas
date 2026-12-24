@@ -1,0 +1,59 @@
+# Plano do Estúdio de Cordas
+
+Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. O plano muda conforme ele for intervindo, principalmente no visual.
+
+## 1. Fechar a primeira música
+- [ ] Francisco: testar o painel Som com a pedaleira real
+- [x] Francisco: testar o baixo real
+- [ ] Francisco: testar treino, recordes e troca de guitarra tocando
+- [ ] Francisco: conferir se as seções estão no lugar certo
+- [x] Claude: conferir as seções pela gravação (batem com as mudanças da banda)
+- [x] Claude: medir o FxSound: ele atrasa o som uns 70 ms até a TV; o resto dos 275 ms ainda não tem causa confirmada
+- [x] Claude: o jogo lembra a saída de som e guarda um ajuste da tab pra cada uma
+- [ ] Francisco: tocar com a saída direta na TV, sem FxSound, e ver em quantos ms fica
+- [ ] Claude: corrigir o que aparecer nesses testes
+
+## 2. Visual (a etapa principal, no "high usage")
+- [x] Estilo escolhido entre 3: **Onda** (preto, corda vibrando). A onda no fundo saiu: poluía a saída das notas
+- [x] Faixa da música na vertical, à direita, enchendo de baixo pra cima
+- [x] Corda acertada ondula: larga e alta na E grave, curta e rápida na E aguda
+- [x] Cores das cordas: E verde, A vermelho, D amarelo, G azul, B laranja, E roxo
+- [x] Duas visões aprovadas: "Braço" (a original, notas vindo do fundo) e "Tab deitada". A pista estilo Guitar Hero foi testada e recusada
+- [x] Nota longa segurada fica mais vibrante, com pontas arredondadas
+- [x] Pontos e multiplicador até x4 (sobe a cada 5 seguidas, volta ao início no erro)
+- [x] Tolerância de tempo ajustável (padrão ±150 ms, pro erro aparecer perto da nota)
+- [x] Hammer-on, pull-off e slide na tela (nota vazada = não palhete)
+- [x] Braço e Tab deitada no estilo Onda
+- [x] Acerto: zoom sem fogo, com a nota longa sendo consumida
+- [x] Erro: tranco leve na tela, e a corda errada treme e fica cinza por um instante
+- [x] Corda sem nota há 10 s fica cinza, e a cor volta quando a próxima nota dela aparece
+- [x] Multiplicador: o branco fica mais intenso e brilhante a cada acerto, até o x4
+- [x] Nota espera na corda durante a tolerância: acertou, some com o pop; errou, continua descendo
+- [x] Onda da corda encurta conforme a casa sobe (base na casa 1, metade a cada 8 casas)
+- [x] Biblioteca: capa, recordes e escolha do instrumento
+- [x] Barras, painéis Som, Treino e Ajustes e tela de resultado no mesmo estilo
+- [ ] Francisco: tocar e dizer o que muda no visual
+- [ ] Conferir se roda liso a 60 quadros na TV e se a escuta continua acertando
+
+## 3. Segunda música
+- [ ] Francisco: escolher a música e baixar o MP3 e a tab de Guitar Pro
+- [ ] Claude: importar pelo processo atual, marcar as seções e montar a sugestão de som
+- [ ] Anotar o que ainda foi manual, porque isso define a etapa 4
+
+## 4. Adicionar música pela tela (a decidir)
+- [ ] Decidir juntos se vale a pena e como seria
+- [ ] Se sim: escolher MP3 e tab na tela, ver o progresso e abrir a música pronta
+
+## Fora do plano
+- Baixar músicas do YouTube ou tabs do Songsterr automaticamente (os termos proíbem)
+- Som do instrumento pelo PC (atrasa): continua saindo pelo amp
+
+## Site na nuvem (decidido em 24/12/2026)
+- Código no GitHub privado, site na Vercel, músicas e tabs no Cloudflare R2 (fechado, só com login).
+- Importar continua no PC; depois de enviar e conferir, a cópia local sai.
+- Nada de infraestrutura do trabalho (Grifo) neste projeto.
+- [x] Código no GitHub privado, sem músicas nem tabs
+- [ ] Contas da Vercel e da Cloudflare (Francisco)
+- [ ] Login e links temporários para os arquivos do R2
+- [ ] Enviar a primeira música e testar com a pedaleira no site
+- [ ] Importador envia para o R2 e limpa a cópia local

@@ -1,0 +1,20 @@
+# Musicas e tabs nunca entram no repositorio: ficam no armazenamento
+musicas/
+*.wav
+*.mp3
+*.gp
+*.gp[0-9x]
+# Ambiente
+.venv/
+node_modules/
+__pycache__/
+.env*
+.vercel/
+# Sobras de teste
+*.log
+teste/*.png
+teste/6s/
+teste/ht/
+teste/p_*/
+teste/index_antes.html
+estilos/dados.js
