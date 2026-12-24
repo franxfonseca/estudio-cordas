@@ -5,7 +5,7 @@ O som do instrumento sai pelo amp (pelo PC atrasa); o PC toca só a banda e escu
 Adicionar música (Python = `.venv\Scripts\python.exe`):
 1. `separar.py musica.mp3 musicas\nome htdemucs_6s`
 2. Opcional: `musicas\nome\secoes.json` com `[["Refrão", compasso], ...]` (sem ele usa as marcas da tab ou blocos de 8 compassos)
-3. `importar.py musicas\nome tab.gp5 bass` e depois `guitar` (importa todas as guitarras e gera os áudios de treino)
+3. `importar.py musicas\nome tab.gp5 bass` e depois `guitar` (importa todas as guitarras)
 
 - `alinhar.py`: encaixa a tab na gravação. `servidor.py`: servidor local. `app/index.html`: jogo e escuta.
 - `musicas\nome\som.json`: sugestão de timbre por parte (botão Som); só informa, não mexe em nada.
@@ -16,4 +16,11 @@ Adicionar música (Python = `.venv\Scripts\python.exe`):
 - Escuta: nota solta por altura (aceita oitava trocada); acorde precisa de 60% das notas; palhetada rápida na mesma nota é mais tolerante.
 - Testes: `teste/sintetico.py` gera instrumento limpo; `teste/ouvir.mjs` e `teste/interface.mjs` testam no Edge.
 - Testes no Edge oculto sempre com `--disable-gpu`: a RX 7600 deste PC já deu tela azul com vários abertos.
+- Áudio do jogo: `bass.mp3`, `guitar.mp3` e `resto.mp3` (128 kbps, uns 13 MB por música); o jogo soma os três.
+- **Treino guardado sem uso.** Para voltar: `TREINO=true` em `app/index.html`, `TREINO = True` em `importar.py`, e gravar também `resto.wav` (hoje `tela.py` apaga depois de converter) para as versões lentas.
+
+Site (Vercel, projeto `estudio-cordas`; músicas no Blob privado):
+- Enviar músicas: `npx vercel env pull .env.local --yes` e `node --env-file=.env.local site/enviar.mjs [pasta]`
+- Convites: `node site/convidar.mjs Nome` (ou `--tirar Nome`), depois `npx vercel deploy --prod`. Códigos em `~/.segredos/estudio-cordas-convites.json`.
+- Publicar o jogo: `npx vercel deploy --prod`
 - Falta: adicionar música pela tela.

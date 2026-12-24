@@ -36,9 +36,11 @@ info = json.loads(capa.read_text(encoding="utf-8")) if capa.exists() else {}
 y = np.abs(sum(sf.read(pasta / f"{n}{inst}.wav")[0].mean(1) for n in ("", "sem_")))
 picos = np.array([b.max() for b in np.array_split(y, 160)])
 capa.write_text(json.dumps({"artista": partes[0]["artista"], "onda": [round(float(v), 3) for v in picos / picos.max()], **info}, ensure_ascii=False), encoding="utf-8")
-# Deixa prontas as velocidades do treino
-from concurrent.futures import ThreadPoolExecutor
-from servidor import VELOCIDADES, som_lento
-with ThreadPoolExecutor(4) as ex:
-    prontos = list(ex.map(lambda a: som_lento(pasta.resolve().name, *a), [(n, v) for n in (inst, f"sem_{inst}") for v in sorted(VELOCIDADES)]))
-print(f"{sum(p is not None for p in prontos)} audios de treino prontos")
+# Treino guardado sem uso (ver LEIA-ME): com True, deixa prontas as velocidades lentas
+TREINO = False
+if TREINO:
+    from concurrent.futures import ThreadPoolExecutor
+    from servidor import VELOCIDADES, som_lento
+    with ThreadPoolExecutor(4) as ex:
+        prontos = list(ex.map(lambda a: som_lento(pasta.resolve().name, *a), [(n, v) for n in ("bass", "guitar", "resto") for v in sorted(VELOCIDADES)]))
+    print(f"{sum(p is not None for p in prontos)} audios de treino prontos")

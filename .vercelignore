@@ -1,0 +1,13 @@
+musicas
+teste
+estilos
+.venv
+__pycache__
+*.py
+*.bat
+*.md
+requirements.txt
+ler_tab.mjs
+site/enviar.mjs
+site/convidar.mjs
+.env*

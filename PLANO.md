@@ -49,12 +49,14 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - Som do instrumento pelo PC (atrasa): continua saindo pelo amp
 
 ## Site na nuvem (decidido em 24/12/2026)
-- Código no GitHub privado, site na Vercel, músicas e tabs no Cloudflare R2 (fechado, só com login).
+- Código no GitHub privado, site na Vercel, músicas e tabs no Vercel Blob privado (1 GB, ~75 músicas de 13 MB; o Cloudflare R2 foi descartado porque cobra se passar).
 - Importar continua no PC; depois de enviar e conferir, a cópia local sai.
 - Nada de infraestrutura do trabalho (Grifo) neste projeto.
 - [x] Código no GitHub privado, sem músicas nem tabs
-- [ ] Contas da Vercel e da Cloudflare (Francisco)
-- [ ] Link de convite por pessoa, com nome (sem tela de login), e links temporários para os arquivos do R2
-- [ ] Placar coletivo: maior pontuação por música e por parte, entre os convidados
-- [ ] Enviar a primeira música e testar com a pedaleira no site
-- [ ] Importador envia para o R2 e limpa a cópia local
+- [x] Conta da Vercel (Francisco)
+- [x] Treino tirado para economizar; código guardado sem uso (`TREINO`)
+- [x] Link de convite por pessoa, com nome (sem tela de login)
+- [x] Placar coletivo: maior pontuação por música e por parte, entre os convidados
+- [x] Primeira música enviada
+- [ ] Francisco testar com a pedaleira no site
+- [ ] Limpar a cópia local depois que ele aprovar o site (envio: `site/enviar.mjs`)

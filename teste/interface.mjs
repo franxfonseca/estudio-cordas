@@ -13,11 +13,8 @@ const fotografa=async n=>{const p=await cmd('Page.captureScreenshot');fs.writeFi
 console.log('biblioteca:',await js("biblioteca().then(()=>$('lista').innerText.replace(/\\n+/g,' | '))"));
 console.log('abrir:',await js("(async()=>{window.erros=[];onerror=e=>erros.push(e);const l=await(await fetch('/api/musicas')).json();await abrir(l[0],'guitar');return [...$('partes').children].map(b=>b.textContent+(b.className?'*':''))+' tom '+dur.toFixed(1)})()"));
 console.log('troca guitarra:',await js("(async()=>{base=80;$('partes').children[2].click();await new Promise(r=>setTimeout(r,2500));return parte.id+' em '+base+', notas '+D.notas.length})()"));
-console.log('treino:',await js("(async()=>{$('btreino').click();$('de').value=2;$('de').onchange();$('ate').value=2;$('vel').value=70;const t0=performance.now();ligarEntrada(ac.createGain());await treinar(D.secoes[2].t,D.secoes[2].t+4,.7);return 'carregou em '+((performance.now()-t0)/1000).toFixed(1)+'s, comeca em '+agora().toFixed(1)+' secao '+D.secoes[2].t+' vel '+vel+' dur '+dur.toFixed(1)})()"));
-await dorme(9500);console.log('apos 9,5s:',await js("agora().toFixed(1)+' tocando '+tocando+' msg '+$('msg').textContent+' placar '+$('placar').innerText.replace(/\\n/g,' ')"));
-await js("$('treino').hidden=false");await fotografa('ui_treino');
-console.log('sair:',await js("(async()=>{await $('sair').onclick();return 'vel '+vel+' treino '+treino+' dur '+dur.toFixed(1)})()"));
-console.log('recorde:',await js("(()=>{localStorage.removeItem('rec:'+musica.pasta+':'+parte.id);zerar(0,true);grupos.forEach((x,i)=>{x.r=i%4?'ok':'x';x.dt=0});resultado();const a=$('fim').innerText.replace(/\\n+/g,' ');$('voltar').click();return a})()"));
+console.log('treino some da tela:',await js("$('btreino').hidden+' '+!document.body.innerText.includes('Treinar')"));
+console.log('recorde:',await js("(()=>{ligarEntrada(ac.createGain());localStorage.removeItem('rec:'+musica.pasta+':'+parte.id);zerar(0,true);grupos.forEach((x,i)=>{x.r=i%4?'ok':'x';x.dt=0});resultado();const a=$('fim').innerText.replace(/\\n+/g,' ');$('voltar').click();return a})()"));
 await dorme(600);await fotografa('ui_lib');console.log('na biblioteca:',await js("$('lista').innerText.replace(/\\n+/g,' | ')"));
 await js("(async()=>{const l=await(await fetch('/api/musicas')).json();await abrir(l[0],'bass',true)})()");
 for(const [n,ms,viva,aj] of [['pop',85,1,0],['consome1',420,1,0],['consome2',900,1,0],['soltou',420,0,0],['aj',null,0,200]]){
