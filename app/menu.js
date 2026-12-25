@@ -1,4 +1,4 @@
-// Telas fora do jogo. Usa do index.html: $, cria, guarda, zigue, rotulo, mil, abrir, biblioteca, COR, SITE, RANK
+// Telas fora do jogo. Usa do index.html: $, cria, guarda, zigue, rotulo, mil, abrir, COR, SITE, RANK
 let telaAtual='titulo',origem='carreira',musicas=[],infos={},inst=guarda('inst')||'guitar',pega={};
 const lerJ=(k,v)=>{try{return JSON.parse(guarda(k))??v}catch{return v}};
 const progresso=()=>lerJ('carreira',{guitar:{},bass:{}}), historia=()=>lerJ('hist',[]);
@@ -36,7 +36,7 @@ const dedilha=n=>{const i=n%6;tocaMenu('c'+i,[[82.4,110,146.8,196,246.9,329.6][i
 const acorde=()=>tocaMenu('ok',[82.4,123.5,164.8],1.2,.997,5,.75), abafado=()=>tocaMenu('nao',[82.4,123.5],.25,.9,4,.6);
 
 // ---------- troca de tela: a folha sai, a camera anda pelo camarim e a proxima folha e colada ----------
-const DICAS={titulo:[],inicio:[['↑ ↓','Escolher'],['Enter','Entrar']],carreira:[['← →','Lugar'],['↑ ↓','Música'],['D','Dificuldade'],['Enter','Tocar'],['Esc','Voltar']],lib:[['↑ ↓','Escolher'],['Enter','Confirmar'],['Esc','Voltar']],tplacar:[['Esc','Voltar']],conq:[['← ↑ ↓ →','Escolher'],['Esc','Voltar']],tsom:[['Esc','Voltar']],opcoes:[['Tab','Próxima'],['← →','Ajustar'],['Esc','Voltar']]};
+const DICAS={titulo:[],inicio:[['↑ ↓','Escolher'],['Enter','Entrar']],carreira:[['← →','Lugar'],['↑ ↓','Música'],['D','Dificuldade'],['Enter','Tocar'],['Esc','Voltar']],lib:[['↑ ↓','Música'],['← →','Instrumento'],['D','Dificuldade'],['Enter','Tocar'],['Esc','Voltar']],tplacar:[['Esc','Voltar']],conq:[['← ↑ ↓ →','Escolher'],['Esc','Voltar']],tsom:[['Esc','Voltar']],opcoes:[['Tab','Próxima'],['← →','Ajustar'],['Esc','Voltar']]};
 let relogio=0;
 function dicas(t){$('dicas').replaceChildren(...DICAS[t].map(([k,n])=>{const b=cria(n==='Voltar'?'button':'span');b.append(cria('kbd','',k),n);if(n==='Voltar')b.onclick=()=>volta();return b}))}
 function volta(){abafado();ir('inicio')}
@@ -120,6 +120,33 @@ function telaCarreira(){
 $('carreira').onclick=e=>{if(e.target===$('carreira')){const k=Cena.pega(e.clientX,e.clientY);if(k>=0)mudaLugar(k)}};
 $('carreira').onpointermove=e=>{$('carreira').style.cursor=e.target===$('carreira')&&Cena.pega(e.clientX,e.clientY)>=0?'pointer':''};
 
+// ---------- tocar livre: as musicas abertas numa lista no papel, em ordem alfabetica, e a capa do disco ao lado ----------
+let escolhida=guarda('musica'),mexeLivre=null; // mexeLivre(d): troca a parte da musica marcada; sem d, so refaz o rodape
+const parteLivre=m=>m.partes.find(x=>x.id===guarda('parte:'+m.pasta))||m.partes[0];
+// sem a imagem (site ou musica sem capa), o disco ganha a onda da propria musica
+function capaDe(m,mini){
+  const i=cria('img');i.alt=mini?'':'Capa do disco de '+m.nome;i.loading=mini?'lazy':'eager';i.src='/capas/'+encodeURIComponent(m.pasta)+'.jpg';
+  i.onerror=()=>{const c=cria('canvas'),v=(infos[m.pasta]?.onda||[]).filter((_,i)=>i%4===0);c.width=c.height=mini?120:900;c.style.background=corDaMusica(m.pasta);if(v.length>1){const k=c.getContext('2d'),t=c.width;zigue(k,t,t,v,'#1b1022',t*.029);zigue(k,t,t,v,'#fff3d2',t*.012)}i.replaceWith(c)};return i}
+async function biblioteca(){
+  const vb=++verBib,rs=await fetch('/api/musicas');
+  if(rs.status===401){$('lista').replaceChildren(cria('p','aviso','Este jogo é só para convidados. Abra pelo link de convite que você recebeu.'));return}
+  const l=(await rs.json()).filter(liberada).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{numeric:true}));if(SITE)await verPlacar().catch(()=>{});
+  await Promise.all(l.filter(m=>!infos[m.pasta]).map(async m=>{infos[m.pasta]=await fetch(url(m,'musica.json')).then(r=>r.ok?r.json():{}).catch(()=>({}))}));if(vb!==verBib)return;
+  if(!l.length){$('lista').replaceChildren(cria('p','aviso','Nenhuma música ainda.'));return}
+  let m=l.find(x=>x.pasta===escolhida)||l[0];
+  const capa=cria('div','capa'),lista=cria('div','setlist livre'),pe=cria('div','pe'),fo=folha('papel',cabecalho('Tocar livre',cria('span','quantas',l.length===1?'1 música':l.length+' músicas')),lista,pe);
+  const vai=(tr,x=m)=>{const q=parteLivre(x);guarda('parte:'+x.pasta,q.id);jogar(x,q.id);if(tr)painel('treino',true)};
+  const rodape=()=>{const q=parteLivre(m),rec=guarda('rec:'+m.pasta+':'+q.id),pt=guarda('pts:'+m.pasta+':'+q.id),t=cria('div'),d=cria('div','linha'),b=cria('button','cheio','Tocar'),o=ordem(m.pasta+'/'+q.id);
+    d.append(...m.partes.map((x,i)=>{const b=cria('button',x===q?'on':'',rotulo(m,x));b.setAttribute('aria-pressed',x===q);b.onclick=()=>{guarda('parte:'+m.pasta,x.id);dedilha(i+1);rodape();pe.querySelector('.linha .on')?.focus()};return b}));
+    t.append(d,cria('p','',(rec?'Recorde: '+rec+'%':'Sem recorde')+(pt?', '+mil(+pt)+' pontos':'')+(o[0]?'. 1º '+o[0][0]+', '+mil(o[0][1].pts):'')),trocaDif(rodape));
+    b.onclick=()=>vai(false);const bs=[b];if(TREINO){const b=cria('button','','Treinar');b.onclick=()=>vai(true);bs.push(b)}pe.replaceChildren(t,...bs)};
+  mexeLivre=d=>{if(d){const i=m.partes.indexOf(parteLivre(m)),n=m.partes[i+d];if(!n)return;guarda('parte:'+m.pasta,n.id);dedilha(i+d+1)}rodape()};
+  const linhas=l.map((x,i)=>{const b=cria('button','faixa'),n=cria('span','nome',x.nome),r=Math.max(0,...x.partes.map(q=>+(guarda('rec:'+x.pasta+':'+q.id)||0)));
+    n.append(cria('small','',infos[x.pasta]?.artista||''));b.append(capaDe(x,true),n,estrelas(nEst(r)));b.style.setProperty('--cor',corDaMusica(x.pasta));
+    b.onclick=e=>{if(x===m&&e.detail===0)return vai(false);marca(i)};b.onfocus=()=>marca(i);b.ondblclick=()=>vai(false,x);return b});
+  const marca=(i,quieto)=>{if(!quieto&&l[i]===m)return;m=l[i];escolhida=m.pasta;guarda('musica',m.pasta);linhas.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-current',i===j)});capa.replaceChildren(capaDe(m));if(!quieto)dedilha(i);rodape();linhas[i].scrollIntoView({block:'nearest'})};
+  lista.append(...linhas);$('lista').replaceChildren(capa,fo);marca(l.indexOf(m),true)}
+
 // ---------- opcoes: os botoes do amplificador giram junto ----------
 function telaOpcoes(){const v=i=>{const e=$(i);return e.options?e.selectedIndex/(e.length-1):(e.value-e.min)/(e.max-e.min)};Cena.gira(['vb','vr','aj','lat','tol'].map(v))}
 
@@ -190,12 +217,13 @@ addEventListener('keydown',e=>{
   if(telaAtual==='titulo'&&$('jogo').hidden){if(!e.repeat&&!/^(Shift|Control|Alt|Meta|F\d)/.test(e.key||'')){e.preventDefault();comecar()}return}
   if(e.code==='Escape'){if(!$('jogo').hidden){if(!$('fim').hidden)$('fim').hidden=true;else $('voltar').click()}else if(telaAtual!=='inicio')volta();return}
   if(e.target.matches?.('select,input')||!$('jogo').hidden)return;
+  if(telaAtual==='lib'&&mexeLivre&&!e.ctrlKey&&!e.altKey&&!e.metaKey){if(e.code==='KeyD'&&!e.repeat){const i=($('tol').selectedIndex+1)%DIFS.length;mudaDif(i);dedilha(i+2);mexeLivre();return}if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();mexeLivre(e.code==='ArrowRight'?1:-1);return}}
   if(telaAtual==='carreira'&&e.code==='KeyD'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const i=($('tol').selectedIndex+1)%DIFS.length;mudaDif(i);dedilha(i+2);telaCarreira();$('carreira').querySelector('.faixa.on')?.focus();return}
   if(telaAtual==='carreira'&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();mudaLugar(lugar+(e.code==='ArrowRight'?1:-1));return}
   if(telaAtual==='conq'&&/^Arrow/.test(e.code)){e.preventDefault();const n=qual+{ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[e.code];$('conq').querySelectorAll('.patch')[n]?.focus({preventScroll:true});return}
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){ // anda pelos botoes da tela; na carreira, so pelas musicas
-    const l=[...$(telaAtual).querySelectorAll({inicio:'#menu button',carreira:'.faixa:not(:disabled):not(.vaga),.cheio',opcoes:'x'}[telaAtual]||'button:not(:disabled)')];if(!l.length)return;e.preventDefault();
-    const i=l.indexOf(document.activeElement),d=e.code==='ArrowDown'?1:-1;l[i<0?0:(i+d+l.length)%l.length].focus()}});
+    const l=[...$(telaAtual).querySelectorAll({inicio:'#menu button',carreira:'.faixa:not(:disabled):not(.vaga),.cheio',lib:'.livre .faixa',opcoes:'x'}[telaAtual]||'button:not(:disabled)')];if(!l.length)return;e.preventDefault();
+    const a=l.indexOf(document.activeElement),i=a<0&&telaAtual==='lib'?l.findIndex(b=>b.classList.contains('on')):a,d=e.code==='ArrowDown'?1:-1;l[i<0?0:(i+d+l.length)%l.length].focus()}});
 // O som so pode ligar depois de uma tecla ou clique; a tela de titulo cuida disso
 function comecar(){if(telaAtual!=='titulo')return;audio();ac.resume();acorde();ir('inicio')}
 $('titulo').onclick=comecar;

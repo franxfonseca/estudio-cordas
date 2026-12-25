@@ -97,3 +97,4 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - Modo Tab (25/12/2026, ideia dele): botao Tab (tecla T) mostra a tablatura escrita com cursor, em `app/tab.js`. So treino: **so passa musica pelo Braco**; Tab e Tab deitada nao contam para carreira, recorde nem placar.
 - Afinacao (25/12/2026): ele so quer musica em afinacao padrao ou drop D. Sairam Man in the Box e No One Knows (guardadas em `fora/`), entraram Smells Like Teen Spirit e Brianstorm. Gold on the Ceiling e Figure It Out (sem tab) deram lugar a Californication e Unnatural Selection, escolhidas por ele. `preparar.py` recusa faixas em outra afinacao.
 - Pista com a banda: fundo quase preto que esmaece nas bordas (ideia dele).
+- Tocar livre (25/12/2026, ideia dele): lista vertical no papel com as musicas abertas e as **capas originais dos albuns** ao lado. Capas em `capas/` (so neste PC, fora do Git), baixadas por `baixar_capas.py` pelo campo `album` do `musicas.json`.

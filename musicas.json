@@ -1,100 +1,122 @@
 {
  "505": {
   "nome": "505",
-  "artista": "Arctic Monkeys"
+  "artista": "Arctic Monkeys",
+  "album": "Favourite Worst Nightmare"
  },
  "alive": {
   "nome": "Alive",
-  "artista": "Pearl Jam"
+  "artista": "Pearl Jam",
+  "album": "Ten"
  },
  "all-my-life": {
   "nome": "All My Life",
-  "artista": "Foo Fighters"
+  "artista": "Foo Fighters",
+  "album": "One by One"
  },
  "another-brick-in-the-wall": {
   "nome": "Another Brick in the Wall, Pt. 2",
   "artista": "Pink Floyd",
   "apelidos": [
    "Another Brick in the Wall"
-  ]
+  ],
+  "album": "The Wall"
  },
  "arabella": {
   "nome": "Arabella",
-  "artista": "Arctic Monkeys"
+  "artista": "Arctic Monkeys",
+  "album": "AM"
  },
  "are-you-gonna-be-my-girl": {
   "nome": "Are You Gonna Be My Girl",
   "artista": "Jet",
   "apelidos": [
    "Are U Gonna Be My Girl"
-  ]
+  ],
+  "album": "Get Born"
  },
  "around-the-world": {
   "nome": "Around the World",
-  "artista": "Red Hot Chili Peppers"
+  "artista": "Red Hot Chili Peppers",
+  "album": "Californication"
  },
  "black-hole-sun": {
   "nome": "Black Hole Sun",
-  "artista": "Soundgarden"
+  "artista": "Soundgarden",
+  "album": "Superunknown"
  },
  "brianstorm": {
   "nome": "Brianstorm",
   "artista": "Arctic Monkeys",
   "apelidos": [
    "Brainstorm"
-  ]
+  ],
+  "album": "Favourite Worst Nightmare"
  },
  "by-the-way": {
   "nome": "By the Way",
-  "artista": "Red Hot Chili Peppers"
+  "artista": "Red Hot Chili Peppers",
+  "album": "By the Way"
  },
  "californication": {
   "nome": "Californication",
-  "artista": "Red Hot Chili Peppers"
+  "artista": "Red Hot Chili Peppers",
+  "album": "Californication"
  },
  "cant-stop": {
   "nome": "Can't Stop",
-  "artista": "Red Hot Chili Peppers"
+  "artista": "Red Hot Chili Peppers",
+  "album": "By the Way"
  },
  "comfortably-numb": {
   "nome": "Comfortably Numb",
-  "artista": "Pink Floyd"
+  "artista": "Pink Floyd",
+  "album": "The Wall"
  },
  "crying-lightning": {
   "nome": "Crying Lightning",
-  "artista": "Arctic Monkeys"
+  "artista": "Arctic Monkeys",
+  "album": "Humbug"
  },
  "dani-california": {
   "nome": "Dani California",
-  "artista": "Red Hot Chili Peppers"
+  "artista": "Red Hot Chili Peppers",
+  "album": "Stadium Arcadium"
  },
  "do-i-wanna-know": {
   "nome": "Do I Wanna Know?",
-  "artista": "Arctic Monkeys"
+  "artista": "Arctic Monkeys",
+  "album": "AM"
  },
  "dream-on": {
   "nome": "Dream On",
-  "artista": "Aerosmith"
+  "artista": "Aerosmith",
+  "album": "Aerosmith"
  },
  "even-flow": {
   "nome": "Even Flow",
-  "artista": "Pearl Jam"
+  "artista": "Pearl Jam",
+  "album": "Ten"
  },
  "go-with-the-flow": {
   "nome": "Go With the Flow",
-  "artista": "Queens of the Stone Age"
+  "artista": "Queens of the Stone Age",
+  "album": "Songs for the Deaf"
  },
  "hate-to-say-i-told-you-so": {
   "nome": "Hate to Say I Told You So",
-  "artista": "The Hives"
+  "artista": "The Hives",
+  "album": "Veni Vidi Vicious"
  },
  "hold-the-line": {
   "nome": "Hold the Line",
-  "artista": "Toto"
+  "artista": "Toto",
+  "album": "Toto"
  },
  "hysteria": {
   "nome": "Hysteria",
-  "artista": "Muse"
+  "artista": "Muse",
+  "album": "Absolution"
  },
  "i-bet-you-look-good-on-the-dancefloor": {
   "nome": "I Bet You Look Good on the Dancefloor",
@@ -102,72 +124,87 @@
   "apelidos": [
    "I Bet You Look Good",
    "I Bet That You Look Good on the Dancefloor"
-  ]
+  ],
+  "album": "Whatever People Say I Am, That's What I'm Not"
  },
  "killing-in-the-name": {
   "nome": "Killing in the Name",
-  "artista": "Rage Against the Machine"
+  "artista": "Rage Against the Machine",
+  "album": "Rage Against the Machine"
  },
  "last-nite": {
   "nome": "Last Nite",
-  "artista": "The Strokes"
+  "artista": "The Strokes",
+  "album": "Is This It"
  },
  "little-sister": {
   "nome": "Little Sister",
-  "artista": "Queens of the Stone Age"
+  "artista": "Queens of the Stone Age",
+  "album": "Lullabies to Paralyze"
  },
  "lonely-boy": {
   "nome": "Lonely Boy",
-  "artista": "The Black Keys"
+  "artista": "The Black Keys",
+  "album": "El Camino"
  },
  "mardy-bum": {
   "nome": "Mardy Bum",
-  "artista": "Arctic Monkeys"
+  "artista": "Arctic Monkeys",
+  "album": "Whatever People Say I Am, That's What I'm Not"
  },
  "paranoid": {
   "nome": "Paranoid",
-  "artista": "Black Sabbath"
+  "artista": "Black Sabbath",
+  "album": "Paranoid"
  },
  "plug-in-baby": {
   "nome": "Plug In Baby",
-  "artista": "Muse"
+  "artista": "Muse",
+  "album": "Origin of Symmetry"
  },
  "r-u-mine": {
   "nome": "R U Mine?",
   "artista": "Arctic Monkeys",
   "apelidos": [
    "Are You Mine"
-  ]
+  ],
+  "album": "AM"
  },
  "reptilia": {
   "nome": "Reptilia",
-  "artista": "The Strokes"
+  "artista": "The Strokes",
+  "album": "Room on Fire"
  },
  "smells-like-teen-spirit": {
   "nome": "Smells Like Teen Spirit",
   "artista": "Nirvana",
   "apelidos": [
    "Teen Spirit"
-  ]
+  ],
+  "album": "Nevermind"
  },
  "smoke-on-the-water": {
   "nome": "Smoke on the Water",
-  "artista": "Deep Purple"
+  "artista": "Deep Purple",
+  "album": "Machine Head"
  },
  "song-2": {
   "nome": "Song 2",
   "artista": "Blur",
   "apelidos": [
    "Song2"
-  ]
+  ],
+  "album": "Blur"
  },
  "stockholm-syndrome": {
   "nome": "Stockholm Syndrome",
-  "artista": "Muse"
+  "artista": "Muse",
+  "album": "Absolution"
  },
  "take-me-out": {
   "nome": "Take Me Out",
-  "artista": "Franz Ferdinand"
+  "artista": "Franz Ferdinand",
+  "album": "Franz Ferdinand"
  },
  "the-kids-arent-alright": {
   "nome": "The Kids Aren't Alright",
@@ -175,25 +212,30 @@
   "apelidos": [
    "Kids Aren't Alright",
    "Kids Arent Alright"
-  ]
+  ],
+  "album": "Americana"
  },
  "the-pretender": {
   "nome": "The Pretender",
   "artista": "Foo Fighters",
   "apelidos": [
    "Pretender"
-  ]
+  ],
+  "album": "Echoes, Silence, Patience & Grace"
  },
  "unnatural-selection": {
   "nome": "Unnatural Selection",
-  "artista": "Muse"
+  "artista": "Muse",
+  "album": "The Resistance"
  },
  "wet-sand": {
   "nome": "Wet Sand",
-  "artista": "Red Hot Chili Peppers"
+  "artista": "Red Hot Chili Peppers",
+  "album": "Stadium Arcadium"
  },
  "whole-lotta-love": {
   "nome": "Whole Lotta Love",
-  "artista": "Led Zeppelin"
+  "artista": "Led Zeppelin",
+  "album": "Led Zeppelin II"
  }
 }

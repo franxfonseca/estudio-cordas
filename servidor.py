@@ -50,9 +50,9 @@ class Pedido(SimpleHTTPRequestHandler):
         arq = (APP / (rota.lstrip("/") or "index.html")).resolve()
         do_app = arq.is_relative_to(APP) and arq.suffix in (".html", ".js", ".css", ".woff2") and arq.is_file()
         if not do_app: arq = (RAIZ / rota.lstrip("/")).resolve()
-        if not do_app and not (arq.is_relative_to(RAIZ / "musicas") and arq.suffix in (".json", ".mp3")) or not arq.is_file():
+        if not do_app and not ((arq.is_relative_to(RAIZ / "musicas") and arq.suffix in (".json", ".mp3") or arq.is_relative_to(RAIZ / "capas") and arq.suffix == ".jpg")) or not arq.is_file():
             return self.send_error(404)
-        self.enviar(arq.read_bytes(), {".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".mp3": "audio/mpeg"}[arq.suffix])
+        self.enviar(arq.read_bytes(), {".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".mp3": "audio/mpeg", ".jpg": "image/jpeg"}[arq.suffix])
     def enviar(self, corpo, tipo):
         self.send_response(200); self.send_header("Content-Type", tipo); self.send_header("Content-Length", str(len(corpo)))
         self.send_header("Cache-Control", "no-cache"); self.end_headers(); self.wfile.write(corpo)
