@@ -90,6 +90,8 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - `preparar.py` faz tudo sozinho; na Do I Wanna Know o resultado ficou a 5 ms do aprovado. Proximo: MP3s e depois animacoes e layout da pista.
 
 ## Banda no palco (25/12/2026)
-- `fonte/palco.mjs` (poses e tempo), `fonte/nanquim.mjs` (traco 2, como as caveiras do menu), `fonte/lugares.mjs` (cenarios); `ritmo.py` gera `palco.json` (batidas e voz) por musica, ja dentro da fila.
-- So a Garagem esta desenhada. Em Ajustes: Banda no palco e Traco da banda (Nanquim ou Quadrinho). Falta o Francisco escolher o traco; depois apagar o outro e fazer os demais lugares.
+- Traco escolhido: **Nanquim** (Quadrinho apagado). 8 lugares com publico e **uma cena por musica**: 42 angulos (frente, lado, atras da bateria, do alto); na gringa, uma cidade em cada.
+- `fonte/palco.mjs` (`monta(canvas, lugar, musica, titulo)`, poses e tempo), `fonte/plano.mjs` (camera e arte projetada em parede, chao e caixa), `fonte/lugares/*.mjs` (`desenha`, `gente`, `cams`), `fonte/gente.mjs` (publico), `fonte/nanquim.mjs` e `costas.mjs` (banda de frente e de costas). `npm run cena` gera `app/palco.js`.
+- Ver as cenas sem tocar: `http://localhost:7780/cenas.html` (setas; 1, 2, 3 mudam o animo). Fotos: `node teste/cenas.mjs lugar animo cenas`. Fps na cena mais pesada: `CENA=7,1 node teste/pontos.mjs` (60 fps).
+- Acordes: envoltorio na trilha e deteccao que exige cada nota (so a corda grave ou uma casa fora nao passa). `teste/acordes.py`.
 - Pista com a banda: fundo quase preto que esmaece nas bordas (ideia dele).

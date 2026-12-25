@@ -64,7 +64,6 @@ label{display:flex;gap:10px;align-items:center}
 <div id="ajustes" class="painel" hidden>
 <label title="Braço: as notas vêm do fundo. Tab deitada: vêm da direita">Visão <select id="visao"><option value="braco">Braço</option><option value="tab">Tab deitada</option></select></label>
 <label title="A banda tocando atrás da pista">Banda no palco <input id="vpalco" type="checkbox"></label>
-<label title="Dois jeitos de desenhar a mesma banda">Traço da banda <select id="traco"><option value="nanquim">Nanquim, como o menu</option><option value="quadrinho">Quadrinho</option></select></label>
 <label title="O baixo ou a guitarra da gravação, para você tocar por cima">Volume original <input id="vb" type="range" max="1.5" step=".01" value="0.3"></label>
 <label title="Todo o resto da música">Volume da banda <input id="vr" type="range" max="1.5" step=".01" value="1"></label><hr>
 <label title="Imagem e pontuação juntas. Setas do teclado: direita atrasa a tab, esquerda adianta">Tab ← → <input id="aj" type="range" min="-300" max="500" step="5"><span id="ajv"></span></label>
@@ -160,21 +159,22 @@ async function abrir(m,id,doInicio){
   const de=$('de').value,ate=$('ate').value;$('de').replaceChildren(...op());$('ate').replaceChildren(...op());if(de!==''&&!doInicio){$('de').value=de;$('ate').value=ate}
   base=t;zerar(0,true);pulou=t>0;$('play').disabled=false;$('play').textContent='Tocar';titulo();
 }
-// A banda atras da pista. Por enquanto so a Garagem esta desenhada; nas outras a pista continua no preto
+// A banda atras da pista: o lugar da musica na carreira, e uma cena (angulo) para cada musica do lugar
 let banda=null;
+// musica fora da carreira ganha sempre o mesmo lugar e a mesma cena, tirados do nome
+const cenaDe=p=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(p));if(k>=0)return [k,CARREIRA[k].musicas.indexOf(p)];const n=[...p].reduce((s,c)=>s*31+c.charCodeAt(0)>>>0,7);return [n%CARREIRA.length,(n>>>8)%5]};
 async function prepararPalco(m){
-  const k=CARREIRA.findIndex(l=>l.musicas.includes(m.pasta)),le=a=>fetch(url(m,a+'.json')).then(r=>r.ok?r.json():null).catch(()=>null);
-  if(k!==0||guarda('palco')==='0'){banda=null;$('palco').hidden=true;return}
+  const [k,i]=cenaDe(m.pasta),le=a=>fetch(url(m,a+'.json')).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(guarda('palco')==='0'){banda=null;$('palco').hidden=true;return}
   const [pal,gui,bai]=await Promise.all([le('palco'),le('guitar'),le('bass')]);
   // musica sem palco.json: bumbo e caixa alternam no tempo
   banda={pasta:m.pasta,bat:pal?.bat||(D.batidas||[]).map(([t],i)=>[t,i%2?'c':'b']),voz:pal?.voz||'',gui:gui?.notas,bai:bai?.notas};
-  $('palco').hidden=false;Palco.monta($('palco'),k,NOME,$('traco').value==='nanquim');while(Palco.adianta(14))await new Promise(r=>setTimeout(r))}
+  $('palco').hidden=false;Palco.monta($('palco'),k,i,NOME);while(Palco.adianta(14))await new Promise(r=>setTimeout(r))}
 // x4 anima a banda; metade das ultimas 8 notas erradas desanima
 let animo='normal';
 const veAnimo=c=>{const u=c.f.slice(-8);animo=u.length>5&&u.filter(x=>x.r==='x').length>=4?'triste':c.x===4?'festa':'normal'};
 const mostraBanda=(t,ms)=>{if(!banda)return;Palco.adianta(3);Palco.quadro({...banda,t,tocando,batidas:D.batidas,animo:anT?animo:'normal',erro:ms-tranco.t<420?(modo==='bass'?'baixo':'guitarra'):''})};
-addEventListener('resize',()=>{if(banda)Palco.monta($('palco'),0,NOME,$('traco').value==='nanquim')});
-$('traco').value=guarda('traco')||'nanquim';$('traco').onchange=async e=>{guarda('traco',e.target.value);e.target.blur();if(musica&&D)await prepararPalco(musica)};
+addEventListener('resize',()=>{if(banda)Palco.monta($('palco'),...cenaDe(musica.pasta),NOME)});
 $('vpalco').checked=guarda('palco')!=='0';$('vpalco').onchange=async e=>{guarda('palco',e.target.checked?1:0);e.target.blur();if(musica&&D)await prepararPalco(musica)};
 // Sugestao de som: so mostra, nao mexe na pedaleira nem no jogo
 function timbre(s){

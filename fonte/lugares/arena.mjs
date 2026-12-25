@@ -1,0 +1,33 @@
+// Arena: telao, trelicas, torres de som, passarela, arquibancada cheia de luzinhas de celular
+import { TINTA, ale, ret, elipse, curva, traco, forma, dentro, hachura, letra, pecaN, tom, tubo, com, caveira, raio, falante, riscos, chapado, tabuas, neon, som, cabecote, fileiras, marca, veuCor } from './comum.mjs';
+const H = 190;
+// arquibancada: degraus com cabecinhas e celulares acesos
+const arquibancada = (k, w, h) => { chapado(k, w, h, '#241a4a', ['#2a1f55', '#1f1640'], 40, 1200, 60); const cor = ['#d8323c', '#ffc93a', '#5b8bcb', '#e2559a', '#3aa657', '#e88324', '#f1e6c8', '#9558d6']; for (const [y0, y1] of [[h - 460, h - 190], [h - 900, h - 560]]) { for (let y = y0; y < y1; y += 46) { forma(k, ret(0, y + 26, w, 24), '#3a2c6e', 0); for (let x = ale(0, 40); x < w; x += ale(38, 58)) { forma(k, elipse(x, y + 24, 19, 14, 3.14, 6.28, 6), tom(cor[Math.floor(ale(0, 7.99))], -.35), 0); forma(k, elipse(x, y, 11, 12, 0, 6.283, 8), ['#a8714c', '#6f4328', '#c99a78', '#3a2440'][Math.floor(ale(0, 3.99))], 0); if (ale() < .09) { k.globalAlpha = .3; forma(k, elipse(x + 14, y - 18, 19, 19, 0, 6.283, 9), '#a9e4ff', 0); k.globalAlpha = 1; forma(k, elipse(x + 14, y - 18, 6, 6, 0, 6.283, 6), '#f4fdff', 0) } } } forma(k, ret(0, y1 + 8, w, 44), '#5a48a0', 6); for (let x = 60; x < w; x += 640) letra(k, ['STRING HERO', 'BARULHO', 'ROCK 24H'][Math.floor(ale(0, 2.99))], x + 200, y1 + 42, 38, 380, '#ffd23f', 'Marcador') }
+  for (let x = 500; x < w; x += 900) forma(k, ret(x, h - 460, 60, 270), '#4a3a86', 5); forma(k, ret(0, h - 190, w, 190), '#1b1238', 6) };
+const teto = (k, w, h) => { chapado(k, w, h, '#1b1238', ['#211644', '#160e2e'], 40, 1200, 60); for (let y = 200; y < h; y += 520) forma(k, ret(0, y, w, 50), '#3a2c6e', 7); for (let x = 300; x < w; x += 700) forma(k, ret(x, 0, 40, h), '#3a2c6e', 7) };
+const chao = (k, w, h) => { chapado(k, w, h, '#3a2f5e', ['#43376a', '#322852'], 90, 900, 50) };
+const telao = C => (k, w, h) => { forma(k, ret(0, 0, w, h), '#0f1030', 9); const cs = [['#ff6a2a', '#e8303f'], ['#2fb0e0', '#2a5fd0'], ['#ffcf2e', '#ff8a24'], ['#e2559a', '#9040c8'], ['#ff3f6a', '#ffcf2e']][C.i]; dentro(k, ret(16, 16, w - 32, h - 32), () => { k.fillStyle = cs[0]; k.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const a = i * .2417; forma(k, [[w / 2, h * .5], [w / 2 + Math.cos(a) * w, h * .5 + Math.sin(a) * w], [w / 2 + Math.cos(a + .12) * w, h * .5 + Math.sin(a + .12) * w]], cs[1], 0) } marca(k, w / 2, h * .46, h / 480, C.nome); for (const l of [-1, 1]) raio(k, w / 2 + l * w * .36, h * .46, h / 260, l * .16, '#fff3d2', 12); for (let y = 0; y < h; y += 15) { k.globalAlpha = .14; k.fillStyle = TINTA; k.fillRect(0, y, w, 5); k.globalAlpha = 1 } }); traco(k, ret(8, 8, w - 16, h - 16), 12, '#8b93a3') };
+export default {
+  neblina: '40,26,110', banda: { bateria: [0, 150, -260], voz: [-360, 0, 140], guitarra: [-680, 0, 70], baixo: [450, 0, 70] },
+  desenha(C, n) { C.sala({ x: [-3600, 3600], y: [-H, 2100], z: [-1700, 5400], teto, fundo: arquibancada, esq: arquibancada, dir: arquibancada, tras: arquibancada, chao });
+    C.parede([-800, 860, -560], [1, 0, 0], [0, -1, 0], 1600, 640, telao(C)); for (const l of [-1, 1]) C.parede([l * 1500 - 340, 930, -300], [1, 0, 0], [0, -1, 0], 680, 460, telao(C));
+    C.caixa([0, -H, -130], [2500, H, 920], '#1b1430', { frente: (k, w, h) => { for (let x = 0; x < w; x += 125) { forma(k, ret(x + 8, 20, 109, h - 46), '#33265c', 5); forma(k, elipse(x + 62, 40, 9), ['#ff4f8b', '#3fd0e0'][x / 125 % 2], 3) } neon(k, C.nome.join(' '), w / 2 + 700, 130, 84, '#ffcf2e', 700) }, topo: (k, w, h) => { tabuas(k, w, h, '#4a4468'); for (const y of [60, h - 40]) for (let x = 60; x < w; x += 120) forma(k, elipse(x, y, 12), '#3fd0e0', 4) }, esq: k => riscos(k, 900, H, 20, '#574a8c', 4, 160), dir: k => riscos(k, 900, H, 20, '#574a8c', 4, 160) });
+    // passarela no meio do publico
+    C.caixa([0, -H, 780], [330, H - 20, 900], '#1b1430', { topo: (k, w, h) => { tabuas(k, w, h, '#4a4468'); for (let y = 30; y < h; y += 90) for (const x of [16, w - 16]) forma(k, elipse(x, y, 11), '#ffd23f', 4) }, frente: (k, w, h) => com(k, w / 2, h / 2, 0, () => caveira(k, 0, -8, .4)), esq: (k, w, h) => { for (let x = 30; x < w; x += 90) forma(k, elipse(x, 40, 11), '#ffd23f', 4) }, dir: (k, w, h) => { for (let x = 30; x < w; x += 90) forma(k, elipse(x, 40, 11), '#ffd23f', 4) } });
+    C.caixa([0, 0, -310], [620, 150, 320], '#2a1c50', { frente: (k, w, h) => { for (let x = 20; x < w; x += 74) { pecaN(k, ret(x, 24, 58, h - 46), ['#ff4f8b', '#ffcf2e', '#3fd0e0'][Math.floor(x / 74) % 3], 5) } }, topo: (k, w, h) => chapado(k, w, h, '#574a8c', ['#6456a0'], 12, 200) });
+    for (const x of [-1, 1]) { for (let i = 0; i < 3; i++) C.poeCaixa([x * (820 + (i % 2) * 190), i > 1 ? 180 : 0, -360], [180, 180, 130], ['#3a3048', '#4a3266', '#3a3048'][i], { frente: som(1) }, false);
+      // torre de som pendurada, em curva
+      for (let i = 0; i < 7; i++) C.poeCaixa([x * 1260, 860 - i * 82, 180 - i * i * 3], [270, 80, 170], '#2f2747', { frente: (k, w, h) => { forma(k, ret(12, 10, w - 24, h - 20), '#574a6c', 4); for (const a of [70, 200]) forma(k, elipse(a, h / 2, 24), TINTA, 4) } }, C.cam.de[2] > 400 ? undefined : undefined); C.linha([x * 1260, 940, 180], [x * 1260, 1300, 180], 8, '#aeb8c0') }
+    for (const z of [160, -420]) C.trelica([-1500, 1080, z], [1500, 1080, z], 44); for (const x of [-1500, 1500]) { C.trelica([x, 1080, -420], [x, 1080, 160], 44); C.trelica([x, -H, -420], [x, 1080, -420], 40) }
+    const cor = ['#ff4f8b', '#ffd23f', '#3fd0e0', '#ff8f2a', '#b06ae8', '#5fd06a', '#ff4f8b', '#ffd23f', '#3fd0e0']; cor.forEach((c, i) => { const x = -1280 + i * 320; C.refletor([x, 1030, 160], c); C.facho([x, 1010, 150], [x * .72, 0, 0], 150, c, .1) });
+    for (const x of [-620, -200, 230, 620]) C.retorno([x, 0, 280]) },
+  gente(C, n) { return fileiras({ x: [-2500, 2500], z: [470, 4600], y: -H, vao: 128, fila: 124, itens: ['celular', 'celular', 'isqueiro', 'celular', 'copo', 'isqueiro', 'celular', 'placa'], chance: .26, some: .1, livre: p => Math.abs(p.x) < 230 && p.z < 1330 }).filter(p => p.z < 2600 || ale() > .35) },
+  clima(g, larg, n) { veuCor(g, larg, n === 4 ? '#ff3f3f' : '#140a3a', n === 4 ? .13 : .12) },
+  cams: [
+    { de: [90, 420, 1500], olha: [0, 285, 0], f: 1330, cy: 235, teto: 440, bordas: 130 },
+    { de: [30, 530, -1000], olha: [0, 240, 1400], f: 960, cy: 215 },
+    { de: [-1130, 420, 700], olha: [160, 200, -20], f: 880, cy: 225, teto: 390 },
+    { de: [1500, 1150, 1500], olha: [-40, 160, 0], f: 1900, cy: 240, teto: 380, bordas: 90 },
+    { de: [-1020, 480, -520], olha: [330, 190, 1100], f: 800, cy: 215 },
+  ],
+};
