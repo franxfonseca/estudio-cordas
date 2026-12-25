@@ -15,7 +15,7 @@ const liberada=m=>podeTocar('guitar',m.pasta)||podeTocar('bass',m.pasta);
 const tem=(m,i)=>m.partes.some(p=>p.inst===i);
 
 const MENU=[['carreira','Carreira'],['lib','Tocar livre'],['tplacar','Placar'],['stats','Estatísticas'],['opcoes','Opções']];
-const corDaMusica=p=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(p));return COR[k<0?[...p].reduce((s,c)=>s+c.charCodeAt(0),0)%6:k]};
+const corDaMusica=p=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(p));return COR_LUGAR[k<0?[...p].reduce((s,c)=>s+c.charCodeAt(0),0)%6:k]};
 const cabecalho=(nome,...extra)=>{const h=cria('header','cab');h.append(cria('h1','',nome),...extra);return h};
 const folha=(tipo,...f)=>{const d=cria('div','folha '+tipo),m=cria('div','miolo');m.append(...f);d.append(cria('i','fundo'),m);return d};
 const trocaInst=refaz=>[['guitar','Guitarra'],['bass','Baixo']].map(([i,n])=>{const b=cria('button',i===inst?'on':'',n);b.setAttribute('aria-pressed',i===inst);b.onclick=()=>{inst=i;guarda('inst',i);dedilha(i==='bass'?0:3);refaz()};return b});
@@ -30,7 +30,7 @@ function tocaMenu(nome,notas,seg,abafa,suja,vol){
     if(suja){let y=0;for(let i=0;i<n;i++){y+=(o[i]-y)*.32;o[i]=y}}for(let i=0;i<n;i++)o[i]/=m||1}
   if(!saidaMenu){saidaMenu=ac.createGain();saidaMenu.gain.value=.3;saidaMenu.connect(ac.destination)}
   const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=vol;s.buffer=TOQUES[nome];s.connect(g).connect(saidaMenu);s.start()}
-const dedilha=i=>{Cena.toca(i);tocaMenu('c'+i,[[82.4,110,146.8,196,246.9,329.6][i]],1.1,.992,0,.8)};
+const dedilha=n=>{const i=n%6;Cena.toca(i);tocaMenu('c'+i,[[82.4,110,146.8,196,246.9,329.6][i]],1.1,.992,0,.8)};
 const acorde=()=>tocaMenu('ok',[82.4,123.5,164.8],1.2,.997,5,.75), abafado=()=>tocaMenu('nao',[82.4,123.5],.25,.9,4,.6);
 
 // ---------- troca de tela: a folha sai, a camera anda pelo camarim e a proxima folha e colada ----------
@@ -111,7 +111,7 @@ function telaCarreira(){
     else f.push(cria('p','','Nenhuma música '+(inst==='bass'?'de baixo':'de guitarra')+' aqui ainda.'))}
   const nav=cria('div','nav'),seta=(d,n)=>{const b=cria('button','',d<0?'‹':'›');b.setAttribute('aria-label',n);b.disabled=!CARREIRA[k+d];b.onclick=()=>mudaLugar(lugar+d);return b};
   nav.append(seta(-1,'Lugar anterior'),cria('span','',(k+1)+' de '+CARREIRA.length),seta(1,'Próximo lugar'));
-  const fo=folha('papel',cabecalho(ok?'Setlist':'Trancado',...trocaInst(telaCarreira)),...f,cria('p','total',total+' de '+CARREIRA.reduce((s,l)=>s+l.musicas.length*5,0)+' estrelas na turnê'));fo.style.setProperty('--cor',COR[k]);
+  const fo=folha('papel',cabecalho(ok?'Setlist':'Trancado',...trocaInst(telaCarreira)),...f,cria('p','total',total+' de '+CARREIRA.reduce((s,l)=>s+l.musicas.length*5,0)+' estrelas na turnê'));fo.style.setProperty('--cor',COR_LUGAR[k]);
   T.replaceChildren(fo,nav);
   if(novoEncore){novoEncore=false;setTimeout(()=>{if(telaAtual==='carreira'&&$('jogo').hidden)acorde()},900)}
   if(novoLugar>=0){const n=novoLugar;novoLugar=-1;setTimeout(()=>{if(telaAtual==='carreira'&&$('jogo').hidden){mudaLugar(n);acorde()}},1700)}}

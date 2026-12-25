@@ -30,6 +30,7 @@ if(caso==='corda'){console.log(await js(`(async()=>{await carrega();await abrir(
    const curta=[0,60,90,120,150,180,300,500].map(x=>x+':'+f(c,10+x/1000,1000+x)),solta=[0,100,230,290,350].map(x=>x+':'+f(l,10+x/1000,1000+x)),fim=[1000,1880,1940,2000,2100].map(x=>{g.viva=1000+x;return x+':'+f(l,10+x/1000,1000+x)});
    return ['curta '+curta,'longa solta '+solta,'longa ate o fim '+fim].join('\\n')})()`));
   for(const ms of [50,130,165]){await js(`(()=>{const G=grupos.find(x=>x.t>30&&x.notas.every(n=>n.d-n.t<.3));performance.now=()=>1e6;zerar(0);G.r='ok';G.fx=G.viva=1e6-${ms};base=G.t+${ms}/1000})()`);await dorme(300);await foto('corda'+ms)}}
+if(caso==='lugares'){await js("for(const l of CARREIRA)l.musicas=[];ir('carreira')");await dorme(1500);for(const k of process.argv[3].split(',')){await js(`mudaLugar(${k})`);await dorme(2300);await foto('lugar'+k);console.log(k,await js("CARREIRA[lugar].nome+' de '+CARREIRA.length"))}} // cartazes abertos: lugares 0,2,7 10
 if(caso==='vazio'){
   await foto('t0_titulo');await tecla('Enter');await dorme(2600);await foto('t0_inicio');console.log('foco:',await js("document.activeElement.textContent"));
   for(const t of process.argv[3]?.split(',')||['carreira','stats','tplacar','opcoes','lib']){await js(`ir('${t}')`);await dorme(2600);await foto('t0_'+t)}

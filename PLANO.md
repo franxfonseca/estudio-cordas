@@ -62,7 +62,7 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - [ ] Limpar a cópia local depois que ele aprovar o site (envio: `site/enviar.mjs`)
 
 ## Carreira (pedido em 24/12/2026)
-- 25 a 30 músicas em blocos de 5, da mais fácil para a mais difícil. O bloco seguinte só libera depois de passar todas as 5.
+- 40 músicas em 8 lugares de 5 (decidido em 25/12/2026; último lugar: Turnê na gringa), da mais fácil para a mais difícil. O bloco seguinte só libera depois de passar todas as 5.
 - Passar: música inteira, 70% das notas, tolerância até 150 ms. Estrelas: 70% = 3, 85% = 4, 95% = 5. Baixo e guitarra são carreiras separadas. Errar muito não para a música.
 - Lugares: Garagem, Bar da esquina, Casa de show, Teatro, Arena, Festival (`app/carreira.js`).
 - [x] Menus em 3D no estilo PS2 (24/12/2026): camarim com câmera andando entre as telas, sons de corda, passagem de seis cordas até a música. A pista continua no visual Onda
