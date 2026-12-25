@@ -48,6 +48,10 @@
   "nome": "By the Way",
   "artista": "Red Hot Chili Peppers"
  },
+ "californication": {
+  "nome": "Californication",
+  "artista": "Red Hot Chili Peppers"
+ },
  "cant-stop": {
   "nome": "Can't Stop",
   "artista": "Red Hot Chili Peppers"
@@ -179,6 +183,10 @@
   "apelidos": [
    "Pretender"
   ]
+ },
+ "unnatural-selection": {
+  "nome": "Unnatural Selection",
+  "artista": "Muse"
  },
  "wet-sand": {
   "nome": "Wet Sand",
