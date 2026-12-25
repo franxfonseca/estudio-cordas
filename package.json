@@ -4,7 +4,7 @@
   "description": "String Hero: jogo de baixo e guitarra de verdade",
   "main": "index.js",
   "scripts": {
-    "cena": "esbuild fonte/cena.mjs --bundle --minify --format=iife --global-name=Cena --outfile=app/cena.js"
+    "cena": "esbuild fonte/cena.mjs --bundle --minify --format=iife --global-name=Cena --outfile=app/cena.js && esbuild fonte/palco.mjs --bundle --minify --format=iife --global-name=Palco --outfile=app/palco.js"
   },
   "keywords": [],
   "author": "",

@@ -20,7 +20,7 @@ label{display:flex;gap:10px;align-items:center}
 #fim ol{list-style:none;margin:20px 0 0;padding:0;font-size:18px}#fim li{display:flex;gap:16px;padding:8px 0;border-top:1px solid var(--fio);color:var(--cinza)}#fim li span:first-child{width:18px}#fim li span:last-child{margin-left:auto}#fim li.eu{color:#fff}
 #outras{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:7vh;font-size:20px}
 /* jogo */
-#c{position:fixed;inset:0}
+#c,#palco,#veu{position:fixed;inset:0}#palco,#veu{width:100%;height:100%}
 #topo{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;gap:36px;align-items:start;padding:20px 3vw}
 #nome{font-size:28px;font-weight:300;white-space:nowrap;display:block}
 #partes{display:flex;gap:20px;font-size:15px;white-space:nowrap}#partes button{padding:3px 0}
@@ -50,7 +50,7 @@ label{display:flex;gap:10px;align-items:center}
 <main id="carreira" class="tela" hidden></main><main id="tplacar" class="tela" hidden></main><main id="conq" class="tela" hidden></main><main id="tsom" class="tela" hidden></main><div id="conquista" role="status" hidden></div><main id="opcoes" class="tela" hidden></main>
 <main id="lib" class="tela" hidden><div id="lista"></div></main>
 <div id="dicas"></div><div id="cortina" aria-hidden="true"></div>
-<div id="jogo" hidden><canvas id="c"></canvas>
+<div id="jogo" hidden><canvas id="palco" aria-hidden="true"></canvas><canvas id="veu" aria-hidden="true"></canvas><canvas id="c"></canvas>
 <div id="topo"><div><b id="nome"></b><span id="partes"></span></div>
 <div class="acoes"><button id="voltar">Voltar</button><button id="btreino">Treino</button><button id="bsom">Som</button><button id="bajustes">Ajustes</button><button id="ouvir" class="on">Conectar instrumento</button><button id="recomeca" title="Volta ao começo da música (tecla R)">Recomeçar</button><button id="play" class="cheio">Tocar</button></div></div>
 <div id="barra"><canvas id="onda"></canvas><input id="pos" type="range" min="0" step=".1" value="0" aria-label="Posição na música"></div><div id="secao"></div>
@@ -62,6 +62,7 @@ label{display:flex;gap:10px;align-items:center}
 <label>Repetir <input id="rep" type="checkbox" checked></label><button id="comeca" class="cheio">Começar treino</button><button id="sair">Voltar à música inteira</button></div>
 <div id="ajustes" class="painel" hidden>
 <label title="Braço: as notas vêm do fundo. Tab deitada: vêm da direita">Visão <select id="visao"><option value="braco">Braço</option><option value="tab">Tab deitada</option></select></label>
+<label title="A banda tocando atrás da pista">Banda no palco <input id="vpalco" type="checkbox"></label>
 <label title="O baixo ou a guitarra da gravação, para você tocar por cima">Volume original <input id="vb" type="range" max="1.5" step=".01" value="0.3"></label>
 <label title="Todo o resto da música">Volume da banda <input id="vr" type="range" max="1.5" step=".01" value="1"></label><hr>
 <label title="Imagem e pontuação juntas. Setas do teclado: direita atrasa a tab, esquerda adianta">Tab ← → <input id="aj" type="range" min="-300" max="500" step="5"><span id="ajv"></span></label>
@@ -147,6 +148,7 @@ async function abrir(m,id,doInicio){
     const r=await Promise.all([fetch(url(m,id+'.json')).then(r=>r.json()),som(modo),som('resto'),fetch(url(m,'som.json')).then(r=>r.ok?r.json():null).catch(()=>null),som(modo==='bass'?'guitar':'bass')]);
     if(p!==pedido)return;
     D=r[0];bufs=[r[1],r[2],r[4]];timbre(r[3]?.[id]);
+    await prepararPalco(m);if(p!==pedido)return;
   }catch(e){if(p===pedido)$('play').textContent='Erro no '+e.message;return}
   dur=bufs[0].duration*vel;$('pos').max=dur;volume=medir(bufs);maxCasa=Math.max(12,...D.notas.map(n=>n.f));
   grupos=[];for(const n of D.notas){const u=grupos.at(-1);if(u&&n.t-u.t<.03)u.notas.push(n);else grupos.push({t:n.t,notas:[n]});n.g=grupos.at(-1)}
@@ -156,6 +158,21 @@ async function abrir(m,id,doInicio){
   const de=$('de').value,ate=$('ate').value;$('de').replaceChildren(...op());$('ate').replaceChildren(...op());if(de!==''&&!doInicio){$('de').value=de;$('ate').value=ate}
   base=t;zerar(0,true);pulou=t>0;$('play').disabled=false;$('play').textContent='Tocar';titulo();
 }
+// A banda atras da pista. Por enquanto so a Garagem esta desenhada; nas outras a pista continua no preto
+let banda=null;
+async function prepararPalco(m){
+  const k=CARREIRA.findIndex(l=>l.musicas.includes(m.pasta)),le=a=>fetch(url(m,a+'.json')).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(k!==0||guarda('palco')==='0'){banda=null;$('palco').hidden=true;return}
+  const [pal,gui,bai]=await Promise.all([le('palco'),le('guitar'),le('bass')]);
+  // musica sem palco.json: bumbo e caixa alternam no tempo
+  banda={pasta:m.pasta,bat:pal?.bat||(D.batidas||[]).map(([t],i)=>[t,i%2?'c':'b']),voz:pal?.voz||'',gui:gui?.notas,bai:bai?.notas};
+  $('palco').hidden=false;Palco.monta($('palco'),k,NOME);while(Palco.adianta(14))await new Promise(r=>setTimeout(r))}
+// x4 anima a banda; metade das ultimas 8 notas erradas desanima
+let animo='normal';
+const veAnimo=c=>{const u=c.f.slice(-8);animo=u.length>5&&u.filter(x=>x.r==='x').length>=4?'triste':c.x===4?'festa':'normal'};
+const mostraBanda=(t,ms)=>{if(!banda)return;Palco.adianta(3);Palco.quadro({...banda,t,tocando,batidas:D.batidas,animo:anT?animo:'normal',erro:ms-tranco.t<420?(modo==='bass'?'baixo':'guitarra'):''})};
+addEventListener('resize',()=>{if(banda)Palco.monta($('palco'),0,NOME)});
+$('vpalco').checked=guarda('palco')!=='0';$('vpalco').onchange=async e=>{guarda('palco',e.target.checked?1:0);e.target.blur();if(musica&&D)await prepararPalco(musica)};
 // Sugestao de som: so mostra, nao mexe na pedaleira nem no jogo
 function timbre(s){
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
@@ -294,7 +311,7 @@ function conta(){
 const multi=seq=>Math.min(4,1+Math.floor(seq/5)), mil=n=>n.toLocaleString('pt-BR');
 let xAntes=1;
 function placar(){
-  const c=conta(),cheias=c.x===4?5:c.seq%5;
+  const c=conta(),cheias=c.x===4?5:c.seq%5;veAnimo(c);
   // o branco acende nota a nota: apagado no zero, no maximo e com brilho forte no x4
   const n=Math.min(15,c.seq)/15,l=Math.round(88+167*n**.8),a=n**1.3,p=$('placar');
   p.className='n'+c.x;p.style.setProperty('--luz',`rgb(${l},${l},${l})`);
@@ -384,11 +401,20 @@ function suave(pts,r){ // poligono com as pontas arredondadas
 // Duas visoes: tab deitada (notas vem da direita) e braco (notas vem do fundo, cada casa no seu lugar)
 function cena(W,H,NC){
   if($('visao').value==='tab'){
-    const X=W*.25,V=W*.65/JANELA,E=Math.min(H*.085,70),Y=H*.5+(NC-1)*E/2;
+    const X=W*.25,V=W*.65/JANELA,E=Math.min(H*.085,70),Y=H*(banda?.7:.5)+(NC-1)*E/2;
     return{x:f=>f,deitada:true,larg:E*.95,alt:E*.62,cauda:E*.15,X,pos:(c,dt)=>[X+dt*V,Y-c*E,1]}}
   const x=f=>f?f-.5:0;
-  const ponto=(casa,c,dt)=>{const k=1/(1+dt*1.1);return[W/2+(casa-maxCasa/2)*W*.86/maxCasa*k,H*.1+H*.7*k-c*H*(.24/NC)*k,k]};
+  const ponto=(casa,c,dt)=>{const k=1/(1+dt*1.1);return[W/2+(casa-maxCasa/2)*W*.86/maxCasa*k,(banda?H*.28+H*.52*k:H*.1+H*.7*k)-c*H*(.24/NC)*k,k]};
   return{x,larg:Math.min(W*.058,W*.8/maxCasa),alt:H*.044,cauda:W*.01,ponto,pos:(c,dt,f)=>ponto(x(f),c,dt)}}
+// Com a banda atras, a pista ganha um chao quase preto que esmaece no fundo e nas beiradas
+// Fica numa camada parada, pintada de novo so quando muda a tela, a visao ou o numero de cordas
+let veuDe='';
+function veu(cn,W,H,NC){const k=banda?[W,H,NC,!!cn.deitada].join():'';if(k===veuDe)return;veuDe=k;const v=$('veu');v.hidden=!banda;if(!banda)return;v.width=W;v.height=H;const q=v.getContext('2d');Palco.sombra(q,W,H);fundoPista(q,cn,W,H,NC)}
+function fundoPista(g,cn,W,H,NC){
+  if(cn.deitada){const y=H*.7-(NC-1)*Math.min(H*.085,70)/2,d=g.createLinearGradient(0,y-H*.13,0,y-H*.03);d.addColorStop(0,'#0000');d.addColorStop(1,'#000000e6');g.fillStyle=d;g.fillRect(-20,y-H*.13,W+40,H);return}
+  const q=cn.ponto,A=q(0,NC-.2,JANELA),B=q(0,NC-.2,0),y0=A[1]-H*.01,d=g.createLinearGradient(0,y0,0,y0+H*.12);d.addColorStop(0,'#0000');d.addColorStop(.45,'#000000b8');d.addColorStop(1,'#000000ea');
+  // camadas cada vez mais estreitas: a beirada sai esfumada em vez de cortada
+  g.fillStyle=d;for(const [e,a] of [[.034,.3],[.022,.4],[.011,.55],[0,1]]){const x=W*e;g.globalAlpha=a;g.beginPath();g.moveTo(A[0]-x*.5,y0);g.lineTo(B[0]-x,B[1]-x*.4);g.lineTo(B[0]-x-W*.05,H+20);g.lineTo(W-B[0]+x+W*.05,H+20);g.lineTo(W-B[0]+x,B[1]-x*.4);g.lineTo(W-A[0]+x*.5,y0);g.closePath();g.fill()}g.globalAlpha=1}
 function quadro(){
   requestAnimationFrame(quadro);if($('jogo').hidden||!D)return;
   const W=$('c').width=innerWidth,H=$('c').height=innerHeight;escutar();if(!D||!volume.length)return;
@@ -399,6 +425,7 @@ function quadro(){
   const cn=cena(W,H,NC),p=cn.pos,PASSA=.45,agoraMs=performance.now(),acertos=[];
   const tr=agoraMs-tranco.t;
   if(tr<320){const e=tranco.f*(1-tr/320)**2,o=Math.sin(tr/320*Math.PI*5);g.translate(W/2+o*e*H*.006,H*.7);g.rotate(o*e*.0035);g.translate(-W/2,-H*.7)}
+  mostraBanda(t,agoraMs);veu(cn,W,H,NC);
   const linha=(a,b,cor,l,op=1)=>{g.globalAlpha=op;g.strokeStyle=cor;g.lineWidth=l;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.globalAlpha=1};
   const tam=q=>Math.max(q[2],.34);   // la no fundo a nota nao encolhe a ponto de sumir o numero
   const pilula=(q,esc)=>{const w=cn.larg*tam(q)*esc,h=cn.alt*tam(q)*esc;g.beginPath();g.roundRect(q[0]-w/2,q[1]-h/2,w,h,h/2)};
@@ -467,4 +494,4 @@ function quadro(){
   for(const [n,consome] of acertos)estouro(n,n.vai&&t>n.vai.ini&&t<n.vai.t?rampa(n.vai,(t-n.vai.ini)/(n.vai.t-n.vai.ini),0):p(n.c,0,n.f),agoraMs-n.g.fx,consome,cabeca);
 }
 quadro();
-</script><script src="/cena.js"></script><script src="/carreira.js"></script><script src="/conquistas.js"></script><script src="/menu.js"></script></html>
+</script><script src="/cena.js"></script><script src="/palco.js"></script><script src="/carreira.js"></script><script src="/conquistas.js"></script><script src="/menu.js"></script></html>

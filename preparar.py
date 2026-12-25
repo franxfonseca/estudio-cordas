@@ -4,6 +4,7 @@ import json, re, shutil, subprocess, sys, time, unicodedata
 from pathlib import Path
 import imageio_ffmpeg, librosa, numpy as np, soundfile as sf
 from alinhar import alinhar
+from ritmo import ritmo
 from tela import montar
 RAIZ = Path(__file__).parent.resolve()
 ENTRADA = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "entrada"
@@ -81,12 +82,15 @@ def encaixa(d, som):
         if tom == 0 and v >= 22: break
     return melhor
 
-def prepara(arq, k):
-    m, pasta = LISTA[k], RAIZ / ".trabalho" / k; pasta.mkdir(parents=True, exist_ok=True); t0 = time.time()
+def separa(arq, pasta):
+    pasta.mkdir(parents=True, exist_ok=True)
     if not (pasta / "sem_guitar.wav").exists():
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error", "-i", str(arq), "-vn", "-ac", "2", "-ar", "44100", str(pasta / "entra.wav")], check=True)
         print("  separando os instrumentos...", flush=True)
         subprocess.run([sys.executable, str(RAIZ / "separar.py"), str(pasta / "entra.wav"), str(pasta)], check=True, capture_output=True)
+
+def prepara(arq, k):
+    m, pasta, t0 = LISTA[k], RAIZ / ".trabalho" / k, time.time(); separa(arq, pasta)
     sons = {"bass": Som(pasta / "bass.wav"), "guitar": Som(pasta / "guitar.wav")}; opcoes = []
     for tab in sorted((RAIZ / "tabs" / k).glob("*.gp*")):
         try:
@@ -120,6 +124,7 @@ def prepara(arq, k):
             marcas = d["secoes"] or [[f"Compassos {c + 1} a {min(c + 8, len(d['compassos']))}", c + 1] for c in range(0, len(d["compassos"]), 8)]
             secoes = [{"nome": n, "t": round(max(0, tempo(d["compassos"][c - 1])), 3)} for n, c in marcas]
             montar(pasta, m["nome"], notas, d["cordas"], i, "" if j == 0 else f"_{j + 1}", {"faixa": d["faixa"].strip() or f"{rotulo.title()} {j + 1}", "secoes": secoes, "batidas": [[round(tempo(t), 3), f] for t, f in d["batidas"]]}, audio=primeiro); primeiro = False
+    ritmo(pasta)   # batidas e voz para a banda do palco
     y = np.abs(sf.read(pasta / "original.wav")[0].mean(1)); picos = np.array([b.max() for b in np.array_split(y, 160)])
     (pasta / "musica.json").write_text(json.dumps({"artista": m["artista"], "onda": [round(float(v), 3) for v in picos / picos.max()], "tab": nome_tab}, ensure_ascii=False), encoding="utf-8")
     destino = SAIDA / k; destino.mkdir(parents=True, exist_ok=True)
@@ -144,6 +149,11 @@ if __name__ == "__main__":
         except Exception as e: relatorio[k] = {"avisos": [f"FALHOU: {str(e)[:300]}"]}
         r = relatorio[k]; print("  " + ("ATENCAO: " + "; ".join(r["avisos"]) if r["avisos"] else "pronta, sem avisos") + (f" ({r['min']} min)" if "min" in r else ""), flush=True)
         rel.write_text(json.dumps(relatorio, ensure_ascii=False, indent=1), encoding="utf-8")
+    # Musicas que entraram antes de existir o palco: separa de novo so para achar as batidas e a voz
+    for a in sorted((ENTRADA / "prontas").glob("*")) if (ENTRADA / "prontas").exists() else []:
+        k = de_quem(a)
+        if k and (SAIDA / k).exists() and not (SAIDA / k / "palco.json").exists():
+            print(f"[palco] {LISTA[k]['nome']}", flush=True); w = RAIZ / ".trabalho" / k; separa(a, w); ritmo(w, SAIDA / k); shutil.rmtree(w)
     faltam = [m["nome"] for k, m in LISTA.items() if not (SAIDA / k / "resto.mp3").exists()]
     print(f"\nNo jogo: {len(LISTA) - len(faltam)} de {len(LISTA)}. Aperte F5 no jogo para ver as novas.")
     if perdidos: print("Renomeie com o nome da musica: " + ", ".join(perdidos))
