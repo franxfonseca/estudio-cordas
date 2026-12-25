@@ -91,7 +91,7 @@ const mudaDif=i=>{$('tol').selectedIndex=i;guarda('dif',i)};mudaDif(+(guarda('di
 if(!guarda('latv2')){if(+guarda('lat')>100)guarda('lat',Math.max(20,+guarda('lat')-Math.max(0,+guarda('aj'))));guarda('latv2',1)}
 $('lat').value=guarda('lat')??20;$('lat').oninput=()=>{$('latv').textContent=$('lat').value+' ms';guarda('lat',$('lat').value)};$('lat').oninput();
 $('aj').oninput=()=>{$('ajv').textContent=$('aj').value+' ms';guarda(chaveAj(),$('aj').value)};lerAj();listarSaidas();
-$('ent').onchange=()=>conectar($('ent').value);$('sai').onchange=()=>{audio();usarSaida($('sai').value)};
+$('ent').onchange=()=>conectar($('ent').value);$('sai').onchange=async()=>{audio();await usarSaida($('sai').value);ligaVolta()};
 onkeydown=e=>{
   if($('jogo').hidden)return;const solta=!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey,campo=/INPUT|SELECT/.test(e.target.tagName);
   if(e.code==='Space'){e.preventDefault();alternar()}

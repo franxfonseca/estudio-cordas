@@ -11,6 +11,7 @@ O som do instrumento sai pelo amp (pelo PC atrasa); o PC toca só a banda e escu
 - `musicas\nome\som.json`: sugestão de timbre por parte (botão Som); só informa, não mexe em nada.
 - "Tab" ajusta imagem e pontuação juntas; "Escuta" soma um ajuste só na pontuação. Recordes e ajustes ficam no navegador.
 - `musicas\nome\musica.json`: artista e onda da capa (a fila cria; dá para corrigir o artista à mão).
+- **Retorno do instrumento** (Ajustes, "Ouvir instrumento"; desligado por padrão): para quem não tem amplificador. `retorno.py` leva o som da entrada para a saída sem passar pelo navegador; toca só com a página aberta. Só no PC. Teste em silêncio: `node teste/retorno.mjs`.
 - Técnicas (vêm da tab, campo `l` da nota de chegada): `h` hammer, `p` pull-off, `s` slide sem palhetar, `S` slide palhetando.
 - Pontos: 100 (Fácil), 150 (Médio) ou 200 (Difícil) por nota x multiplicador (8 seguidas sobem 1, até x4; erro zera a sequência). A dificuldade é a janela de acerto: Fácil ±250, Médio ±180, Difícil ±120 ms (`DIFS` em `base.js`). Recomeçar: botão ou tecla R.
 - Escuta: nota solta por altura (aceita oitava trocada); acorde precisa de 60% das notas; palhetada rápida na mesma nota é mais tolerante.

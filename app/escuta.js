@@ -14,11 +14,30 @@ async function conectar(id){
     fluxo=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId!=='communications'),usb=l.find(d=>d.deviceId!=='default'&&/usb audio codec|zoom|g2/i.test(d.label)),atual=fluxo.getAudioTracks()[0],qual=atual.getSettings().deviceId;
     if(!id&&usb&&qual!==usb.deviceId)return conectar(usb.deviceId);
-    $('ent').replaceChildren(...l.map(d=>new Option(d.label,d.deviceId,false,d.deviceId===qual)));listarSaidas();
+    $('ent').replaceChildren(...l.map(d=>new Option(d.label,d.deviceId,false,d.deviceId===qual)));listarSaidas().then(ligaVolta);
     $('lent').hidden=false;$('ouvir').hidden=true;$('msg').textContent=usb?'':'Pedaleira não encontrada: usando '+atual.label;
     atual.onended=()=>{$('msg').textContent='Instrumento desconectado';$('ouvir').hidden=false};
     ligarEntrada(ac.createMediaStreamSource(fluxo));
   }catch(e){$('msg').textContent=e.name==='NotAllowedError'?'Permita o microfone no navegador para o jogo te ouvir.':'Não consegui abrir a entrada: '+e.message}}
+
+// ---------- retorno: o PC toca o instrumento, para quem nao tem amplificador ----------
+// Quem passa o som e o retorno.py (pelo navegador atrasaria demais). Fica lembrado para aquela entrada: ligado na guitarra, nao liga sozinho num microfone
+let voltaAberta;
+function entradaAtual(){return fluxo?.active?fluxo.getAudioTracks()[0].label:''}
+async function ligaVolta(){
+  voltaAberta?.abort();voltaAberta=null;const e=entradaAtual(),quer=guarda('volta'),sim=!!quer&&(!e||quer===e),v=$('voltav');
+  $('volta').checked=sim;$('lvvolta').hidden=!sim;v.textContent='';if(!sim||!e)return;
+  const c=voltaAberta=new AbortController();let erro='o retorno parou';
+  try{
+    const r=await fetch('/api/retorno?'+new URLSearchParams({entrada:e,saida:saida?$('sai').selectedOptions[0].text:'',vol:$('vvolta').value}),{signal:c.signal}),l=r.body.pipeThrough(new TextDecoderStream()).getReader();
+    for(let resto='';;){const {done,value}=await l.read();if(done)break;const p=(resto+value).split('\n');resto=p.pop();for(const x of p.map(x=>JSON.parse(x)))if(x.erro)erro=x.erro;else if(voltaAberta===c)v.textContent=x.ms+' ms'}
+  }catch(x){if(c.signal.aborted)return;erro=x.message}
+  if(voltaAberta!==c)return;voltaAberta=null;guarda('volta','');$('volta').checked=false;$('lvvolta').hidden=true;v.textContent='parou';
+  $('msg').textContent=erro==='apito'?'O som do instrumento estourou e foi desligado. Abaixe o volume dele ou use fone.':'Não consegui tocar o instrumento: '+erro}
+$('lvolta').hidden=SITE;$('volta').checked=!!guarda('volta');$('lvvolta').hidden=!guarda('volta');$('vvolta').value=guarda('vvolta')??1;
+$('volta').onchange=async e=>{const liga=e.target.checked;e.target.blur();if(!liga){guarda('volta','');return ligaVolta()}
+  if(!entradaAtual())await conectar();const n=entradaAtual();guarda('volta',n);await ligaVolta();if(!n)$('voltav').textContent='sem sinal'};
+$('vvolta').oninput=()=>{guarda('vvolta',$('vvolta').value);if(voltaAberta)fetch('/api/retorno?vol='+$('vvolta').value,{method:'POST'}).catch(()=>{})};
 
 // ---------- altura e acordes ----------
 const rms=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=bt[i]*bt[i];return Math.sqrt(s/(b-a))};
