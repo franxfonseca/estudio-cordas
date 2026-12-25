@@ -66,6 +66,7 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - Passar: música inteira, 70% das notas, tolerância até 150 ms. Estrelas: 70% = 3, 85% = 4, 95% = 5. Baixo e guitarra são carreiras separadas. Errar muito não para a música.
 - Lugares: Garagem, Bar da esquina, Casa de show, Teatro, Arena, Festival (`app/carreira.js`).
 - [x] Menus em 3D no estilo PS2 (24/12/2026): camarim com câmera andando entre as telas, sons de corda, passagem de seis cordas até a música. A pista continua no visual Onda
+- [x] Menus com cara de desenho (25/12/2026): cor chapada, contorno de nanquim, hachura, logo próprio; nome provisório "Steel Hero", falta o Francisco aprovar
 - [x] Carreira, Tocar livre, Placar, Estatísticas e Opções (`app/menu.js`), só no PC; o site ainda não foi atualizado
 - [ ] Lista de músicas (Francisco)
 - [x] Carreira no jogo local, testada com a música atual

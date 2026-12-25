@@ -1,4 +1,4 @@
-# Estúdio de Cordas
+# Steel Hero (antes: Estúdio de Cordas)
 Rocksmith caseiro. Abrir: `Estudio de Cordas.bat` (http://localhost:7780).
 O som do instrumento sai pelo amp (pelo PC atrasa); o PC toca só a banda e escuta pelo USB (Zoom G2Nu).
 
@@ -24,5 +24,6 @@ Site (Vercel, projeto `estudio-cordas`; músicas no Blob privado):
 - Convites: `node site/convidar.mjs Nome` (ou `--tirar Nome`), depois `npx vercel deploy --prod`. Códigos em `~/.segredos/estudio-cordas-convites.json`.
 - Editar sempre no PC (localhost:7780). O site só muda quando o Francisco pedir para publicar: `npx vercel deploy --prod`
 - `app/carreira.js`: lugares, ordem das músicas e nota para passar. `app/menu.js` e `menu.css`: telas fora do jogo. `teste/telas.mjs vazio|cheio|movimento` percorre e fotografa todas.
-- Camarim 3D: `fonte/cena.mjs` (Three.js) vira `app/cena.js` com `npm run cena`; rodar depois de cada mudança. Fontes em `app/fontes` (licença aberta).
+- Camarim desenhado: `fonte/cena.mjs` (cena e tinta), `traco.mjs` (pincel), `cartazes.mjs` e `logo.mjs` viram `app/cena.js` com `npm run cena`; rodar depois de cada mudança. Fontes em `app/fontes` (licença aberta).
+- Nome do jogo: `NOME` em `app/carreira.js`; para ver outro sem trocar, `/?nome=NO+PLASTIC`. Testes por partes: `telas.mjs vazio lib,stats 10`, `movimento 1366x768 20`, `nome NO+PLASTIC 30` (o último número separa as portas).
 - Falta: adicionar música pela tela.

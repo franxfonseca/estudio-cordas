@@ -14,7 +14,7 @@ const tem=(m,i)=>m.partes.some(p=>p.inst===i);
 const MENU=[['carreira','Carreira'],['lib','Tocar livre'],['tplacar','Placar'],['stats','Estatísticas'],['opcoes','Opções']];
 const corDaMusica=p=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(p));return COR[k<0?[...p].reduce((s,c)=>s+c.charCodeAt(0),0)%6:k]};
 const cabecalho=(nome,...extra)=>{const h=cria('header','cab');h.append(cria('h1','',nome),...extra);return h};
-const folha=(tipo,...f)=>{const d=cria('div','folha '+tipo),m=cria('div','miolo');m.append(...f);d.append(m);return d};
+const folha=(tipo,...f)=>{const d=cria('div','folha '+tipo),m=cria('div','miolo');m.append(...f);d.append(cria('i','fundo'),m);return d};
 const trocaInst=refaz=>[['guitar','Guitarra'],['bass','Baixo']].map(([i,n])=>{const b=cria('button',i===inst?'on':'',n);b.setAttribute('aria-pressed',i===inst);b.onclick=()=>{inst=i;guarda('inst',i);dedilha(i==='bass'?0:3);refaz()};return b});
 
 // ---------- sons do menu: corda dedilhada (Karplus-Strong) e acorde com distorcao, gerados na hora ----------
@@ -171,5 +171,6 @@ $('opcoes').append(folha('metal',cabecalho('Opções')));$('opcoes').querySelect
 $('sm').checked=guarda('sm')!=='0';$('sm').onchange=()=>{guarda('sm',$('sm').checked?'1':'0');dedilha(3)};
 $('voltar').onclick=()=>{pedido++;if(tocando)parar();cortina(()=>{$('jogo').append($('ajustes'));veioDoJogo=true;ir(origem)})};
 let redim;addEventListener('resize',()=>{clearTimeout(redim);redim=setTimeout(()=>{if(['tplacar','stats'].includes(telaAtual)&&$('jogo').hidden)ir(telaAtual)},150)});
-Cena.comeca($('cena')).then(ok=>{document.body.classList.toggle('sem3d',!ok);$('cena').classList.add('pronta');assinatura='';cartazes()});
+document.title=$('titulo').querySelector('h1').textContent=NOME.join(' ');
+Cena.comeca($('cena'),NOME).then(ok=>{document.body.classList.toggle('sem3d',!ok);$('cena').classList.add('pronta');assinatura='';cartazes()});
 (SITE?entrar():Promise.resolve()).then(()=>{if(telaAtual==='titulo')ir('titulo')});

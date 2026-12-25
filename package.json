@@ -1,7 +1,7 @@
 {
   "name": "estudio-cordas",
   "version": "1.0.0",
-  "description": "",
+  "description": "Steel Hero: jogo de baixo e guitarra de verdade",
   "main": "index.js",
   "scripts": {
     "cena": "esbuild fonte/cena.mjs --bundle --minify --format=iife --global-name=Cena --outfile=app/cena.js"
@@ -15,7 +15,8 @@
     "@vercel/blob": "^3.0.1"
   },
   "devDependencies": {
-    "@fontsource/anton": "^5.3.1",
+    "@fontsource/knewave": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
     "@fontsource/permanent-marker": "^5.3.1",
     "@fontsource/vt323": "^5.3.1",
     "esbuild": "^0.28.2",

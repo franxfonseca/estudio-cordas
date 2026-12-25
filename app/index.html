@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Estúdio de Cordas</title>
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Steel Hero</title>
 <style>
 :root{color-scheme:dark;accent-color:#fff;--cinza:#8d8d8d;--fio:#333}
 *{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font:400 16px "Segoe UI",sans-serif;overflow:hidden}
@@ -43,8 +43,9 @@ label{display:flex;gap:10px;align-items:center}
 #fim h2{margin:0 0 14px;font-size:54px;font-weight:300;line-height:1.05}#fim p{margin:7px 0;color:#c4c4c4}#fim div{display:flex;gap:26px;margin-top:26px}
 @media (prefers-reduced-motion:reduce){#placar .sobe{animation:none}}
 </style><link rel="stylesheet" href="/menu.css">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tremido" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".011 .016" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="13" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <canvas id="cena" aria-hidden="true"></canvas>
-<main id="titulo" class="tela"><h1>Estúdio de Cordas</h1><button id="start">Aperte Enter</button></main>
+<main id="titulo" class="tela"><h1>Steel Hero</h1><button id="start">Aperte Enter</button></main>
 <main id="inicio" class="tela" hidden><nav id="menu"></nav><p id="diz"></p></main>
 <main id="carreira" class="tela" hidden></main><main id="tplacar" class="tela" hidden></main><main id="stats" class="tela" hidden></main><main id="opcoes" class="tela" hidden></main>
 <main id="lib" class="tela" hidden><div id="lista"></div></main>
@@ -95,15 +96,15 @@ async function verPlacar(corpo){ // sem corpo so le; com corpo manda a pontuacao
 const rotulo=(m,q)=>q.inst==='bass'?'Baixo':m.partes.filter(x=>x.inst===q.inst).length>1?'Guitarra: '+q.faixa:'Guitarra';
 const cria=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // linha que oscila com o volume da musica (capa)
-function zigue(k,W,H,vals,cor='#fff'){k.strokeStyle=cor;k.lineWidth=Math.max(1.2,W/260);k.lineJoin='round';k.beginPath();vals.forEach((v,i)=>{const u=i/(vals.length-1),y=H/2+(i%2?1:-1)*v*H*.3*Math.sin(u*Math.PI)**.6,x=W*(.05+.9*u);i?k.lineTo(x,y):k.moveTo(x,y)});k.stroke()}
+function zigue(k,W,H,vals,cor='#fff',esp=Math.max(1.2,W/260)){k.strokeStyle=cor;k.lineWidth=esp;k.lineJoin='round';k.beginPath();vals.forEach((v,i)=>{const u=i/(vals.length-1),y=H/2+(i%2?1:-1)*v*H*.3*Math.sin(u*Math.PI)**.6,x=W*(.05+.9*u);i?k.lineTo(x,y):k.moveTo(x,y)});k.stroke()}
 let escolhida=guarda('musica');
 async function biblioteca(){
   const vb=++verBib,rs=await fetch('/api/musicas');
-  if(rs.status===401){$('lista').replaceChildren(cria('p','aviso','Este estúdio é só para convidados. Abra pelo link de convite que você recebeu.'));return}
+  if(rs.status===401){$('lista').replaceChildren(cria('p','aviso','Este jogo é só para convidados. Abra pelo link de convite que você recebeu.'));return}
   const l=(await rs.json()).filter(liberada),d=cria('div','m');if(SITE)await verPlacar().catch(()=>{});if(vb!==verBib)return;
   if(!l.length){$('lista').textContent='Nenhuma música ainda.';return}
   const m=l.find(x=>x.pasta===escolhida)||l[0],info=await fetch(url(m,'musica.json')).then(r=>r.ok?r.json():{}).catch(()=>({}));
-  const capa=cria('canvas','capa');capa.width=capa.height=900;capa.style.background=corDaMusica(m.pasta);if(info.onda)zigue(capa.getContext('2d'),900,900,info.onda);
+  const capa=cria('canvas','capa');capa.width=capa.height=900;capa.style.background=corDaMusica(m.pasta);if(info.onda){const k=capa.getContext('2d'),v=info.onda.filter((_,i)=>i%4===0);zigue(k,900,900,v,'#1b1022',26);zigue(k,900,900,v,'#fff3d2',11)}
   const lado=cria('div','folha');lado.append(cria('h2','',m.nome),cria('div','art',info.artista||''));
   let q=m.partes.find(x=>x.id===guarda('parte:'+m.pasta))||m.partes[0];
   const linhas=m.partes.map(x=>{const rec=guarda('rec:'+m.pasta+':'+x.id),pt=guarda('pts:'+m.pasta+':'+x.id),b=cria('button','q'+(SITE?' site':'')+(x===q?' on':''));

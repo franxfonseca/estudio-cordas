@@ -1,3 +1,5 @@
+// O nome do jogo, uma palavra por linha do logo. Para ver outro sem trocar aqui: /?nome=NO+PLASTIC
+const NOME=(new URLSearchParams(location.search).get('nome')||'Steel Hero').split(/\s+/).filter(Boolean).slice(0,3);
 // A carreira: 6 lugares com 5 musicas cada. Cada musica e a pasta em musicas/ (ou null enquanto nao foi escolhida)
 const PASSA_PCT=70, ESTRELAS=[[95,5],[85,4],[70,3]];
 const CARREIRA=[

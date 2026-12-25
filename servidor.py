@@ -59,6 +59,7 @@ class Pedido(SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 class Servidor(ThreadingHTTPServer):
+    request_queue_size = 128  # o padrao (5) recusava parte dos arquivos na abertura: faltava fonte ou som
     allow_reuse_address = False
 if __name__ == "__main__":
     url = f"http://localhost:{PORTA}"
