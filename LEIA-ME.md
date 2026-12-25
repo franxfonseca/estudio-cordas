@@ -2,7 +2,9 @@
 Rocksmith caseiro. Abrir: `String Hero.bat` (http://localhost:7780).
 O som do instrumento sai pelo amp (pelo PC atrasa); o PC toca só a banda e escuta pelo USB (Zoom G2Nu).
 
-Adicionar música (Python = `.venv\Scripts\python.exe`):
+**Adicionar músicas (fila automática, sem IA e sem internet):** pôr os MP3 em `entrada\` (nome do arquivo com o nome da música) e abrir `Adicionar musicas.bat`. Uns 3 a 5 min por música. Ele separa os instrumentos, testa todas as versões em `tabs\<musica>\`, fica com a que mais bate com a gravação, põe no jogo, apaga os WAV e guarda o MP3 em `entrada\prontas`. Avisos ficam em `entrada\relatorio.json`. `musicas.json` = nomes e apelidos aceitos; `teste/fila.py` confere o alarme.
+
+À mão (Python = `.venv\Scripts\python.exe`):
 1. `separar.py musica.mp3 musicas\nome htdemucs_6s`
 2. Opcional: `musicas\nome\secoes.json` com `[["Refrão", compasso], ...]` (sem ele usa as marcas da tab ou blocos de 8 compassos)
 3. `importar.py musicas\nome tab.gp5 bass` e depois `guitar` (importa todas as guitarras)

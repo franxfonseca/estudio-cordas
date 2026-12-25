@@ -83,3 +83,8 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - Perde: volume separado do instrumento, faixa de audio na lateral e alinhamento automatico da tab (ele le o arquivo de som).
 - Regras: video visivel, minimo 200x200, nada por cima. Alguns donos bloqueiam o uso embutido (erros 101/150).
 - Espaco nao e o problema: 13 MB por musica pronta (3 MP3), uns 550 MB nas 42. Os 423 MB de hoje sao WAV de trabalho.
+
+## Fila de musicas (25/12/2026)
+- 42 musicas escolhidas pelo Francisco; 40 com tab do gprotab em `tabs/` (fora do git). Sem tab la: Gold on the Ceiling e Figure It Out (duas vagas `null` em `app/carreira.js`).
+- Ordem e encores ja montados em `app/carreira.js`. SURPRESA: nao contar ao Francisco.
+- `preparar.py` faz tudo sozinho; na Do I Wanna Know o resultado ficou a 5 ms do aprovado. Proximo: MP3s e depois animacoes e layout da pista.

@@ -101,7 +101,7 @@ function telaCarreira(){
     const ol=cria('div','setlist'+(l.musicas.length>5?' longa':''));
     aqui.forEach((m,i)=>{
       if(i===bisDe(k)&&!bis){const v=cria('div','faixa vaga bis');v.append(cria('span','','★'),cria('span','','Encore: passe as '+bisDe(k)+' primeiro'));ol.append(v);return}
-      if(!m){const v=cria('div','faixa vaga');v.append(cria('span','',(i+1)+'.'),cria('span','','a escolher'));ol.append(v);return}
+      if(!m){const v=cria('div','faixa vaga');v.append(cria('span','',(i+1)+'.'),cria('span','',l.musicas[i]?'falta o MP3':'a escolher'));ol.append(v);return}
       const b=cria('button','faixa'+(m===atual?' on':'')),n=cria('span','',m.nome),r=p[m.pasta];b.append(cria('span','',i===bisDe(k)?'★':(i+1)+'.'),n,estrelas(r?nEst(r.pct):0));b.disabled=!tem(m,inst);if(i===bisDe(k)){b.classList.add('bis');n.append(cria('small','','Encore'));if(novoEncore)b.classList.add('novo')}
       b.onclick=e=>{if(m===atual&&e.detail===0)return toca(m);if(m!==atual){pega[inst]=m.pasta;dedilha(i);telaCarreira();$('carreira').querySelector('.faixa.on')?.focus()}};b.ondblclick=()=>toca(m);ol.append(b)});
     f.push(ol);

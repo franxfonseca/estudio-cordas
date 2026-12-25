@@ -21,3 +21,9 @@ estilos/dados.js
 
 .vercel
 .env*
+
+# Fila de musicas
+entrada/
+tabs/
+.trabalho/
+.teste_fila/

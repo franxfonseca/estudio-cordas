@@ -1,0 +1,185 @@
+{
+ "505": {
+  "nome": "505",
+  "artista": "Arctic Monkeys"
+ },
+ "alive": {
+  "nome": "Alive",
+  "artista": "Pearl Jam"
+ },
+ "all-my-life": {
+  "nome": "All My Life",
+  "artista": "Foo Fighters"
+ },
+ "another-brick-in-the-wall": {
+  "nome": "Another Brick in the Wall, Pt. 2",
+  "artista": "Pink Floyd",
+  "apelidos": [
+   "Another Brick in the Wall"
+  ]
+ },
+ "arabella": {
+  "nome": "Arabella",
+  "artista": "Arctic Monkeys"
+ },
+ "are-you-gonna-be-my-girl": {
+  "nome": "Are You Gonna Be My Girl",
+  "artista": "Jet",
+  "apelidos": [
+   "Are U Gonna Be My Girl"
+  ]
+ },
+ "around-the-world": {
+  "nome": "Around the World",
+  "artista": "Red Hot Chili Peppers"
+ },
+ "black-hole-sun": {
+  "nome": "Black Hole Sun",
+  "artista": "Soundgarden"
+ },
+ "by-the-way": {
+  "nome": "By the Way",
+  "artista": "Red Hot Chili Peppers"
+ },
+ "cant-stop": {
+  "nome": "Can't Stop",
+  "artista": "Red Hot Chili Peppers"
+ },
+ "comfortably-numb": {
+  "nome": "Comfortably Numb",
+  "artista": "Pink Floyd"
+ },
+ "crying-lightning": {
+  "nome": "Crying Lightning",
+  "artista": "Arctic Monkeys"
+ },
+ "dani-california": {
+  "nome": "Dani California",
+  "artista": "Red Hot Chili Peppers"
+ },
+ "do-i-wanna-know": {
+  "nome": "Do I Wanna Know?",
+  "artista": "Arctic Monkeys"
+ },
+ "dream-on": {
+  "nome": "Dream On",
+  "artista": "Aerosmith"
+ },
+ "even-flow": {
+  "nome": "Even Flow",
+  "artista": "Pearl Jam"
+ },
+ "go-with-the-flow": {
+  "nome": "Go With the Flow",
+  "artista": "Queens of the Stone Age"
+ },
+ "hate-to-say-i-told-you-so": {
+  "nome": "Hate to Say I Told You So",
+  "artista": "The Hives"
+ },
+ "hold-the-line": {
+  "nome": "Hold the Line",
+  "artista": "Toto"
+ },
+ "hysteria": {
+  "nome": "Hysteria",
+  "artista": "Muse"
+ },
+ "i-bet-you-look-good-on-the-dancefloor": {
+  "nome": "I Bet You Look Good on the Dancefloor",
+  "artista": "Arctic Monkeys",
+  "apelidos": [
+   "I Bet You Look Good",
+   "I Bet That You Look Good on the Dancefloor"
+  ]
+ },
+ "killing-in-the-name": {
+  "nome": "Killing in the Name",
+  "artista": "Rage Against the Machine"
+ },
+ "last-nite": {
+  "nome": "Last Nite",
+  "artista": "The Strokes"
+ },
+ "little-sister": {
+  "nome": "Little Sister",
+  "artista": "Queens of the Stone Age"
+ },
+ "lonely-boy": {
+  "nome": "Lonely Boy",
+  "artista": "The Black Keys"
+ },
+ "man-in-the-box": {
+  "nome": "Man in the Box",
+  "artista": "Alice in Chains"
+ },
+ "mardy-bum": {
+  "nome": "Mardy Bum",
+  "artista": "Arctic Monkeys"
+ },
+ "no-one-knows": {
+  "nome": "No One Knows",
+  "artista": "Queens of the Stone Age"
+ },
+ "paranoid": {
+  "nome": "Paranoid",
+  "artista": "Black Sabbath"
+ },
+ "plug-in-baby": {
+  "nome": "Plug In Baby",
+  "artista": "Muse"
+ },
+ "r-u-mine": {
+  "nome": "R U Mine?",
+  "artista": "Arctic Monkeys",
+  "apelidos": [
+   "Are You Mine"
+  ]
+ },
+ "reptilia": {
+  "nome": "Reptilia",
+  "artista": "The Strokes"
+ },
+ "smoke-on-the-water": {
+  "nome": "Smoke on the Water",
+  "artista": "Deep Purple"
+ },
+ "song-2": {
+  "nome": "Song 2",
+  "artista": "Blur",
+  "apelidos": [
+   "Song2"
+  ]
+ },
+ "stockholm-syndrome": {
+  "nome": "Stockholm Syndrome",
+  "artista": "Muse"
+ },
+ "take-me-out": {
+  "nome": "Take Me Out",
+  "artista": "Franz Ferdinand"
+ },
+ "the-kids-arent-alright": {
+  "nome": "The Kids Aren't Alright",
+  "artista": "The Offspring",
+  "apelidos": [
+   "Kids Aren't Alright",
+   "Kids Arent Alright"
+  ]
+ },
+ "the-pretender": {
+  "nome": "The Pretender",
+  "artista": "Foo Fighters",
+  "apelidos": [
+   "Pretender"
+  ]
+ },
+ "wet-sand": {
+  "nome": "Wet Sand",
+  "artista": "Red Hot Chili Peppers"
+ },
+ "whole-lotta-love": {
+  "nome": "Whole Lotta Love",
+  "artista": "Led Zeppelin"
+ }
+}
