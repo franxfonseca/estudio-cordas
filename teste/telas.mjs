@@ -1,6 +1,7 @@
 import {spawn} from 'node:child_process';import fs from 'node:fs';
 const porta=({cheio:9722,movimento:9723}[process.argv[2]]||9721)+(+process.argv[4]||0),W=process.cwd().replace(/\\/g,'/');
 const e=spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',['--headless','--disable-gpu','--enable-unsafe-swiftshader','--use-angle=swiftshader','--window-size=1920,1080','--remote-debugging-port='+porta,`--user-data-dir=${W}/teste/p_${porta}`,'--mute-audio','--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','http://localhost:7780/'+(process.argv[2]==='nome'?'?nome='+process.argv[3]:'')],{windowsHide:true});
+setTimeout(()=>{console.log('PASSOU DO TEMPO');e.kill();process.exit(1)},75000).unref();
 const dorme=ms=>new Promise(r=>setTimeout(r,ms));let alvo;
 for(let i=0;i<60&&!alvo;i++){await dorme(300);try{alvo=(await(await fetch(`http://127.0.0.1:${porta}/json`)).json()).find(a=>a.type==='page'&&a.url.includes('7780'))}catch{}}
 const ws=new WebSocket(alvo.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;
@@ -30,6 +31,10 @@ if(caso==='corda'){console.log(await js(`(async()=>{await carrega();await abrir(
    const curta=[0,60,90,120,150,180,300,500].map(x=>x+':'+f(c,10+x/1000,1000+x)),solta=[0,100,230,290,350].map(x=>x+':'+f(l,10+x/1000,1000+x)),fim=[1000,1880,1940,2000,2100].map(x=>{g.viva=1000+x;return x+':'+f(l,10+x/1000,1000+x)});
    return ['curta '+curta,'longa solta '+solta,'longa ate o fim '+fim].join('\\n')})()`));
   for(const ms of [50,130,165]){await js(`(()=>{const G=grupos.find(x=>x.t>30&&x.notas.every(n=>n.d-n.t<.3));performance.now=()=>1e6;zerar(0);G.r='ok';G.fx=G.viva=1e6-${ms};base=G.t+${ms}/1000})()`);await dorme(300);await foto('corda'+ms)}}
+if(caso==='camarim'){ // cenario: fotos de cada camera e se o desenho fica parado. camarim titulo,inicio 90
+  const quadroCena=async()=>{const p=await cmd('Page.captureScreenshot');return p.data};
+  console.log('montagem',await js("Math.round(performance.getEntriesByName('monta')[0].duration)+' ms'"));for(const t of process.argv[3].split(',')){if(t!=='titulo')await js(`ir('${t}')`);await dorme(3400);await js("$('start').style.animation='none'");await dorme(200);await foto('cam_'+t);const a=await js('Cena.quadros()');await dorme(1200);console.log(t,'desenhos em 1,2 s parado:',await js('Cena.quadros()')-a)}
+  if(process.argv[3]==='opcoes'){await js("for(const x of document.querySelectorAll('.tela,#dicas'))x.style.visibility='hidden';ir('stats')");await dorme(3000);await js("for(const x of document.querySelectorAll('.tela,#dicas'))x.style.visibility='hidden'");await foto('cam_limpo')}}
 if(caso==='nivel'){ // estrelas, niveis, Recomecar (botao e tecla R) e a passagem em qualquer nivel
   console.log('estrelas',await js("[0,1,49,50,69,70,84,85,94,95,100].map(p=>p+':'+nEst(p)).join()"));await foto('nivel_titulo');await tecla('Enter');await dorme(2200);await foto('nivel_inicio');
   await js("ir('carreira')");await dorme(2500);const n=[];for(let i=0;i<3;i++){n.push(await js("$('tol').value+' '+tol()+' '+$('carreira').querySelector('.dif .on').textContent"));await tecla('KeyD')}console.log('niveis',n.join(' | '),'volta em',await js("guarda('dif')"));await foto('nivel_carreira');
