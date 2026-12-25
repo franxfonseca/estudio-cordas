@@ -118,24 +118,10 @@
   "artista": "Muse",
   "album": "Absolution"
  },
- "i-bet-you-look-good-on-the-dancefloor": {
-  "nome": "I Bet You Look Good on the Dancefloor",
-  "artista": "Arctic Monkeys",
-  "apelidos": [
-   "I Bet You Look Good",
-   "I Bet That You Look Good on the Dancefloor"
-  ],
-  "album": "Whatever People Say I Am, That's What I'm Not"
- },
- "killing-in-the-name": {
-  "nome": "Killing in the Name",
-  "artista": "Rage Against the Machine",
-  "album": "Rage Against the Machine"
- },
- "last-nite": {
-  "nome": "Last Nite",
-  "artista": "The Strokes",
-  "album": "Is This It"
+ "ignorance": {
+  "nome": "Ignorance",
+  "artista": "Paramore",
+  "album": "Brand New Eyes"
  },
  "little-sister": {
   "nome": "Little Sister",
@@ -201,6 +187,16 @@
   "artista": "Muse",
   "album": "Absolution"
  },
+ "sugar-were-goin-down": {
+  "nome": "Sugar, We're Goin Down",
+  "artista": "Fall Out Boy",
+  "apelidos": [
+   "Sugar We're Going Down",
+   "Sugar Were Goin Down",
+   "Sugar We re Goin Down"
+  ],
+  "album": "From Under the Cork Tree"
+ },
  "take-me-out": {
   "nome": "Take Me Out",
   "artista": "Franz Ferdinand",
@@ -214,6 +210,15 @@
    "Kids Arent Alright"
   ],
   "album": "Americana"
+ },
+ "the-kill": {
+  "nome": "The Kill",
+  "artista": "Thirty Seconds to Mars",
+  "apelidos": [
+   "The Kill (Bury Me)",
+   "30 Seconds to Mars - The Kill"
+  ],
+  "album": "A Beautiful Lie"
  },
  "the-pretender": {
   "nome": "The Pretender",

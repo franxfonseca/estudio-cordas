@@ -7,9 +7,9 @@ const CARREIRA=[
   {nome:'Garagem',de:'da',musicas:['do-i-wanna-know','hold-the-line','505','smells-like-teen-spirit','smoke-on-the-water']},
   {nome:'Bar da esquina',de:'do',musicas:['alive','arabella','mardy-bum','take-me-out','another-brick-in-the-wall']},
   {nome:'Festa da faculdade',de:'da',musicas:['black-hole-sun','crying-lightning','lonely-boy','dream-on','californication']},
-  {nome:'Casa de show',de:'da',musicas:['song-2','i-bet-you-look-good-on-the-dancefloor','all-my-life','go-with-the-flow','comfortably-numb']},
-  {nome:'Teatro',de:'do',musicas:['last-nite','the-kids-arent-alright','r-u-mine','unnatural-selection','paranoid']},
+  {nome:'Casa de show',de:'da',musicas:['song-2','sugar-were-goin-down','all-my-life','go-with-the-flow','comfortably-numb']},
+  {nome:'Teatro',de:'do',musicas:['the-kill','the-kids-arent-alright','r-u-mine','unnatural-selection','paranoid']},
   {nome:'Arena',de:'da',musicas:['the-pretender','are-you-gonna-be-my-girl','wet-sand','plug-in-baby','cant-stop']},
-  {nome:'Festival',de:'do',musicas:['hate-to-say-i-told-you-so','dani-california','even-flow','little-sister','killing-in-the-name']},
+  {nome:'Festival',de:'do',musicas:['hate-to-say-i-told-you-so','ignorance','even-flow','little-sister','dani-california']},
   {nome:'Turnê na gringa',de:'da',musicas:['by-the-way','reptilia','around-the-world','stockholm-syndrome','brianstorm','hysteria','whole-lotta-love']},
 ];
