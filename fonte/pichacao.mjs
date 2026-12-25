@@ -1,7 +1,7 @@
 // Desenhos de rock do camarim: caveiras, guitarras, pichacao com spray, adesivos, tinta descascada e pano rasgado. Tudo em canvas, a pincel.
 import { TINTA, ale, ret, elipse, curva, traco, forma, dentro, hachura } from './traco.mjs';
 export const em = (x, y, e = 1, g = 0) => { const c = Math.cos(g) * e, s = Math.sin(g) * e; return p => p.map(([a, b]) => [x + a * c - b * s, y + a * s + b * c]) };
-const espelha = p => [...p, ...p.filter(([x]) => x).reverse().map(([x, y]) => [-x, y])];
+export const espelha = p => [...p, ...p.filter(([x]) => x).reverse().map(([x, y]) => [-x, y])];
 // borda quebrada: papel rasgado, tinta lascada, reboco caido
 export const rasga = (p, amp, passo = 14) => p.flatMap((a, i) => { const b = p[(i + 1) % p.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / passo)); return Array.from({ length: n }, (_, j) => [a[0] + (b[0] - a[0]) * j / n + ale(-amp, amp), a[1] + (b[1] - a[1]) * j / n + ale(-amp, amp)]) });
 // penas de nanquim: riscos que saem do contorno e afinam para dentro

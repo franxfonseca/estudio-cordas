@@ -1,10 +1,12 @@
 // Os lugares do palco. fundo: desenhado uma vez (x -1400 a 1400, y 0 a 960, chao em 400). atras/meio/frente: o que se mexe. prepara: poses para deixar prontas
 import { TINTA, ale, ret, elipse, curva, traco, forma, dentro, hachura, letra, pinceladas } from './traco.mjs';
 import { caveira, raio, pichado, riscos, falante, respingo } from './pichacao.mjs';
-import { peca, tubo, tom, com } from './palco.mjs';
+import { peca, tubo, tom, com, estiloNanquim } from './palco.mjs';
+import { parede } from './nanquim.mjs';
 
 function garagem(k, nome) {
   k.fillStyle = '#2f7d78'; k.fillRect(-1400, 0, 2800, 402); pinceladasEm(k, -1400, 0, 2800, 400, 46, ['#378a83', '#2a716e', '#3c958b']);
+  if (estiloNanquim()) parede(k);
   for (let x = -1380; x < 1400; x += 92) { traco(k, [[x + ale(-3, 3), 0], [x + ale(-3, 3), 400]], 3, '#1d4f52', false); if (ale() > .55) forma(k, elipse(x + 45, ale(130, 360), 5, 9), '#215a5b', 2) }
   forma(k, ret(-1400, 384, 2800, 20), '#7a4326', 5);
   // chao de cimento com rachaduras e mancha de oleo

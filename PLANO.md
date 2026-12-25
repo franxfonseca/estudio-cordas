@@ -88,3 +88,8 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - 42 musicas escolhidas pelo Francisco; 40 com tab do gprotab em `tabs/` (fora do git). Sem tab la: Gold on the Ceiling e Figure It Out (duas vagas `null` em `app/carreira.js`).
 - Ordem e encores ja montados em `app/carreira.js`. SURPRESA: nao contar ao Francisco.
 - `preparar.py` faz tudo sozinho; na Do I Wanna Know o resultado ficou a 5 ms do aprovado. Proximo: MP3s e depois animacoes e layout da pista.
+
+## Banda no palco (25/12/2026)
+- `fonte/palco.mjs` (poses e tempo), `fonte/nanquim.mjs` (traco 2, como as caveiras do menu), `fonte/lugares.mjs` (cenarios); `ritmo.py` gera `palco.json` (batidas e voz) por musica, ja dentro da fila.
+- So a Garagem esta desenhada. Em Ajustes: Banda no palco e Traco da banda (Nanquim ou Quadrinho). Falta o Francisco escolher o traco; depois apagar o outro e fazer os demais lugares.
+- Pista com a banda: fundo quase preto que esmaece nas bordas (ideia dele).

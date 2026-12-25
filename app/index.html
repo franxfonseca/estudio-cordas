@@ -30,6 +30,7 @@ label{display:flex;gap:10px;align-items:center}
 #placar{position:fixed;top:16.5vh;left:3vw;color:var(--cinza);font-size:15px;line-height:1.55}
 #placar b{display:block;color:#fff;font-weight:300;font-size:5.2vh;line-height:1.15;transform-origin:left center}#placar .x{font-size:12.5vh;line-height:.95}
 #placar{--luz:#5c5c5c;--brilho:none}#placar b.x{color:var(--luz);text-shadow:var(--brilho)}#placar .seq i.on{background:var(--luz)!important;box-shadow:var(--brilho)}
+#placar.palco{color:#e4e4e4;text-shadow:0 0 5px #000,0 0 12px #000,0 1px 2px #000}#placar.palco b.x{text-shadow:var(--brilho),0 0 14px #000,0 2px 5px #000;font-weight:400}#placar.palco .seq i:not(.on){background:#777}
 #placar.n3 b.x{font-weight:400}#placar.n4 b.x{font-weight:600}
 #placar .sobe{animation:sobe .35s ease-out}@keyframes sobe{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
 #placar .seq{display:flex;gap:7px;margin:12px 0 10px}#placar .seq i{width:30px;height:3px;background:#3a3a3a}#placar .seq i.on{background:#fff}#placar small{font-size:14px;display:block}
@@ -63,6 +64,7 @@ label{display:flex;gap:10px;align-items:center}
 <div id="ajustes" class="painel" hidden>
 <label title="Braço: as notas vêm do fundo. Tab deitada: vêm da direita">Visão <select id="visao"><option value="braco">Braço</option><option value="tab">Tab deitada</option></select></label>
 <label title="A banda tocando atrás da pista">Banda no palco <input id="vpalco" type="checkbox"></label>
+<label title="Dois jeitos de desenhar a mesma banda">Traço da banda <select id="traco"><option value="nanquim">Nanquim, como o menu</option><option value="quadrinho">Quadrinho</option></select></label>
 <label title="O baixo ou a guitarra da gravação, para você tocar por cima">Volume original <input id="vb" type="range" max="1.5" step=".01" value="0.3"></label>
 <label title="Todo o resto da música">Volume da banda <input id="vr" type="range" max="1.5" step=".01" value="1"></label><hr>
 <label title="Imagem e pontuação juntas. Setas do teclado: direita atrasa a tab, esquerda adianta">Tab ← → <input id="aj" type="range" min="-300" max="500" step="5"><span id="ajv"></span></label>
@@ -166,12 +168,13 @@ async function prepararPalco(m){
   const [pal,gui,bai]=await Promise.all([le('palco'),le('guitar'),le('bass')]);
   // musica sem palco.json: bumbo e caixa alternam no tempo
   banda={pasta:m.pasta,bat:pal?.bat||(D.batidas||[]).map(([t],i)=>[t,i%2?'c':'b']),voz:pal?.voz||'',gui:gui?.notas,bai:bai?.notas};
-  $('palco').hidden=false;Palco.monta($('palco'),k,NOME);while(Palco.adianta(14))await new Promise(r=>setTimeout(r))}
+  $('palco').hidden=false;Palco.monta($('palco'),k,NOME,$('traco').value==='nanquim');while(Palco.adianta(14))await new Promise(r=>setTimeout(r))}
 // x4 anima a banda; metade das ultimas 8 notas erradas desanima
 let animo='normal';
 const veAnimo=c=>{const u=c.f.slice(-8);animo=u.length>5&&u.filter(x=>x.r==='x').length>=4?'triste':c.x===4?'festa':'normal'};
 const mostraBanda=(t,ms)=>{if(!banda)return;Palco.adianta(3);Palco.quadro({...banda,t,tocando,batidas:D.batidas,animo:anT?animo:'normal',erro:ms-tranco.t<420?(modo==='bass'?'baixo':'guitarra'):''})};
-addEventListener('resize',()=>{if(banda)Palco.monta($('palco'),0,NOME)});
+addEventListener('resize',()=>{if(banda)Palco.monta($('palco'),0,NOME,$('traco').value==='nanquim')});
+$('traco').value=guarda('traco')||'nanquim';$('traco').onchange=async e=>{guarda('traco',e.target.value);e.target.blur();if(musica&&D)await prepararPalco(musica)};
 $('vpalco').checked=guarda('palco')!=='0';$('vpalco').onchange=async e=>{guarda('palco',e.target.checked?1:0);e.target.blur();if(musica&&D)await prepararPalco(musica)};
 // Sugestao de som: so mostra, nao mexe na pedaleira nem no jogo
 function timbre(s){
@@ -311,12 +314,13 @@ function conta(){
 const multi=seq=>Math.min(4,1+Math.floor(seq/5)), mil=n=>n.toLocaleString('pt-BR');
 let xAntes=1;
 function placar(){
+  $('placar').hidden=false;
   const c=conta(),cheias=c.x===4?5:c.seq%5;veAnimo(c);
   // o branco acende nota a nota: apagado no zero, no maximo e com brilho forte no x4
-  const n=Math.min(15,c.seq)/15,l=Math.round(88+167*n**.8),a=n**1.3,p=$('placar');
-  p.className='n'+c.x;p.style.setProperty('--luz',`rgb(${l},${l},${l})`);
-  p.style.setProperty('--brilho',a<.05?'none':`0 0 ${6+10*a}px rgba(255,255,255,${(.75*a).toFixed(2)}),0 0 ${14+46*a}px rgba(255,255,255,${(.6*a).toFixed(2)})`);
-  $('placar').innerHTML=`<b class="x x${c.x}${c.x>xAntes?' sobe':''}">x${c.x}</b><div class="seq">${[0,1,2,3,4].map(i=>`<i class="${i<cheias?'on':''}"></i>`).join('')}</div><b>${mil(c.pts)}</b>${c.seq} seguidas<small>${c.f.length?c.pct+'%, ':''}${c.ok.length} de ${c.f.length} notas</small><small>${c.cedo} adiantadas, ${c.tarde} atrasadas</small>`;
+  const n=Math.min(15,c.seq)/15,fraco=banda?170:88,l=Math.round(fraco+(255-fraco)*n**.8),a=n**1.3,p=$('placar');
+  p.className='n'+c.x+(banda?' palco':'');p.style.setProperty('--luz',`rgb(${l},${l},${l})`);
+  p.style.setProperty('--brilho',a<.05?'0 0 0 #0000':`0 0 ${6+10*a}px rgba(255,255,255,${(.75*a).toFixed(2)}),0 0 ${14+46*a}px rgba(255,255,255,${(.6*a).toFixed(2)})`);
+  $('placar').innerHTML=`<b class="x x${c.x}${c.x>xAntes?' sobe':''}">x${c.x}</b><div class="seq">${[0,1,2,3,4].map(i=>`<i class="${i<cheias?'on':''}"></i>`).join('')}</div><b>${mil(c.pts)}</b>${anT?c.seq+' seguidas':'Conecte o instrumento<br>para pontuar'}${anT?'':'<!--'}<small>${c.f.length?c.pct+'%, ':''}${c.ok.length} de ${c.f.length} notas</small><small>${c.cedo} adiantadas, ${c.tarde} atrasadas</small>${anT?'':'-->'}`;
   xAntes=c.x}
 // So vale musica inteira, sem pular nem repetir trecho, e com a tolerancia do placar
 async function coletivo(c){

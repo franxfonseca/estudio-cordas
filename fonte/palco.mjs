@@ -3,13 +3,15 @@
 import { TINTA, ale, semente, ret, elipse, curva, traco, forma, dentro, hachura, letra } from './traco.mjs';
 import { em, caveira, raio, riscos } from './pichacao.mjs';
 import { LUGARES } from './lugares.mjs';
+import { pecaN, maoN, CORPOSN, PELEN, bocaVoz } from './nanquim.mjs';
 const T2 = Math.PI * 2, ALT = 960;
-let c, g, E = 1, fundo = null, guardados = new Map(), nome = ['STRING', 'HERO'], lugar = 0, ultimo = '', fila = [], inteiro = true;
+let c, g, E = 1, fundo = null, guardados = new Map(), nome = ['STRING', 'HERO'], lugar = 0, ultimo = '', fila = [], inteiro = true, nanquim = false, QUADRIL = -158;
+export const estiloNanquim = () => nanquim, quadril = () => QUADRIL;
 
 // ---------- ferramentas ----------
 export const tom = (h, f) => { const n = parseInt(h.slice(1), 16), q = x => Math.max(0, Math.min(255, Math.round(f < 0 ? x * (1 + f) : x + (255 - x) * f))); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(x => q(x).toString(16).padStart(2, '0')).join('') };
 // forma com sombra chapada do lado direito e contorno a nanquim
-export function peca(k, p, cor, L = 5, extra, d = [-8, -4]) { forma(k, p, tom(cor, -.34), 0); dentro(k, p, () => { forma(k, p.map(([x, y]) => [x + d[0], y + d[1]]), cor, 0); extra?.() }); if (L) traco(k, p, L) }
+export function peca(k, p, cor, L = 5, extra, d = [-8, -4]) { if (nanquim) return pecaN(k, p, cor, L, extra); forma(k, p, tom(cor, -.34), 0); dentro(k, p, () => { forma(k, p.map(([x, y]) => [x + d[0], y + d[1]]), cor, 0); extra?.() }); if (L) traco(k, p, L) }
 // membro: tubo que afina passando pelos pontos
 export function tubo(pts, ls) { const q = curva(pts, false, 6), n = q.length - 1, a = [], b = []; q.forEach(([x, y], i) => { const [x0, y0] = q[Math.max(0, i - 1)], [x1, y1] = q[Math.min(n, i + 1)], h = Math.hypot(x1 - x0, y1 - y0) || 1, u = i / n * (ls.length - 1), j = Math.min(ls.length - 2, Math.floor(u)), l = ls[j] + (ls[j + 1] - ls[j]) * (u - j); a.push([x - (y1 - y0) / h * l, y + (x1 - x0) / h * l]); b.unshift([x + (y1 - y0) / h * l, y - (x1 - x0) / h * l]) }); return [...a, ...b] }
 // onde fica o cotovelo ou o joelho entre dois pontos
@@ -28,7 +30,7 @@ const POSES = {
   triste: { abaixa: [8, 8, 11, 11], cab: [1.5, 1.5, 1.7, 1.7], inc: [.05, .05, .06, .06] },
 };
 const pose = (animo, passo, lado) => { const p = POSES[animo]; return { animo, passo, lado, abaixa: p.abaixa[passo], cab: p.cab[passo], inc: p.inc[passo] * lado } };
-const QUADRIL = -158, noTronco = (k, p, f) => com(k, p.lado * p.inc * 60, QUADRIL + p.abaixa, p.inc, f), naCabeca = (k, p, f) => com(k, 0, -126 + Math.max(0, p.cab) * 9, p.lado * p.cab * .1, f);
+export const noTronco = (k, p, f) => com(k, p.lado * p.inc * 60, QUADRIL + p.abaixa, p.inc, f), naCabeca = (k, p, f) => com(k, 0, -126 + Math.max(0, p.cab) * 9, p.lado * p.cab * .1, f);
 
 function pernas(k, p, { cor, abre = 40, larg = [22, 18, 13], pe, rasgo, meia }) {
   for (const l of [-1, 1]) { const q = [l * 15 + p.lado * p.inc * 60, QUADRIL + p.abaixa + 2], f = [l * abre, -16], j = dobra(q, f, 76, 76, -l), t = tubo([q, j, f], larg);
@@ -38,16 +40,16 @@ const tenis = cor => (k, x, l) => { peca(k, curva([[x - 15, -24], [x + 13, -24],
 const bota = (k, x, l) => { peca(k, curva([[x - 16, -58], [x + 15, -58], [x + 14, -24], [x + 18 + l * 14, -13], [x + 17 + l * 15, -1], [x - 17 + l * 13, -1], [x - 17, -20]], true, 4), '#2c2438', 5); forma(k, ret(x - 21 + l * 11, -7, 43, 9), '#15101c', 3); for (const d of [-50, -41, -32]) traco(k, [[x - 8, d], [x + 8, d + 2]], 2.6, '#cfc4dc', false) };
 
 const pele = { guitarra: '#dca06f', baixo: '#efbf95', voz: '#a9693f', bateria: '#d98f68' };
-function mao(k, x, y, cor, a = 0) { com(k, x, y, a, () => { peca(k, curva([[-12, -9], [8, -11], [14, -2], [12, 10], [-9, 11], [-15, 2]], true, 5), cor, 4.2, null, [-4, -2]); for (const d of [-3, 3]) traco(k, [[2, d], [11, d - .5]], 2.2, TINTA, false) }) }
+export function mao(k, x, y, cor, a = 0) { if (nanquim) return maoN(k, x, y, cor, a); com(k, x, y, a, () => { peca(k, curva([[-12, -9], [8, -11], [14, -2], [12, 10], [-9, 11], [-15, 2]], true, 5), cor, 4.2, null, [-4, -2]); for (const d of [-3, 3]) traco(k, [[2, d], [11, d - .5]], 2.2, TINTA, false) }) }
 
 // ---------- instrumentos (origem no meio do corpo, braco para +x) ----------
-function guitarra(k) {
+export function guitarra(k) {
   peca(k, ret(20, -8, 138, 16), '#7a4326', 4, () => { for (let i = 0; i < 9; i++) traco(k, [[38 + i * 13, -8], [38 + i * 13, 8]], 2.2, '#cfd6d8', false) }, [0, -4]);
   peca(k, curva([[156, -10], [172, -17], [196, -12], [198, 4], [180, 12], [156, 9]], true, 4), '#dda35a', 4); for (let i = 0; i < 4; i++) forma(k, elipse(166 + i * 9, -19 + i * .8, 3.6), '#f1e6c8', 2);
   peca(k, curva([[-62, -26], [-34, -44], [-6, -30], [18, -36], [40, -25], [30, -11], [34, 12], [44, 28], [22, 38], [-6, 29], [-34, 42], [-62, 26], [-70, 0]], true, 6), '#e2531f', 5, () => { forma(k, elipse(-18, 0, 38, 25), '#ff9a2a', 0); forma(k, elipse(-24, 0, 22, 14), '#ffc93a', 0); forma(k, curva([[-64, 16], [-50, 14], [-44, 30], [-60, 34]]), '#dda35a', 2.4) });
   forma(k, curva([[-24, -18], [22, -18], [26, 14], [-2, 22], [-30, 12]], true, 5), '#f1e6c8', 3); for (const x of [0, 15]) forma(k, ret(x, -10, 7, 20), '#2a2136', 2.4); forma(k, ret(-40, -11, 9, 22), '#c3ccd0', 3); forma(k, elipse(-14, 14, 4), '#ffc93a', 2.4);
   for (const y of [-5, -2, 1.5, 5]) traco(k, [[-36, y], [160, y * .7]], 1.3, '#f4f7f7', false) }
-function baixoV(k) {
+export function baixoV(k) {
   peca(k, ret(20, -8, 172, 16), '#54301f', 4, () => { for (let i = 0; i < 10; i++) traco(k, [[36 + i * 16, -8], [36 + i * 16, 8]], 2.2, '#cfd6d8', false) }, [0, -4]);
   peca(k, [[190, -10], [222, -20], [214, 0], [222, 20], [190, 10]], '#2a2136', 4); for (const [x, y] of [[204, -19], [204, 19], [217, -21], [217, 21]]) forma(k, elipse(x, y, 4), '#cfd6d8', 2);
   peca(k, [[36, -13], [36, 13], [-10, 24], [-84, 58], [-70, 26], [-34, 0], [-70, -26], [-84, -58], [-10, -24]], '#8a45c9', 5, () => { traco(k, [[30, -9], [-10, -19], [-74, -48]], 4, '#c39be8', false); hachura(k, -80, 26, 70, 30, 8, 2) });
@@ -55,8 +57,8 @@ function baixoV(k) {
 
 // ---------- a banda ----------
 const CORPO = [340, 480, 170, 445], BRACO = [330, 260, 130, 190];
-const INCL = { guitarra: -.33, baixo: -.3 }, MEIO = { guitarra: [-14, -36], baixo: [-20, -34] };
-const noInstrumento = (q, x, y = 0) => { const a = INCL[q], [cx, cy] = MEIO[q]; return [cx + Math.cos(a) * x - Math.sin(a) * y, cy + Math.sin(a) * x + Math.cos(a) * y] };
+export const INCL = { guitarra: -.33, baixo: -.3 }, MEIO = { guitarra: [-14, -36], baixo: [-20, -34] };
+export const noInstrumento = (q, x, y = 0) => { const a = INCL[q], [cx, cy] = MEIO[q]; return [cx + Math.cos(a) * x - Math.sin(a) * y, cy + Math.sin(a) * x + Math.cos(a) * y] };
 const olhoFechado = (k, x, y, l = 9) => traco(k, curva([[x - l, y], [x, y + 4], [x + l, y]], false), 3.6, TINTA, false);
 
 const CORPOS = {
@@ -121,11 +123,12 @@ const CORPOS = {
         peca(k, curva([[-9, -36], [9, -36], [14, -24], [0, -18], [-14, -24]], true, 4), tom(pele.bateria, -.1), 3.4); forma(k, p.animo === 'triste' ? curva([[-9, -4], [0, -9], [9, -4]]) : elipse(0, -7, p.animo === 'festa' ? 15 : 10, p.animo === 'festa' ? 9 : 4.5), p.animo === 'triste' ? TINTA : '#8c1f2b', 3); if (p.animo === 'festa') forma(k, ret(-10, -14, 20, 5), '#fffaf0', 0) }) }) },
 };
 // boca do vocalista por cima da cabeca, na abertura da voz
-const boca = n => guardado('boca/' + n, [60, 50, 30, 25], k => { if (!n) traco(k, [[-9, 0], [0, 1], [9, -1]], 3.6, TINTA, false); else { const p = elipse(0, 2, 6 + n * 2.4, 2 + n * 3.4); forma(k, p, '#7a1420', 3.6); if (n > 1) { dentro(k, p, () => { forma(k, ret(-20, -14 - (3 - n) * 2, 40, 10), '#fffaf0', 0); forma(k, elipse(0, 8 + n * 2, 8, 6), '#e2556a', 0) }); traco(k, p, 3.4) } } });
+const boca = n => guardado('boca/' + n, [60, 50, 30, 25], k => { if (nanquim) bocaVoz(k, n); else if (!n) traco(k, [[-9, 0], [0, 1], [9, -1]], 3.6, TINTA, false); else { const p = elipse(0, 2, 6 + n * 2.4, 2 + n * 3.4); forma(k, p, '#7a1420', 3.6); if (n > 1) { dentro(k, p, () => { forma(k, ret(-20, -14 - (3 - n) * 2, 40, 10), '#fffaf0', 0); forma(k, elipse(0, 8 + n * 2, 8, 6), '#e2556a', 0) }); traco(k, p, 3.4) } } });
 
+const tomPele = q => (nanquim ? PELEN : pele)[q];
 // mao da palheta: 0 em cima, 1 no meio, 2 embaixo. mao da escala: quanto mais aguda a casa, mais perto do corpo
-const palheta = (q, n) => guardado('palheta' + q + '/' + n, BRACO, k => { const o = [-46, -108], m = noInstrumento(q, q === 'guitarra' ? 6 : 2, [-24, -4, 22][n]), j = dobra(o, m, 58, 56, 1), cor = pele[q]; peca(k, tubo([o, [(o[0] + j[0]) / 2 - 2, (o[1] + j[1]) / 2], j], q === 'guitarra' ? [15, 14, 11] : [12, 11, 9]), cor, 4.8, () => { if (q === 'guitarra') caveira(k, (o[0] + j[0]) / 2 - 3, (o[1] + j[1]) / 2, .09, { traz: 14 }) }); peca(k, tubo([j, m], q === 'guitarra' ? [11, 8] : [9, 7]), cor, 4.8); forma(k, tubo([[j[0] + (m[0] - j[0]) * .66, j[1] + (m[1] - j[1]) * .66], [j[0] + (m[0] - j[0]) * .84, j[1] + (m[1] - j[1]) * .84]], [10, 9.5]), q === 'guitarra' ? '#d8323c' : '#15101c', 3.4); mao(k, ...m, cor, .5) });
-const escala = (q, n) => guardado('escala' + q + '/' + n, BRACO, k => { const o = [46, -108], m = noInstrumento(q, (q === 'guitarra' ? [140, 116, 92, 68] : [168, 138, 108, 78])[n], 5), j = dobra(o, m, 56, 58, -1), cor = pele[q]; if (j[1] < m[1]) j[1] = m[1] + 26; peca(k, tubo([o, [(o[0] + j[0]) / 2 + 3, (o[1] + j[1]) / 2], j], q === 'guitarra' ? [15, 13, 11] : [12, 10, 9]), cor, 4.8); peca(k, tubo([j, m], q === 'guitarra' ? [11, 8] : [9, 7]), cor, 4.8); com(k, ...m, INCL[q], () => { for (const d of [-9, -2, 5, 12]) peca(k, tubo([[d - 2, 8], [d, -9]], [4.4, 3.8]), cor, 3) }) });
+const palheta = (q, n) => guardado('palheta' + q + '/' + n, BRACO, k => { const o = [-46, -108], m = noInstrumento(q, q === 'guitarra' ? 6 : 2, [-24, -4, 22][n]), j = dobra(o, m, 58, 56, 1), cor = tomPele(q); peca(k, tubo([o, [(o[0] + j[0]) / 2 - 2, (o[1] + j[1]) / 2], j], q === 'guitarra' ? [15, 14, 11] : [12, 11, 9]), cor, 4.8, () => { if (q === 'guitarra') caveira(k, (o[0] + j[0]) / 2 - 3, (o[1] + j[1]) / 2, .09, { traz: 14 }) }); peca(k, tubo([j, m], q === 'guitarra' ? [11, 8] : [9, 7]), cor, 4.8); forma(k, tubo([[j[0] + (m[0] - j[0]) * .66, j[1] + (m[1] - j[1]) * .66], [j[0] + (m[0] - j[0]) * .84, j[1] + (m[1] - j[1]) * .84]], [10, 9.5]), q === 'guitarra' ? '#d8323c' : '#15101c', 3.4); mao(k, ...m, cor, .5) });
+const escala = (q, n) => guardado('escala' + q + '/' + n, BRACO, k => { const o = [46, -108], m = noInstrumento(q, (q === 'guitarra' ? [140, 116, 92, 68] : [168, 138, 108, 78])[n], 5), j = dobra(o, m, 56, 58, -1), cor = tomPele(q); if (j[1] < m[1]) j[1] = m[1] + 26; peca(k, tubo([o, [(o[0] + j[0]) / 2 + 3, (o[1] + j[1]) / 2], j], q === 'guitarra' ? [15, 13, 11] : [12, 10, 9]), cor, 4.8); peca(k, tubo([j, m], q === 'guitarra' ? [11, 8] : [9, 7]), cor, 4.8); com(k, ...m, INCL[q], () => { for (const d of [-9, -2, 5, 12]) peca(k, tubo([[d - 2, 8], [d, -9]], [4.4, 3.8]), cor, 3) }) });
 
 // bateria: 0,0 = chao embaixo do bumbo
 const KIT = [420, 380, 210, 350], maoB = { h: [-92, -150], c: [40, -140], p: [92, -196] }, pontaB = { h: [-134, -138], c: [54, -112], p: [130, -210] };
@@ -136,12 +139,12 @@ const kit = () => guardado('kit', KIT, k => { const met = '#aeb8c0', haste = (x,
   tambor(-34, -152, 30, 34); tambor(-72, -92, 27, 30, '#f1e6c8'); tambor(56, -114, 34, 24, '#cfd6d8') });
 const prato = (id, r) => guardado('prato/' + id, [130, 60, 65, 30], k => { peca(k, elipse(0, 0, r, r * .24), '#e0ad36', 4.6, () => { traco(k, elipse(0, 0, r * .66, r * .15), 2, '#a8751c', false); traco(k, elipse(0, 0, r * .84, r * .17, 3.4, 4.6), 4, '#fff3b8', false) }); forma(k, elipse(0, -3, 8, 5), '#c98a22', 3) });
 const hastes = () => guardado('hastes', KIT, k => { for (const x of [132, -100]) { traco(k, [[x, x > 0 ? -206 : -224], [x, -4]], 8, TINTA, false); traco(k, [[x, x > 0 ? -206 : -224], [x, -4]], 3.6, '#aeb8c0', false) } });
-const bracoB = (l, onde, sobe) => guardado(`bracoB/${l}${onde}${sobe}`, KIT, k => { const o = [l * 54, -196], m0 = maoB[onde], q0 = pontaB[onde], s = [0, 34, 62][sobe], m = [m0[0] + l * sobe * 4, m0[1] - s], q = [q0[0] - l * sobe * 12, q0[1] - s * 1.7], j = dobra(o, m, 48, 48, -l * -1); if (j[1] < o[1] + 14 && !sobe) j[1] = o[1] + 34;
-  peca(k, tubo([o, [(o[0] + j[0]) / 2 + l * 5, (o[1] + j[1]) / 2], j], [20, 21, 15]), pele.bateria, 5); peca(k, tubo([j, m], [15, 10]), pele.bateria, 5); traco(k, [[m[0] - (q[0] - m[0]) * .3, m[1] - (q[1] - m[1]) * .3], q], 9, TINTA, false); traco(k, [[m[0] - (q[0] - m[0]) * .3, m[1] - (q[1] - m[1]) * .3], q], 4.6, '#efc98a', false); mao(k, ...m, pele.bateria, l < 0 ? .4 : 2.6) });
+const bracoB = (l, onde, sobe) => guardado(`bracoB/${l}${onde}${sobe}`, KIT, k => { const o = [l * 54, -196], m0 = maoB[onde], q0 = pontaB[onde], s = [0, 34, 62][sobe], m = [m0[0] + l * sobe * 4, m0[1] - s], q = [q0[0] - l * sobe * 12, q0[1] - s * 1.7], j = dobra(o, m, 48, 48, -l); if (j[1] < o[1] + 14 && !sobe) j[1] = o[1] + 34;
+  peca(k, tubo([o, [(o[0] + j[0]) / 2 + l * 5, (o[1] + j[1]) / 2], j], [20, 21, 15]), tomPele('bateria'), 5, () => { if (nanquim) { const [x, y] = [(o[0] + j[0]) / 2 + l * 4, (o[1] + j[1]) / 2]; caveira(k, x, y, .1, { traz: 14 }) } }); peca(k, tubo([j, m], [15, 10]), tomPele('bateria'), 5, () => { if (nanquim) for (const u of [.4, .62]) traco(k, tubo([[j[0] + (m[0] - j[0]) * u, j[1] + (m[1] - j[1]) * u], [j[0] + (m[0] - j[0]) * (u + .08), j[1] + (m[1] - j[1]) * (u + .08)]], [15, 15]), 4) }); traco(k, [[m[0] - (q[0] - m[0]) * .3, m[1] - (q[1] - m[1]) * .3], q], 9, TINTA, false); traco(k, [[m[0] - (q[0] - m[0]) * .3, m[1] - (q[1] - m[1]) * .3], q], 4.6, '#efc98a', false); mao(k, ...m, tomPele('bateria'), l < 0 ? .4 : 2.6) });
 // risquinhos de quadrinho saindo da pancada
 const estalo = r => guardado('estalo/' + r, [180, 180, 90, 90], k => { for (let i = 0; i < 9; i++) { const a = -2.9 + i * .33, d = i % 2 ? 13 : 24; traco(k, [[Math.cos(a) * r, Math.sin(a) * r * .8], [Math.cos(a) * (r + d), Math.sin(a) * (r + d) * .8]], 6.5, TINTA, false); traco(k, [[Math.cos(a) * r, Math.sin(a) * r * .8], [Math.cos(a) * (r + d), Math.sin(a) * (r + d) * .8]], 3, '#fff3d2', false) } });
 
-const corpo = (q, p) => guardado(`${q}/${p.animo}${p.passo}${p.lado}`, q === 'bateria' ? [300, 330, 150, 290] : CORPO, k => CORPOS[q](k, p));
+const corpo = (q, p) => guardado(`${q}/${p.animo}${p.passo}${p.lado}`, q === 'bateria' ? [300, 330, 150, 290] : CORPO, k => (nanquim ? CORPOSN : CORPOS)[q](k, p));
 // lista de tudo que a banda usa, para desenhar durante o carregamento em vez de no meio da musica
 function tudo() { const l = []; for (const a of ['normal', 'festa', 'triste']) for (const s of [0, 1, 2, 3]) for (const d of [-1, 1]) for (const q of Object.keys(CORPOS)) l.push(() => corpo(q, pose(a, s, d)));
   for (const q of ['guitarra', 'baixo']) for (let n = 0; n < 4; n++) l.push(() => { if (n < 3) palheta(q, n); escala(q, n) }); for (let n = 0; n < 4; n++) l.push(() => boca(n)); for (const [d, o] of [[-1, 'h'], [1, 'c'], [1, 'p']]) for (const s of [0, 1, 2]) l.push(() => bracoB(d, o, s)); l.push(kit, hastes, () => estalo(34)); return [...l, ...LUGARES[lugar].prepara(guardado)] }
@@ -150,9 +153,9 @@ function tudo() { const l = []; for (const a of ['normal', 'festa', 'triste']) f
 const ate = (l, t, f = x => x) => { let a = 0, b = l.length; while (a < b) { const m = a + b >> 1; f(l[m]) <= t ? a = m + 1 : b = m } return a - 1 };
 function mexe(l, t) { const i = ate(l, t, n => n.t), n = l[i], v = l[i + 1], d = n ? t - n.t : 9, f = v ? v.t - t : 9, ida = i % 2 ? 0 : 2; return { mao: d < .11 ? ida : f < .1 ? (i % 2 ? 2 : 0) : 1, casa: Math.min(3, Math.floor((f < .15 ? v.f : n?.f ?? 3) / 4)) } }
 
-export function monta(canvas, k, titulo) { const h = Math.max(200, canvas.clientHeight || innerHeight), e = h / ALT * Math.min(1.5, devicePixelRatio || 1); c = canvas; g = c.getContext('2d'); k = LUGARES[k] ? k : 0; if (titulo) nome = titulo.map(x => x.toUpperCase());
+export function monta(canvas, k, titulo, traco2 = false) { const mudou = traco2 !== nanquim; nanquim = traco2; QUADRIL = nanquim ? -178 : -158; const h = Math.max(200, canvas.clientHeight || innerHeight), e = h / ALT * Math.min(1.5, devicePixelRatio || 1); c = canvas; g = c.getContext('2d'); k = LUGARES[k] ? k : 0; if (titulo) nome = titulo.map(x => x.toUpperCase());
   c.height = Math.round(ALT * e); c.width = Math.round((canvas.clientWidth || innerWidth) * c.height / h); ultimo = '';
-  if (Math.abs(e - E) > .001 || k !== lugar || !fundo) { E = e; lugar = k; guardados.clear(); fundo = document.createElement('canvas'); fundo.width = Math.ceil(2800 * E); fundo.height = c.height; const q = fundo.getContext('2d'); q.scale(E, E); q.translate(1400, 0); semente(3); LUGARES[lugar].fundo(q, nome); fila = tudo() }
+  if (mudou || Math.abs(e - E) > .001 || k !== lugar || !fundo) { E = e; lugar = k; guardados.clear(); fundo = document.createElement('canvas'); fundo.width = Math.ceil(2800 * E); fundo.height = c.height; const q = fundo.getContext('2d'); q.scale(E, E); q.translate(1400, 0); semente(3); LUGARES[lugar].fundo(q, nome); fila = tudo() }
   inteiro = true }
 // desenha um pouco por vez enquanto a musica carrega; devolve quantos faltam
 export function adianta(ms = 8) { const t = performance.now(); while (fila.length && performance.now() - t < ms) fila.shift()(); return fila.length }
@@ -174,7 +177,7 @@ export function quadro(d) {
   LUGARES[lugar].meio?.(cena);
   // na festa eles pulam
   const pulo = animo === 'festa' && toca ? [0, -16, -26, -12][passo] : 0, musico = (q, x, y, vira, extra, sobe = 0) => com(g, X(x), y + sobe, 0, () => { const p = ps(q, vira * lado); if (sobe) forma(g, elipse(0, 4 - sobe, 58, 9), 'rgba(12,6,18,.45)', 0); cola(g, corpo(q, p)); extra?.(p) }, vira, 1);
-  musico('voz', -400, 512, 1, p => noTronco(g, p, () => naCabeca(g, { ...p, cab: p.cab * .55 }, () => cola(g, boca(voz), 0, -10))));
+  musico('voz', -400, 512, 1, p => noTronco(g, p, () => naCabeca(g, { ...p, cab: p.cab * .55 }, () => cola(g, boca(voz), 0, nanquim ? -17 : -10))));
   musico('guitarra', -650, 536, 1, p => noTronco(g, p, () => { cola(g, escala('guitarra', G.casa)); cola(g, palheta('guitarra', G.mao)) }), lado > 0 ? pulo : 0);
   musico('baixo', 440, 526, -1, p => noTronco(g, p, () => { cola(g, escala('baixo', L.casa)); cola(g, palheta('baixo', L.mao)) }), lado < 0 ? pulo : 0);
   LUGARES[lugar].frente?.(cena);
