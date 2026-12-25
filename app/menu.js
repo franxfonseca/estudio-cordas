@@ -39,7 +39,7 @@ const DICAS={titulo:[],inicio:[['↑ ↓','Escolher'],['Enter','Entrar']],carrei
 let relogio=0;
 function dicas(t){$('dicas').replaceChildren(...DICAS[t].map(([k,n])=>{const b=cria(n==='Voltar'?'button':'span');b.append(cria('kbd','',k),n);if(n==='Voltar')b.onclick=()=>volta();return b}))}
 function volta(){abafado();ir('inicio')}
-function anima(id,rapido){const x=$(id);x.classList.remove('entra','rapido');void x.offsetWidth;x.classList.add('entra');if(rapido)x.classList.add('rapido');clearTimeout(relogio);relogio=setTimeout(()=>x.classList.remove('entra','rapido'),1500)}
+function anima(id,rapido){const x=$(id);x.classList.remove('entra','rapido');void x.offsetWidth;x.classList.add('entra');if(rapido)x.classList.add('rapido');clearTimeout(relogio);relogio=setTimeout(()=>x.classList.remove('entra','rapido'),2400)}
 function mostra(t){
   for(const x of document.querySelectorAll('.tela')){
     if(x.id===t){x.hidden=false;x.classList.remove('sai')}
@@ -56,7 +56,7 @@ async function ir(t){
   if(telaAtual!==t||t==='titulo'&&!$('jogo').hidden)return;
   if(t==='opcoes'){$('chapa').append($('ajustes'));$('ajustes').hidden=false}
   if(t==='carreira'&&de!=='carreira'){const m=CARREIRA.findIndex(l=>l.musicas.includes(musica?.pasta));lugar=veioDoJogo&&m>=0?m:ultimoAberto()}
-  cartazes();Cena.vai(t,t==='carreira'?lugar:undefined);Cena.liga(true);mostra(t);if(de!==t||veioDoJogo)anima(t);veioDoJogo=false;
+  cartazes();$(t).style.setProperty('--chega',(Cena.vai(t,t==='carreira'?lugar:undefined)||0)+'ms');Cena.liga(true);mostra(t);if(de!==t||veioDoJogo)anima(t);veioDoJogo=false;
   if(SITE&&t==='tplacar')await verPlacar().catch(()=>{});
   if(telaAtual!==t)return;
   await ({titulo(){},inicio:telaInicio,carreira:telaCarreira,lib:biblioteca,tplacar:telaPlacar,stats:telaStats,opcoes:telaOpcoes})[t]();
