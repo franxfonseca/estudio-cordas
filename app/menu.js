@@ -49,7 +49,7 @@ async function carrega(){
   if(musicas.length)return true;const r=await fetch('/api/musicas');if(r.status===401)return false;
   musicas=await r.json();await Promise.all(musicas.map(async m=>{infos[m.pasta]=await fetch(url(m,'musica.json')).then(r=>r.ok?r.json():{}).catch(()=>({}))}));return true}
 let assinatura='';
-function cartazes(){const d=CARREIRA.map((l,k)=>({nome:l.nome,aberto:aberto(inst,k),linha:aberto(inst,k)?feitas(inst,k)+' DE '+l.musicas.length:l.musicas.length+' MÚSICAS'})),s=JSON.stringify(d);if(s!==assinatura){assinatura=s;Cena.lugares(d)}}
+function cartazes(){const d=CARREIRA.map((l,k)=>({nome:l.nome,aberto:aberto(inst,k),linha:aberto(inst,k)?feitas(inst,k)+' DE '+l.musicas.length:l.musicas.length+' MÚSICAS'})),s=JSON.stringify(d);if(s!==assinatura){assinatura=s;Cena.lugares(d)}escreve()}
 async function ir(t){
   const de=telaAtual;telaAtual=t;
   if(!await carrega()){telaAtual=t='lib'}
@@ -152,17 +152,21 @@ function telaPlacar(){
     ...o.length?[]:[cria('p','vazio','Ninguém pontuou aqui ainda. Toque a música inteira para abrir o placar.')]);if(v)tv.style.cssText='left:'+v.x+'px;top:'+v.y+'px;width:'+v.w+'px;height:'+v.h+'px;font-size:'+v.h/27+'px';T.replaceChildren(tv)}
 
 // ---------- estatisticas ----------
+// Tudo pronto para escrever: as contas ficam aqui, o desenho no quadro (fonte/quadro.mjs)
+function contas(){
+  const h=historia().filter(x=>x.i===inst);if(!h.length)return {inst,vazio:'Toque uma música '+(inst==='bass'?'no baixo':'na guitarra')+'\naté o fim e os seus\nnúmeros aparecem aqui.'};
+  const soma=f=>h.reduce((s,x)=>s+f(x),0),ok=soma(x=>x.ok),tot=soma(x=>x.tot),seg=soma(x=>x.s),dt=Math.round(soma(x=>x.dt)/h.length),nomes=inst==='bass'?['E','A','D','G']:['E','A','D','G','B','E'];
+  return {inst,cordas:nomes.map((n,c)=>{const a=h.reduce((s,x)=>[s[0]+(x.c[c]?.[0]||0),s[1]+(x.c[c]?.[1]||0)],[0,0]),v=a[1]?a[0]/a[1]:null;return [n,v,v===null?'sem nota':Math.round(v*100)+'%']}).reverse(),
+    total:[['Partidas',''+h.length],['Notas certas',mil(ok)+' de '+mil(tot)],['Precisão',Math.round(100*ok/tot)+'%'],['Maior sequência',Math.max(...h.map(x=>x.maior))+' notas'],['Tempo tocando',seg<3600?Math.round(seg/60)+' min':Math.floor(seg/3600)+' h '+Math.round(seg%3600/60)+' min'],['Seu ritmo',Math.abs(dt)<15?'No tempo':Math.abs(dt)+' ms '+(dt>0?'atrasado':'adiantado')]],
+    ultimas:h.slice(-4).reverse().map(x=>[new Date(x.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+(musicas.find(y=>y.pasta===x.m)?.nome||x.m),x.pct+'%, '+mil(x.pts)])}}
+let escrito='';
+function escreve(){const d=contas(),s=JSON.stringify(d);if(s!==escrito){escrito=s;Cena.escreveQuadro(d)}return d}
 function telaStats(){
-  const h=historia().filter(x=>x.i===inst),T=$('stats'),cab=cabecalho('Estatísticas',...trocaInst(telaStats));
-  if(!h.length){T.replaceChildren(folha('papel',cab,cria('p','vazio','Toque uma música '+(inst==='bass'?'no baixo':'na guitarra')+' até o fim e os seus números aparecem aqui.')));return}
-  const soma=f=>h.reduce((s,x)=>s+f(x),0),ok=soma(x=>x.ok),tot=soma(x=>x.tot),seg=soma(x=>x.s),dt=Math.round(soma(x=>x.dt)/h.length),dado=(n,v)=>{const d=cria('div','dado');d.append(cria('span','',n),cria('b','',v));return d};
-  const e=cria('div'),nomes=inst==='bass'?['E','A','D','G']:['E','A','D','G','B','E'],pinta=[];e.append(cria('h2','','Acerto por corda'));
-  for(let c=nomes.length-1;c>=0;c--){const a=h.reduce((s,x)=>[s[0]+(x.c[c]?.[0]||0),s[1]+(x.c[c]?.[1]||0)],[0,0]),v=a[1]?a[0]/a[1]:null,l=cria('div','porcorda'),k=cria('canvas');l.append(cria('span','',nomes[c]),k,cria('span','',v===null?'sem nota':Math.round(v*100)+'%'));if(v===null)l.lastChild.style.cssText='font-size:14px;white-space:nowrap';pinta.push([k,v,c]);e.append(l)}
-  const m=cria('div');m.append(cria('h2','','No total'),dado('Partidas',h.length),dado('Notas certas',mil(ok)+' de '+mil(tot)),dado('Precisão',Math.round(100*ok/tot)+'%'),dado('Maior sequência',Math.max(...h.map(x=>x.maior))+' notas'),dado('Tempo tocando',seg<3600?Math.round(seg/60)+' min':Math.floor(seg/3600)+' h '+Math.round(seg%3600/60)+' min'),dado('Seu ritmo',Math.abs(dt)<15?'No tempo':Math.abs(dt)+' ms '+(dt>0?'atrasado':'adiantado')));
-  const u=cria('div');u.style.marginTop='6vh';u.append(cria('h2','','Últimas partidas'),...h.slice(-4).reverse().map(x=>dado(new Date(x.d).toLocaleDateString('pt-BR')+', '+(musicas.find(y=>y.pasta===x.m)?.nome||x.m),x.pct+'%, '+mil(x.pts))));
-  const d=cria('div','duas');e.append(u);d.append(e,m);T.replaceChildren(folha('papel larga',cab,d));
-  for(const [k,v,c] of pinta){const W=k.width=k.clientWidth,H=k.height=k.clientHeight,g=k.getContext('2d'),x1=W*(v||0);g.lineWidth=2;g.strokeStyle='#b9ab8c';g.beginPath();g.moveTo(x1,H/2);g.lineTo(W,H/2);g.stroke(); // a parte acertada vibra, o resto fica parado
-    if(v){g.strokeStyle=COR[c];g.lineWidth=3;g.beginPath();for(let x=0;x<=x1;x+=2)g.lineTo(x,H/2+Math.sin(x/W*Math.PI*(5+c*4))*H*(.36-.035*c)*Math.sin(Math.PI/2*Math.min(1,(x1-x)/90)));g.stroke()}}}
+  const T=$('stats'),d=escreve(),linhas=d.vazio?[d.vazio]:[...d.cordas.map(([n,,t])=>'Corda '+n+': '+t),...[...d.total,...d.ultimas].map(l=>l.join(': '))];
+  if(document.body.classList.contains('sem3d')){T.replaceChildren(folha('papel larga',cabecalho('Estatísticas',...trocaInst(telaStats)),...linhas.map(l=>cria('p','',l))));return}
+  // no quadro: os botoes ja estao desenhados, aqui so a area de clique; o texto fica para leitor de tela
+  const texto=cria('div','lido'),r=Cena.botoesQuadro(),bs=trocaInst(telaStats);texto.append(cria('h1','','Estatísticas'),...linhas.map(l=>cria('p','',l)));
+  ['guitar','bass'].forEach((i,n)=>{const [x,y,w,h]=r[i];bs[n].classList.add('nogiz');bs[n].style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`});T.replaceChildren(texto,...bs)}
 
 // ---------- teste de som: liga a entrada e acende cada corda solta que o jogo ouvir ----------
 let voltaTeste=0;
@@ -204,5 +208,5 @@ $('sm').checked=guarda('sm')!=='0';$('sm').onchange=()=>{guarda('sm',$('sm').che
 $('voltar').onclick=()=>{pedido++;if(tocando)parar();cortina(()=>{$('jogo').append($('ajustes'));veioDoJogo=true;ir(origem)})};
 let redim;addEventListener('resize',()=>{clearTimeout(redim);redim=setTimeout(()=>{if(['tplacar','stats'].includes(telaAtual)&&$('jogo').hidden)ir(telaAtual)},150)});
 document.title=$('titulo').querySelector('h1').textContent=NOME.join(' ');
-Cena.comeca($('cena'),NOME).then(ok=>{document.body.classList.toggle('sem3d',!ok);$('cena').classList.add('pronta');assinatura='';cartazes()});
+Cena.comeca($('cena'),NOME).then(ok=>{document.body.classList.toggle('sem3d',!ok);$('cena').classList.add('pronta');assinatura=escrito='';cartazes()});
 (SITE?entrar():Promise.resolve()).then(()=>{if(telaAtual==='titulo')ir('titulo')});

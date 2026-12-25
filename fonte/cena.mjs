@@ -5,11 +5,14 @@ import { TINTA, ale, semente, ret, elipse, curva, traco, forma, dentro, hachura,
 import { palavra } from './logo.mjs';
 import { pintaCartaz } from './cartazes.mjs';
 import { em, rasga, penas, respingo, pingo, caveira, guitarraV, raio, pichado, adesivo, lasca, riscos, falante } from './pichacao.mjs';
+import { pintaQuadro, QL, QA, BOTOES } from './quadro.mjs';
 T.ColorManagement.enabled = false; // a cor do pincel vai direto para a tela
 const CORES = ['#3aa657', '#d9434a', '#f0c62c', '#3f82dd', '#f08a24', '#9558d6'];
 const COR_LUGAR = [...CORES, '#22a6a0', '#e2559a']; // um cartaz por lugar da carreira
-let gl, cena, luz, cam, tinta, folhaTinta, camTinta, nomeJogo = ['STEEL', 'HERO'], mira = new T.Vector3(), voo = null, ativo = false, onde = 'titulo', apontado = 'carreira', giro = [0, 0], tocada = { i: -1, t: 0 }, antes = 0, sujo = 3, seguidos = 0, cartazes = [], cordas = [], valvula, telaTV, giros = [];
+let gl, cena, luz, cam, tinta, folhaTinta, camTinta, nomeJogo = ['STEEL', 'HERO'], mira = new T.Vector3(), voo = null, ativo = false, onde = 'titulo', apontado = 'carreira', giro = [0, 0], tocada = { i: -1, t: 0 }, antes = 0, sujo = 3, seguidos = 0, cartazes = [], cordas = [], quadroN, telaTV, giros = [];
 const semAnimar = matchMedia('(prefers-reduced-motion:reduce)');
+
+const PAREDE_D = 11.3, QUADRO = [2.42, -.5, 4.7, 2.5]; // altura, posicao ao longo da parede, largura e altura do quadro negro
 
 // ---------- texturas pintadas ----------
 function tex(w, h, f, rx = 1, ry = 1) {
@@ -35,7 +38,7 @@ const PAREDES = () => { const e = PU / 100; // tamanho: 1 = desenho de 100 vira 
   const a = () => parede(-20, [[-18.2, 5.2, 5], [-15.6, 1.9, 4], [-11.4, 4.4, 5]], (k, m) => { caveira(k, ...m(-13.75, 4.75), 1.15 * e, { osso: '#e9dcb8', bandana: '#b3302f' }); });
   const b = () => parede(-10, [[-8.7, 5.4, 4], [-3.1, 3.2, 3.2], [-2.5, 6.1, 3], [-6.4, 1.3, 3]], (k, m) => { const [x, y] = m(-5.75, 5.35); respingo(k, x, y, 330, 260, '#e9dcb8', 5); for (const g of [-1.02, 1.02]) guitarraV(k, x, y + 40, 2.15, g, '#c4342f', 4); caveira(k, x, y, .92 * e, { osso: '#eee2c2', sombra: '#bfae88', traz: 4.6 }); for (const [a, b, c] of [[-54, 24, 150], [-38, 30, 90], [50, 28, 190], [64, 20, 110]]) pingo(k, x + a * 1.88, y + b * 1.88, c * .8, 8, TINTA); pichado(k, 'MAIS ALTO!', ...m(-1.35, 2.2), 86, '#eec25a', { giro: -.05, pingos: 5, gordo: .02 }); pichado(k, 'rock', ...m(-8.6, 3.7), 170, TINTA, { giro: -.12, gordo: .03 }) });
   const c = () => parede(0, [[3.9, 5.75, 3.2], [7.6, 5.4, 4.2], [9.2, 3.2, 3]], (k, m) => { const [x, y] = m(5.35, 3.2); respingo(k, x, y - 40, 340, 300, TINTA, 6); caveira(k, x, y + 30, 1.2 * e, { osso: '#f3e8cb', sombra: '#c2ad86', moicano: '#c4342f', giro: .07, traz: 4.8 }); for (const [a, b, c] of [[-60, 28, 120], [-42, 30, 210], [46, 34, 150]]) pingo(k, x + a * 2.45, y + 30 + b * 2.45, c, 10, TINTA); raio(k, ...m(3.55, 3.9), 1.5, .2, '#e0a02e', 5); pichado(k, 'SEM', ...m(7.55, 3.95), 130, '#d8433a', { giro: .06, gordo: .03 }); pichado(k, 'VOLTA', ...m(7.6, 3.3), 130, '#d8433a', { giro: .06, gordo: .03 }) });
-  const d = () => parede(20, [[22.2, 5, 4], [27.6, 2.6, 4.4], [28.4, 6, 3]], (k, m) => { pichado(k, 'BARULHO', ...m(24.6, 3.4), 190, '#c4342f', { giro: -.07, gordo: .02, pingos: 6 }); raio(k, ...m(21.4, 2.9), 1.6, -.2, '#e0a02e', 5); pichado(k, 'ROCK', ...m(26.6, 5.2), 130, TINTA, { giro: .1, gordo: .02 }) });
+  const d = () => parede(20, [[20.9, 5.5, 3], [27.7, 2.5, 4.4], [28.4, 5.9, 3]], (k, m) => { pichado(k, 'BARULHO', ...m(23.9, 4.45), 170, '#c4342f', { giro: -.07, gordo: .02, pingos: 6 }); raio(k, ...m(26.5, 3.5), 1.6, -.2, '#e0a02e', 5); pichado(k, 'ROCK', ...m(27.1, 4.7), 130, TINTA, { giro: .1, gordo: .02 }) });
   const A = a(); return [A, b(), c(), A, d()] };
 const chao = () => tex(1024, 1024, (k, w, h) => { semente(5); for (let i = 0; i < 6; i++) { const y = i * h / 6, H = h / 6; k.fillStyle = ['#c67a3e', '#b96d36', '#d08646', '#bd7139', '#c97f42', '#b2672f'][i]; k.fillRect(0, y, w, H); for (let j = 0; j < 6; j++) { const a = y + ale(20, H - 20), x = ale(0, w * .7); traco(k, curva([[x, a], [x + 90, a + ale(-9, 9)], [x + 200, a + ale(-6, 6)], [x + ale(260, 330), a]], false), 3.4, '#7d3f22', false) } traco(k, [[0, y + 2], [w, y + 2]], 7, TINTA, false); const x = ale(120, w - 120); traco(k, [[x, y], [x, y + H]], 7, TINTA, false); for (const d of [-22, 22]) for (const e of [30, H - 30]) forma(k, elipse(x + d, y + e, 5), TINTA, 0) } }, 8.4, 2.4);
 const tapete = () => tex(1024, 640, (k, w, h) => { semente(8); forma(k, ret(0, 0, w, h), '#ffc93a', 0); forma(k, ret(26, 26, w - 52, h - 52), '#26316f', 7); forma(k, ret(86, 86, w - 172, h - 172), '#ffc93a', 7); forma(k, ret(102, 102, w - 204, h - 204), '#d8323c', 6);
@@ -152,7 +155,7 @@ function logo() { // letras macicas penduradas por correntes, com as seis cordas
 function monta() {
   PAREDES().forEach((t, i, todas) => { if (i > 3) return; // a ultima pintura e das duas paredes do lado
     poe(new T.PlaneGeometry(10, 7, 40, 28), M({ map: t }), -15 + i * 10, 3.5, -4).userData.id = 800;
-    if (i % 3 === 0) { const l = poe(new T.PlaneGeometry(10, 7, 40, 28), M({ map: todas[4] }), i ? 13 : -16.5, 3.5, 1); l.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; l.castShadow = false } }); semente(7);
+    if (i % 3 === 0) { const l = poe(new T.PlaneGeometry(10, 7, 40, 28), M({ map: todas[4] }), i ? PAREDE_D : -16.5, 3.5, 1); l.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; l.castShadow = false } }); semente(7);
   const piso = poe(new T.PlaneGeometry(50, 14, 200, 40), M({ map: chao() }), 0, 0, 2); piso.rotation.x = -Math.PI / 2; const tp = plano(5.2, 2.7, M({ map: tapete() }), .9, .012, -1.7); tp.rotation.x = -Math.PI / 2;
   const couro = M({ map: chapa('#4a3266', ['#523a70', '#422c5c'], 26, 18, '#6f5b8c') }), met = cor('#a9b7bf'), preto = cor('#2f2542'), amarelo = cor('#d6a02f'), cx = M({ map: caixa('#2b4c8f', '#33589f') });
   // amplificador: duas caixas e o cabecote
@@ -178,6 +181,11 @@ function monta() {
   for (let i = 0; i < COR_LUGAR.length; i++) { const canvas = document.createElement('canvas'); canvas.width = 960; canvas.height = 1400; const t = new T.CanvasTexture(canvas); t.anisotropy = 8;
     const m = plano(1.1, 1.6, M({ map: t }), -14.3 + i * 1.55, 1.85 + (i % 2 ? -.04 : .05), -3.96); m.rotation.z = [.02, -.025, .015, -.02, .03, -.012, .022, -.018][i]; m.userData.i = i; cartazes.push({ m, canvas, tex: t });
     for (const dx of [-.5, .5]) { const f = plano(.24, .085, cor(CORES[(i + 2) % 6]), m.position.x + dx, m.position.y + .78, -3.95); f.rotation.z = dx < 0 ? .7 : -.7 } }
+  // quadro negro na parede da direita, com moldura, canaleta, gizes e apagador
+  { const X = PAREDE_D - .04, [y, z] = QUADRO, w = QUADRO[2], h = QUADRO[3], mold = M({ map: tex(512, 128, (k, w, h) => { semente(27); k.fillStyle = '#a8693a'; k.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { const y = ale(8, h - 8); traco(k, curva([[0, y], [w / 2, y + ale(-9, 9)], [w, y]], false), 4, '#6d3d20', false) } riscos(k, w, h, 14, '#dcae7c', 3, 60) }) });
+    const c = document.createElement('canvas'); c.width = QL; c.height = QA; quadroN = { c, t: new T.CanvasTexture(c) }; quadroN.t.anisotropy = 8; const q = plano(w, h, M({ map: quadroN.t, vivo: 1 }), X, y, z); q.rotation.y = -Math.PI / 2; q.castShadow = false;
+    for (const s of [-1, 1]) { bloco(.09, .13, w + .26, mold, X - .02, y + s * (h / 2 + .06), z).castShadow = false; bloco(.09, h, .13, mold, X - .02, y, z + s * (w / 2 + .06)).castShadow = false; } bloco(.2, .045, w * .96, mold, X - .11, y - h / 2 - .14, z);
+    CORES.forEach((a, i) => { const g = cil(.021, .021, i % 2 ? .2 : .14, cor(a), X - .13 - (i % 3) * .02, y - h / 2 - .097, z - 1.5 + i * .3); g.rotation.set(Math.PI / 2, 0, .3 - i * .13) }); bloco(.11, .08, .3, cor('#e6d3a4'), X - .12, y - h / 2 - .08, z + 1.35); bloco(.11, .035, .3, cor('#4a3266'), X - .12, y - h / 2 - .03, z + 1.35) }
   // caixote de discos
   bloco(1.5, .75, .8, [cx, cx, cx, cx, M({ map: caixote() }), cx], 5.3, .375, -3.2); const mad = M({ map: tex(512, 128, (k, w, h) => { semente(19); k.fillStyle = '#e09a4e'; k.fillRect(0, 0, w, h); for (let i = 0; i < 6; i++) { const y = ale(14, h - 14); traco(k, curva([[ale(0, 90), y], [w / 2, y + ale(-9, 9)], [w - ale(0, 90), y]], false), 4, '#9a5426', false) } }) });
   for (const z of [-3.52, -2.86]) for (const y of [.84, 1.0]) bloco(1.1, .13, .03, mad, 5.3, y, z); for (const x of [4.76, 5.84]) bloco(.04, .32, .7, mad, x, .92, -3.19);
@@ -202,10 +210,10 @@ const LUGAR = {
   titulo: () => [[0, 1.9, 5.2], [0, 3.02, -4]], inicio: () => [MEIO, frente(...aponta(apontado))],
   carreira: () => { const x = cartazes[cartaz].m.position.x; return [[x + .8, 1.84, -1.5], [x + .86, 1.82, -4]] },
   lib: () => [[5.75, 1.95, -.7], [6.05, 1.15, -3.3]], tplacar: () => [[8.6, 1.17, -2.895 + .42 / Math.tan(cam.fov * Math.PI / 360) / .82], [8.6, 1.17, -2.9]],
-  stats: () => [[.35, 1.45, .55], [.2, 1.12, -3]], tsom: () => [[1.62, 1.4, -.55], [1.5, 1.25, -2.4]], opcoes: () => [[2.95, 2.6, -1.1], [3.05, 2.45, -3.2]],
+  stats: () => { const [y, z, w, h] = QUADRO, t = Math.tan(cam.fov * Math.PI / 360), d = Math.max((h / 2 + .16) / .84, (w / 2 + .16) / cam.aspect / .97) / t; return [[PAREDE_D - .04 - d, y - .1, z], [PAREDE_D, y - .1, z]] }, tsom: () => [[1.62, 1.4, -.55], [1.5, 1.25, -2.4]], opcoes: () => [[2.95, 2.6, -1.1], [3.05, 2.45, -3.2]],
 };
 // No menu a pessoa fica parada no meio da sala e so vira a cabeca para o canto da opcao marcada; ao confirmar, anda ate la
-const MEIO = [0, 1.7, 2.6], OBJ = { carreira: [-6.6, 1.75, -4], lib: [5.3, 1.15, -3.2], tplacar: [8.6, 1.25, -3], stats: [-1.15, 1.2, -3], tsom: [.75, 1.45, -2.4], opcoes: [2.2, 1.75, -3.2] };
+const MEIO = [0, 1.7, 2.6], OBJ = { carreira: [-6.6, 1.75, -4], lib: [5.3, 1.15, -3.2], tplacar: [8.6, 1.25, -3], stats: [PAREDE_D, 2.1, QUADRO[1]], tsom: [.75, 1.45, -2.4], opcoes: [2.2, 1.75, -3.2] };
 // o painel do menu cobre a esquerda: vira um pouco menos para o alvo cair no meio do que sobra da tela
 function aponta(nome) { const o = OBJ[nome], x = o[0] - MEIO[0], z = MEIO[2] - o[2]; return [Math.atan2(x, z) - Math.atan(.4 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect), Math.atan2(o[1] - MEIO[1], Math.hypot(x, z))] }
 const frente = (vira, sobe) => [MEIO[0] + Math.sin(vira) * Math.cos(sobe) * 7, MEIO[1] + Math.sin(sobe) * 7, MEIO[2] - Math.cos(vira) * Math.cos(sobe) * 7];
@@ -220,6 +228,12 @@ export const gira = v => giros.forEach((g, i) => { g.userData.v = v[i] ?? 0, suj
 // Onde o vidro da TV fica na tela quando a camera esta parada nela
 export function vidro() { if (!gl) return null; const c = cam.clone(), [p, m] = LUGAR.tplacar().map(v3); c.position.copy(p); c.lookAt(m); c.updateMatrixWorld(); const q = (x, y) => new T.Vector3(8.6 + x * .56, 1.17 + y * .42, -2.895).project(c), a = q(-1, 1), b = q(1, -1); return { x: (a.x + 1) / 2 * innerWidth, y: (1 - a.y) / 2 * innerHeight, w: (b.x - a.x) / 2 * innerWidth, h: (a.y - b.y) / 2 * innerHeight } }
 export const quadros = () => gl?.info.render.frame ?? 0; // para o teste saber se o desenho esta parado
+// as estatisticas vao escritas no quadro; dados vem prontos do menu
+export function escreveQuadro(d) { if (!quadroN) return; pintaQuadro(quadroN.c, d, CORES); quadroN.t.needsUpdate = true; sujo = 3 }
+// onde fica na tela cada botao desenhado no quadro
+function naTela() { const c = cam.clone(), [p, m] = LUGAR.stats().map(v3); c.position.copy(p); c.lookAt(m); c.updateMatrixWorld(); const [y, z, w, h] = QUADRO; return (a, b) => { const v = new T.Vector3(PAREDE_D - .04, y + h / 2 - b / QA * h, z - w / 2 + a / QL * w).project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] } }
+export function botoesQuadro() { const q = naTela(); return Object.fromEntries(Object.entries(BOTOES).map(([i, [a, b, l, t]]) => { const [x0, y0] = q(a, b), [x1, y1] = q(a + l, b + t); return [i, [x0, y0, x1 - x0, y1 - y0]] })) }
+export const cantosQuadro = () => { const q = naTela(); return [...q(0, 0), ...q(QL, QA)] }
 export const liga = x => { ativo = x; sujo = 3 };
 export function pega(x, y) { if (!gl) return -1; const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); return r.intersectObjects(cartazes.map(c => c.m))[0]?.object.userData.i ?? -1 }
 const macio = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
