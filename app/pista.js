@@ -170,5 +170,5 @@ function quadro(){
   const trave=dt=>cn.deitada?[cn.pos(-.5,dt),cn.pos(NC-.5,dt)]:[cn.ponto(0,-.8,dt),cn.ponto(maxCasa,-.8,dt)];
   for(const [b,forte] of D.batidas||[]){if(b>=t+JANELA)break;if(b>t)linha(...trave(b-t),'#fff',forte?2:1,(forte?.5:.17)*Math.min(1,(JANELA-b+t)*3))}
   if(cn.deitada)linha(...trave(0),'#fff',3,.8);
-  cordas();acordes();ligacoes();chegando()}
+  cordas();ligacoes();acordes();chegando()}   // de baixo para cima
 addEventListener('load',quadro);
