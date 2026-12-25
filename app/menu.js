@@ -19,6 +19,7 @@ const corDaMusica=p=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(p));retur
 const cabecalho=(nome,...extra)=>{const h=cria('header','cab');h.append(cria('h1','',nome),...extra);return h};
 const folha=(tipo,...f)=>{const d=cria('div','folha '+tipo),m=cria('div','miolo');m.append(...f);d.append(cria('i','fundo'),m);return d};
 const trocaInst=refaz=>[['guitar','Guitarra'],['bass','Baixo']].map(([i,n])=>{const b=cria('button',i===inst?'on':'',n);b.setAttribute('aria-pressed',i===inst);b.onclick=()=>{inst=i;guarda('inst',i);dedilha(i==='bass'?0:3);refaz()};return b});
+const trocaDif=refaz=>{const d=cria('div','linha dif');d.append(...DIFS.map(([n,ms],i)=>{const b=cria('button',i===$('tol').selectedIndex?'on':'',n);b.title='±'+ms+' ms';b.setAttribute('aria-pressed',i===$('tol').selectedIndex);b.onclick=()=>{mudaDif(i);dedilha(i+2);refaz()};return b}));return d};
 
 // ---------- sons do menu: corda dedilhada (Karplus-Strong) e acorde com distorcao, gerados na hora ----------
 const TOQUES={};let saidaMenu;
@@ -34,7 +35,7 @@ const dedilha=n=>{const i=n%6;Cena.toca(i);tocaMenu('c'+i,[[82.4,110,146.8,196,2
 const acorde=()=>tocaMenu('ok',[82.4,123.5,164.8],1.2,.997,5,.75), abafado=()=>tocaMenu('nao',[82.4,123.5],.25,.9,4,.6);
 
 // ---------- troca de tela: a folha sai, a camera anda pelo camarim e a proxima folha e colada ----------
-const DICAS={titulo:[],inicio:[['↑ ↓','Escolher'],['Enter','Entrar']],carreira:[['← →','Lugar'],['↑ ↓','Música'],['Enter','Tocar'],['Esc','Voltar']],lib:[['↑ ↓','Escolher'],['Enter','Confirmar'],['Esc','Voltar']],tplacar:[['↑ ↓','Escolher'],['Esc','Voltar']],stats:[['Esc','Voltar']],opcoes:[['Tab','Próxima'],['← →','Ajustar'],['Esc','Voltar']]};
+const DICAS={titulo:[],inicio:[['↑ ↓','Escolher'],['Enter','Entrar']],carreira:[['← →','Lugar'],['↑ ↓','Música'],['D','Dificuldade'],['Enter','Tocar'],['Esc','Voltar']],lib:[['↑ ↓','Escolher'],['Enter','Confirmar'],['Esc','Voltar']],tplacar:[['↑ ↓','Escolher'],['Esc','Voltar']],stats:[['Esc','Voltar']],opcoes:[['Tab','Próxima'],['← →','Ajustar'],['Esc','Voltar']]};
 let relogio=0;
 function dicas(t){$('dicas').replaceChildren(...DICAS[t].map(([k,n])=>{const b=cria(n==='Voltar'?'button':'span');b.append(cria('kbd','',k),n);if(n==='Voltar')b.onclick=()=>volta();return b}))}
 function volta(){abafado();ir('inicio')}
@@ -107,6 +108,7 @@ function telaCarreira(){
     if(atual){const r=p[atual.pasta],b=cria('button','cheio','Tocar'),pe=cria('div','pe'),t=cria('div');b.onclick=()=>toca(atual);
       t.append(cria('p','',infos[atual.pasta]?.artista||''),cria('p','',r?(r.pct>=PASSA_PCT?'Passou com ':'Melhor até agora: ')+r.pct+'%, '+mil(r.pts)+' pontos':'Acerte '+PASSA_PCT+'% das notas para passar'));
       if(partesDe(atual).length>1){const d=cria('div','linha');d.append(...partesDe(atual).map(q=>{const b=cria('button',q===parteDe(atual)?'on':'',q.faixa);b.onclick=()=>{guarda('parte:'+atual.pasta,q.id);dedilha(2);telaCarreira()};return b}));t.append(d)}
+      t.append(trocaDif(telaCarreira));
       pe.append(t,b);f.push(pe)}
     else f.push(cria('p','','Nenhuma música '+(inst==='bass'?'de baixo':'de guitarra')+' aqui ainda.'))}
   const nav=cria('div','nav'),seta=(d,n)=>{const b=cria('button','',d<0?'‹':'›');b.setAttribute('aria-label',n);b.disabled=!CARREIRA[k+d];b.onclick=()=>mudaLugar(lugar+d);return b};
@@ -119,20 +121,20 @@ $('carreira').onclick=e=>{if(e.target===$('carreira')){const k=Cena.pega(e.clien
 $('carreira').onpointermove=e=>{$('carreira').style.cursor=e.target===$('carreira')&&Cena.pega(e.clientX,e.clientY)>=0?'pointer':''};
 
 // ---------- opcoes: os botoes do amplificador giram junto ----------
-function telaOpcoes(){const v=i=>{const e=$(i);return (e.value-e.min)/(e.max-e.min)};Cena.gira(['vb','vr','aj','lat','tol'].map(v))}
+function telaOpcoes(){const v=i=>{const e=$(i);return e.options?e.selectedIndex/(e.length-1):(e.value-e.min)/(e.max-e.min)};Cena.gira(['vb','vr','aj','lat','tol'].map(v))}
 
 // Fim da musica: guarda a partida e diz o que mudou na carreira. Devolve os elementos para a tela de resultado
 function registrar(c){
   const inteira=!treino&&vel===1&&!pulou&&c.f.length===grupos.length,i=parte.inst,k=CARREIRA.findIndex(l=>l.musicas.includes(musica.pasta)),sai=[];
   if(inteira){
     const porCorda={};for(const x of grupos)for(const n of x.notas){const v=porCorda[n.c]??=[0,0];v[1]++;if(x.r==='ok')v[0]++}
-    const h=historia();h.push({d:Date.now(),m:musica.pasta,p:parte.id,i,pts:c.pts,pct:c.pct,maior:c.maior,ok:c.ok.length,tot:c.f.length,dt:Math.round(med(c.ok.filter(x=>!x.rapida).map(x=>x.dt))*1000),s:Math.round(dur),c:porCorda});guarda('hist',JSON.stringify(h.slice(-500)))}
+    const h=historia();h.push({d:Date.now(),m:musica.pasta,p:parte.id,i,pts:c.pts,pct:c.pct,dif:difDaPartida(),maior:c.maior,ok:c.ok.length,tot:c.f.length,dt:Math.round(med(c.ok.filter(x=>!x.rapida).map(x=>x.dt))*1000),s:Math.round(dur),c:porCorda});guarda('hist',JSON.stringify(h.slice(-500)));sai.push(estrelas(nEst(c.pct)))}
   if(k<0||!podeTocar(i,musica.pasta))return sai;
-  if(!inteira||tolMax>RANK){if(origem==='carreira')sai.push(cria('p','',inteira?'Não valeu para a carreira: a tolerância precisa ficar em ±'+RANK+' ms ou menos.':'Não valeu para a carreira: toque a música inteira, sem pular.'));return sai}
+  if(!inteira){if(origem==='carreira')sai.push(cria('p','','Não valeu para a carreira: toque do começo ao fim, sem pular.'));return sai}
   const p=progresso(),r=p[i][musica.pasta],antes=aberto(i,k+1<CARREIRA.length?k+1:k),bisAntes=encore(i,k),ultima=CARREIRA[k].musicas[ENCORE];
   // estrelas e pontos melhoram separados: uma partida pior nunca tira nada
   p[i][musica.pasta]={pct:Math.max(c.pct,r?.pct??0),pts:Math.max(c.pts,r?.pts??0)};guarda('carreira',JSON.stringify(p));
-  sai.push(estrelas(nEst(c.pct)),cria('p',c.pct>=PASSA_PCT?'passou carimbo':'passou',c.pct>=PASSA_PCT?'Passou!':'Faltaram '+(PASSA_PCT-c.pct)+'% para passar.'));
+  sai.push(cria('p',c.pct>=PASSA_PCT?'passou carimbo':'passou',c.pct>=PASSA_PCT?'Passou!':'Faltaram '+(PASSA_PCT-c.pct)+'% para passar.'));
   if(ultima&&!bisAntes&&encore(i,k)){novoEncore=true;pega[i]=ultima;sai.push(cria('p','passou','O público quer mais: encore liberado!'))}
   if(k+1<CARREIRA.length&&!antes&&aberto(i,k+1)){novoLugar=k+1;sai.push(cria('p','passou',CARREIRA[k+1].nome+(CARREIRA[k+1].de==='da'?' liberada!':' liberado!')))};
   return sai}
@@ -146,7 +148,7 @@ function telaPlacar(){
   if(x)e.append(...x.m.partes.map(q=>{const k=x.m.pasta+'/'+q.id,b=cria('button',k===pSel?'on':'',rotulo(x.m,q));b.onclick=()=>{pSel=k;dedilha(2);telaPlacar()};return b}));
   const o=!x?[]:SITE?ordem(pSel).map(([n,r])=>[n,r,n===eu,r.dia.split('-').reverse().join('/')]):historia().filter(h=>h.m===x.m.pasta&&h.p===x.q.id).sort((a,b)=>b.pts-a.pts).map(h=>['Você',h,false,new Date(h.d).toLocaleDateString('pt-BR')]);
   const v=Cena.vidro(),tv=folha('tv',cabecalho('Placar'),e,cria('h2','',x?x.m.nome+(SITE?', entre os convidados':', suas melhores partidas'):''),
-    ...o.slice(0,10).map(([n,r,meu,dia],i)=>{const d=cria('div','pos'+(meu?' eu':''));d.append(cria('span','',i+1),cria('span','',SITE?n:dia),estrelas(nEst(r.pct)),cria('span','',r.pct+'%'),cria('span','',mil(r.pts)));return d}),
+    ...o.slice(0,10).map(([n,r,meu,dia],i)=>{const d=cria('div','pos'+(meu?' eu':''));d.append(cria('span','',i+1),cria('span','',(SITE?n:dia)+(DIFS[r.dif]?', '+DIFS[r.dif][0]:'')),estrelas(nEst(r.pct)),cria('span','',r.pct+'%'),cria('span','',mil(r.pts)));return d}),
     ...o.length?[]:[cria('p','vazio','Ninguém pontuou aqui ainda. Toque a música inteira para abrir o placar.')]);if(v)tv.style.cssText='left:'+v.x+'px;top:'+v.y+'px;width:'+v.w+'px;height:'+v.h+'px;font-size:'+v.h/27+'px';T.replaceChildren(tv)}
 
 // ---------- estatisticas ----------
@@ -166,6 +168,7 @@ addEventListener('keydown',e=>{
   if(telaAtual==='titulo'&&$('jogo').hidden){if(!e.repeat&&!/^(Shift|Control|Alt|Meta|F\d)/.test(e.key||'')){e.preventDefault();comecar()}return}
   if(e.code==='Escape'){if(!$('jogo').hidden){if(!$('fim').hidden)$('fim').hidden=true;else $('voltar').click()}else if(telaAtual!=='inicio')volta();return}
   if(e.target.matches?.('select,input')||!$('jogo').hidden)return;
+  if(telaAtual==='carreira'&&e.code==='KeyD'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const i=($('tol').selectedIndex+1)%DIFS.length;mudaDif(i);dedilha(i+2);telaCarreira();$('carreira').querySelector('.faixa.on')?.focus();return}
   if(telaAtual==='carreira'&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();mudaLugar(lugar+(e.code==='ArrowRight'?1:-1));return}
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){ // anda pelos botoes da tela; na carreira, so pelas musicas
     const l=[...$(telaAtual).querySelectorAll({inicio:'#menu button',carreira:'.faixa:not(:disabled):not(.vaga),.cheio',opcoes:'x'}[telaAtual]||'button:not(:disabled)')];if(!l.length)return;e.preventDefault();

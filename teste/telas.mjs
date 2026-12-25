@@ -30,6 +30,15 @@ if(caso==='corda'){console.log(await js(`(async()=>{await carrega();await abrir(
    const curta=[0,60,90,120,150,180,300,500].map(x=>x+':'+f(c,10+x/1000,1000+x)),solta=[0,100,230,290,350].map(x=>x+':'+f(l,10+x/1000,1000+x)),fim=[1000,1880,1940,2000,2100].map(x=>{g.viva=1000+x;return x+':'+f(l,10+x/1000,1000+x)});
    return ['curta '+curta,'longa solta '+solta,'longa ate o fim '+fim].join('\\n')})()`));
   for(const ms of [50,130,165]){await js(`(()=>{const G=grupos.find(x=>x.t>30&&x.notas.every(n=>n.d-n.t<.3));performance.now=()=>1e6;zerar(0);G.r='ok';G.fx=G.viva=1e6-${ms};base=G.t+${ms}/1000})()`);await dorme(300);await foto('corda'+ms)}}
+if(caso==='nivel'){ // estrelas, niveis, Recomecar (botao e tecla R) e a passagem em qualquer nivel
+  console.log('estrelas',await js("[0,1,49,50,69,70,79,80,89,90,100].map(p=>p+':'+nEst(p)).join()"));
+  await js("ir('carreira')");await dorme(2500);const n=[];for(let i=0;i<3;i++){n.push(await js("$('tol').value+' '+tol()+' '+$('carreira').querySelector('.dif .on').textContent"));await tecla('KeyD')}console.log('niveis',n.join(' | '),'volta em',await js("guarda('dif')"));await foto('nivel_carreira');
+  await js("mudaDif(0);jogar(musicas[0],'guitar')");for(let i=0;i<60&&await js("$('play').disabled||$('jogo').hidden||!!$('cortina').className");i++)await dorme(150);
+  await js("ligarEntrada(ac.createGain());$('pos').value=60;$('pos').oninput();grupos[0].r='ok'");console.log('pulou',await js("pulou+' '+base"));await foto('nivel_jogo');
+  await js("$('recomeca').click()");await dorme(700);console.log('botao: ',await js("[pulou,tocando,agora()<2,grupos.filter(x=>x.r==='ok').length].join()"));
+  await js("$('pos').value=90;$('pos').oninput()");await tecla('KeyR');await dorme(700);console.log('tecla R:',await js("[pulou,tocando,agora()<2,fontes.length].join()"));
+  await js("mudaDif(2)");await dorme(200);await js("parar();grupos.forEach((x,i)=>{x.r=i%4?'ok':'x';x.dt=.01});base=dur;acabou()");await dorme(500);console.log('fim',await js("$('fim').innerText.replace(/\\n+/g,' | ')+' >> '+guarda('carreira')"));await foto('nivel_fim');
+  await js("[...$('fim').querySelectorAll('button')].find(b=>b.textContent==='Tocar de novo').click()");await dorme(600);console.log('de novo',await js("[$('fim').hidden,tocando,agora()<2,conta().f.length].join()"));await js("parar();ir('opcoes')");await dorme(2500);await foto('nivel_opcoes');await js("ir('tplacar')");await dorme(2500);await foto('nivel_placar')}
 if(caso==='lugares'){await js("for(const l of CARREIRA)l.musicas=[];ir('carreira')");await dorme(1500);for(const k of process.argv[3].split(',')){await js(`mudaLugar(${k})`);await dorme(2300);await foto('lugar'+k);console.log(k,await js("CARREIRA[lugar].nome+' de '+CARREIRA.length"))}} // cartazes abertos: lugares 0,2,7 10
 if(caso==='vazio'){
   await foto('t0_titulo');await tecla('Enter');await dorme(2600);await foto('t0_inicio');console.log('foco:',await js("document.activeElement.textContent"));
@@ -41,7 +50,7 @@ if(caso==='cheio'){
   await js("localStorage.removeItem('carreira');localStorage.removeItem('hist');ir('inicio')");await dorme(600);await js("ir('carreira')");await dorme(600);
   console.log('fim:',await js(`(async()=>{jogar(musicas[0],'guitar');for(let i=0;i<100&&($('play').disabled||$('jogo').hidden);i++)await new Promise(r=>setTimeout(r,100));ligarEntrada(ac.createGain());
    const roda=async(q,extra)=>{zerar(0,true);extra?.();grupos.forEach((x,i)=>{x.r=(i*7919%100)<q-(x.notas[0].c===2?25:0)?'ok':'x';x.dt=.02});resultado();return $('fim').innerText.replace(/\\n+/g,' | ')};
-   const a=await roda(60),b=await roda(90,()=>{tolMax=200}),c=await roda(90,()=>{pulou=true});window.guardaL=CARREIRA[0].musicas.splice(1);const d=await roda(88);return [a,b,c,d].join('\\n')+' carreira '+guarda('carreira')})()`));await dorme(1200);await foto('t_fim');
+   const a=await roda(60),b=await roda(90,()=>{tolMax=250}),c=await roda(90,()=>{pulou=true});guarda('carreira','');window.guardaL=CARREIRA[0].musicas.splice(1);const d=await roda(88);return [a,b,c,d].join('\\n')+' carreira '+guarda('carreira')})()`));await dorme(1200);await foto('t_fim');
   console.log('libera:',await js("aberto('guitar',1)+' baixo '+aberto('bass',1)"));
   await tecla('Escape');await tecla('Escape');await dorme(1600);await foto('t2_volta');await dorme(3200);console.log('esc volta para',await js("telaAtual+' '+$('jogo').hidden+' lugar '+lugar"));await foto('t2_liberado');await js("CARREIRA[0].musicas.push(...guardaL)");
   await js("jogar(musicas[0],'bass')");await dorme(4000);console.log('fps na pista:',await js("new Promise(r=>{let n=0,t=performance.now(),q=()=>{n++;performance.now()-t<2000?requestAnimationFrame(q):r(Math.round(n/2))};q()})"));await js("$('bajustes').click()");await dorme(300);console.log('ajustes no jogo:',await js("$('ajustes').parentNode.id+' '+$('ajustes').hidden+' cortina ['+$('cortina').className+']'"));await foto('t2_jogo');}
