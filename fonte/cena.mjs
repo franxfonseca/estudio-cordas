@@ -6,12 +6,15 @@ import { palavra } from './logo.mjs';
 import { pintaCartaz } from './cartazes.mjs';
 import { em, rasga, penas, respingo, pingo, caveira, guitarraV, raio, pichado, adesivo, lasca, riscos, falante } from './pichacao.mjs';
 import { pintaQuadro, QL, QA, BOTOES } from './quadro.mjs';
+import { pintaPatch, TODOS, FUNDO_CASE } from './patches.mjs';
+export { pintaPatch as patch, TODOS as patches };
 T.ColorManagement.enabled = false; // a cor do pincel vai direto para a tela
 const CORES = ['#3aa657', '#d9434a', '#f0c62c', '#3f82dd', '#f08a24', '#9558d6'];
 const COR_LUGAR = [...CORES, '#22a6a0', '#e2559a']; // um cartaz por lugar da carreira
-let gl, cena, luz, cam, tinta, folhaTinta, camTinta, nomeJogo = ['STEEL', 'HERO'], mira = new T.Vector3(), voo = null, ativo = false, onde = 'titulo', apontado = 'carreira', giro = [0, 0], tocada = { i: -1, t: 0 }, antes = 0, sujo = 3, seguidos = 0, cartazes = [], cordas = [], quadroN, telaTV, giros = [];
+let gl, cena, luz, cam, tinta, folhaTinta, camTinta, nomeJogo = ['STEEL', 'HERO'], mira = new T.Vector3(), voo = null, ativo = false, onde = 'titulo', apontado = 'carreira', giro = [0, 0], tocada = { i: -1, t: 0 }, antes = 0, sujo = 3, seguidos = 0, cartazes = [], cordas = [], quadroN, malote, telaTV, giros = [];
 const semAnimar = matchMedia('(prefers-reduced-motion:reduce)');
 
+const CASE = [7.75, 1.2, -3.2, 1.72, 1.92], CL = 1720, CA = 1920; // frente do case: centro, largura e altura; e o tamanho do papel
 const PAREDE_D = 11.3, QUADRO = [2.42, -.5, 4.7, 2.5]; // altura, posicao ao longo da parede, largura e altura do quadro negro
 
 // ---------- texturas pintadas ----------
@@ -38,7 +41,7 @@ const PAREDES = () => { const e = PU / 100; // tamanho: 1 = desenho de 100 vira 
   const a = () => parede(-20, [[-18.2, 5.2, 5], [-15.6, 1.9, 4], [-11.4, 4.4, 5]], (k, m) => { caveira(k, ...m(-13.75, 4.75), 1.15 * e, { osso: '#e9dcb8', bandana: '#b3302f' }); });
   const b = () => parede(-10, [[-8.7, 5.4, 4], [-3.1, 3.2, 3.2], [-2.5, 6.1, 3], [-6.4, 1.3, 3]], (k, m) => { const [x, y] = m(-5.75, 5.35); respingo(k, x, y, 330, 260, '#e9dcb8', 5); for (const g of [-1.02, 1.02]) guitarraV(k, x, y + 40, 2.15, g, '#c4342f', 4); caveira(k, x, y, .92 * e, { osso: '#eee2c2', sombra: '#bfae88', traz: 4.6 }); for (const [a, b, c] of [[-54, 24, 150], [-38, 30, 90], [50, 28, 190], [64, 20, 110]]) pingo(k, x + a * 1.88, y + b * 1.88, c * .8, 8, TINTA); pichado(k, 'MAIS ALTO!', ...m(-1.35, 2.2), 86, '#eec25a', { giro: -.05, pingos: 5, gordo: .02 }); pichado(k, 'rock', ...m(-8.6, 3.7), 170, TINTA, { giro: -.12, gordo: .03 }) });
   const c = () => parede(0, [[3.9, 5.75, 3.2], [7.6, 5.4, 4.2], [9.2, 3.2, 3]], (k, m) => { const [x, y] = m(5.35, 3.2); respingo(k, x, y - 40, 340, 300, TINTA, 6); caveira(k, x, y + 30, 1.2 * e, { osso: '#f3e8cb', sombra: '#c2ad86', moicano: '#c4342f', giro: .07, traz: 4.8 }); for (const [a, b, c] of [[-60, 28, 120], [-42, 30, 210], [46, 34, 150]]) pingo(k, x + a * 2.45, y + 30 + b * 2.45, c, 10, TINTA); raio(k, ...m(3.55, 3.9), 1.5, .2, '#e0a02e', 5); pichado(k, 'SEM', ...m(7.55, 3.95), 130, '#d8433a', { giro: .06, gordo: .03 }); pichado(k, 'VOLTA', ...m(7.6, 3.3), 130, '#d8433a', { giro: .06, gordo: .03 }) });
-  const d = () => parede(20, [[20.9, 5.5, 3], [27.7, 2.5, 4.4], [28.4, 5.9, 3]], (k, m) => { pichado(k, 'BARULHO', ...m(23.9, 4.45), 170, '#c4342f', { giro: -.07, gordo: .02, pingos: 6 }); raio(k, ...m(26.5, 3.5), 1.6, -.2, '#e0a02e', 5); pichado(k, 'ROCK', ...m(27.1, 4.7), 130, TINTA, { giro: .1, gordo: .02 }) });
+  const d = () => parede(20, [[20.9, 5.5, 3], [27.7, 2.5, 4.4], [28.4, 5.9, 3]], (k, m) => { pichado(k, 'QUEBRA TUDO', ...m(23.3, 4.4), 138, '#c4342f', { giro: -.07, gordo: .02, pingos: 6 }); raio(k, ...m(26.5, 3.5), 1.6, -.2, '#e0a02e', 5); pichado(k, 'ROCK', ...m(27.9, 4.5), 130, TINTA, { giro: .1, gordo: .02 }) });
   const A = a(); return [A, b(), c(), A, d()] };
 const chao = () => tex(1024, 1024, (k, w, h) => { semente(5); for (let i = 0; i < 6; i++) { const y = i * h / 6, H = h / 6; k.fillStyle = ['#c67a3e', '#b96d36', '#d08646', '#bd7139', '#c97f42', '#b2672f'][i]; k.fillRect(0, y, w, H); for (let j = 0; j < 6; j++) { const a = y + ale(20, H - 20), x = ale(0, w * .7); traco(k, curva([[x, a], [x + 90, a + ale(-9, 9)], [x + 200, a + ale(-6, 6)], [x + ale(260, 330), a]], false), 3.4, '#7d3f22', false) } traco(k, [[0, y + 2], [w, y + 2]], 7, TINTA, false); const x = ale(120, w - 120); traco(k, [[x, y], [x, y + H]], 7, TINTA, false); for (const d of [-22, 22]) for (const e of [30, H - 30]) forma(k, elipse(x + d, y + e, 5), TINTA, 0) } }, 8.4, 2.4);
 const tapete = () => tex(1024, 640, (k, w, h) => { semente(8); forma(k, ret(0, 0, w, h), '#ffc93a', 0); forma(k, ret(26, 26, w - 52, h - 52), '#26316f', 7); forma(k, ret(86, 86, w - 172, h - 172), '#ffc93a', 7); forma(k, ret(102, 102, w - 204, h - 204), '#d8323c', 6);
@@ -58,8 +61,8 @@ const logo2d = (k, x, y, larg, cores) => { const ps = nomeJogo.map((t, i) => { c
 export function lugares(dados) { dados.forEach((d, i) => { if (!cartazes[i]) return; pintaCartaz(cartazes[i].canvas, i, d, nomeJogo.join(' '), COR_LUGAR[i]); cartazes[i].tex.needsUpdate = true }); sujo = 3 }
 
 // ---------- tinta: todo material da cena passa por aqui ----------
-const U = { ancora: { value: new T.Vector2() }, fP: { value: [] }, fD: { value: [] }, fC: { value: [] } }, FOCOS = [[[.6, 6.6, 4.5], [.5, 2.6, -4], 4.7], [[-13.8, 6.4, 1], [-13.7, 1.7, -4], 1.8], [[-10.6, 6.4, 1], [-10.4, 1.7, -4], 1.75], [[-7.6, 6.4, 1], [-7.3, 1.7, -4], 1.75], [[-4.6, 6.4, 1], [-4.2, 1.7, -4], 1.7], [[5.4, 6, 1.6], [5.4, 1.1, -3.6], 1.65], [[8.6, 6, 1.6], [8.6, 1.3, -3.6], 1.6]];
-const TORTO = `vec3 torto(vec3 p){ float a=.012*smoothstep(1.2,2.4,abs(p.x-8.6)); return vec3((sin(p.y*2.3+p.z*1.1)+sin(p.x*1.7+p.y*.7+2.)*.7)*a,(sin(p.x*2.1+p.z*.8+1.)+sin(p.x*.9-p.y*1.3)*.7)*a*smoothstep(0.,.4,p.y),0.); }\n`;
+const U = { ancora: { value: new T.Vector2() }, fP: { value: [] }, fD: { value: [] }, fC: { value: [] } }, FOCOS = [[[.6, 6.6, 4.5], [.5, 2.6, -4], 4.7], [[-13.8, 6.4, 1], [-13.7, 1.7, -4], 1.8], [[-10.6, 6.4, 1], [-10.4, 1.7, -4], 1.75], [[-7.6, 6.4, 1], [-7.3, 1.7, -4], 1.75], [[-4.6, 6.4, 1], [-4.2, 1.7, -4], 1.7], [[5.4, 6, 1.6], [5.4, 1.1, -3.6], 1.65], [[8.3, 6, 1.6], [8.3, 1.2, -3.6], 2]];
+const TORTO = `vec3 torto(vec3 p){ float a=.012*smoothstep(1.2,2.4,abs(p.x-7.75)); return vec3((sin(p.y*2.3+p.z*1.1)+sin(p.x*1.7+p.y*.7+2.)*.7)*a,(sin(p.x*2.1+p.z*.8+1.)+sin(p.x*.9-p.y*1.3)*.7)*a*smoothstep(0.,.4,p.y),0.); }\n`;
 const RUIDO = `float al(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float ru(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(al(i),al(i+vec2(1,0)),f.x),mix(al(i+vec2(0,1)),al(i+vec2(1,1)),f.x),f.y); }\n`;
 const projeta = `vec4 mundo=modelMatrix*vec4(transformed,1.); mundo.xyz+=torto(mundo.xyz); vec4 mvPosition=viewMatrix*mundo; gl_Position=projectionMatrix*mvPosition;`;
@@ -191,10 +194,16 @@ function monta() {
   for (const z of [-3.52, -2.86]) for (const y of [.84, 1.0]) bloco(1.1, .13, .03, mad, 5.3, y, z); for (const x of [4.76, 5.84]) bloco(.04, .32, .7, mad, x, .92, -3.19);
   for (let i = 0; i < 6; i++) { semente(50 + i); const c = CORES[i % 6], b = cor(c), lado = cor('#fff3d2'), arte = M({ map: tex(512, 512, k => { k.fillStyle = c; k.fillRect(0, 0, 512, 512); const q = (i + 3) % 4, o = CORES[(i + 2) % 6]; if (q === 0) { for (let j = 0; j < 12; j++) { const a = j / 12 * 6.283; forma(k, [[256, 256], [256 + Math.cos(a) * 400, 256 + Math.sin(a) * 400], [256 + Math.cos(a + .26) * 400, 256 + Math.sin(a + .26) * 400]], '#fff3d2', 0) } caveira(k, 256, 262, 1.3, { moicano: '#c4342f', traz: 6 }) } else if (q === 1) for (let y = 60; y < 460; y += 92) traco(k, curva([[30, y], [150, y + 46], [270, y - 10], [390, y + 46], [490, y]], false), 34, '#fff3d2', false); else if (q === 2) { forma(k, elipse(256, 250, 170), o, 10); forma(k, [[290, 60], [160, 280], [250, 280], [210, 450], [370, 210], [270, 210]], '#fff3d2', 10) } else { forma(k, ret(80, 80, 352, 352), '#fff3d2', 9); letra(k, '♪', 256, 370, 330, 400, o, 'Pincel', 18) } traco(k, elipse(256, 256, 214), 3, 'rgba(27,16,34,.35)'); riscos(k, 512, 512, 26, '#e9dcb8', 3, 70); for (const [x, y] of [[0, 0], [512, 0], [0, 512], [512, 512]]) lasca(k, elipse(x, y, 38, 30, 0, 6.2832, 9), { L: 4, amp: 6, fundo: '#e9dcb8', veio: '#c9b38c' }); traco(k, ret(6, 6, 500, 500), 12) }) });
     const d = bloco(.92 - ale(0, .06), .74, .03, [b, lado, lado, b, arte, b], 5.3 + ale(-.03, .03), 1.15 + ale(-.03, .04), -3.42 + i * .092); d.rotation.set(-.06 - i * .022, 0, ale(-.03, .03)) }
-  // TV de tubo
-  bloco(1.7, .6, .9, M({ map: caixa('#8a2f7a', '#9a3a88') }), 8.6, .3, -3.2); bloco(1.42, 1.12, .75, M({ map: chapa('#c9602a', ['#d56e34', '#b95424'], 26, 26, '#e9b07c') }), 8.6, 1.16, -3.3); bloco(1.3, 1.0, .04, cor('#4a3560'), 8.6, 1.16, -2.92);
-  const ct = document.createElement('canvas'); ct.width = 320; ct.height = 240; telaTV = { c: ct, t: new T.CanvasTexture(ct), n: '' }; plano(1.12, .84, M({ map: telaTV.t, vivo: 1 }), 8.6, 1.17, -2.895).castShadow = false;
-  for (const x of [0, .06, .12]) cil(.022, .026, .03, amarelo, 9.02 + x, .69, -2.9).rotation.x = Math.PI / 2; for (const x of [-.25, .25]) { cil(.012, .012, .7, met, 8.6 + x, 2.02, -3.3).rotation.z = -x * 2; poe(new T.SphereGeometry(.04, 12, 8), cor('#e23a3f'), 8.6 + x * 1.7, 2.35, -3.3) }
+  // case de turne com os patches das conquistas: quinas de metal, fechos, rodinhas e alca
+  { const [x, y, z, w, h] = CASE, c = document.createElement('canvas'); c.width = CL; c.height = CA; malote = { c, t: new T.CanvasTexture(c) }; malote.t.anisotropy = 8; const lado = M({ map: chapa('#33283f', ['#3d3049', '#2b2136'], 26, 18, '#6f5b8c') });
+    bloco(w + .1, h + .1, .7, lado, x, y, z - .36); plano(w, h, M({ map: malote.t, vivo: 1 }), x, y, z).castShadow = false;
+    for (const a of [-1, 1]) { bloco(.07, h + .16, .1, met, x + a * (w / 2 + .05), y, z - .02); bloco(w + .16, .07, .1, met, x, y + a * (h / 2 + .05), z - .02); for (const b of [-1, 1]) { bloco(.2, .2, .14, amarelo, x + a * (w / 2 + .01), y + b * (h / 2 + .01), z - .02); cil(.02, .02, .02, preto, x + a * (w / 2 + .01), y + b * (h / 2 + .01), z + .055).rotation.x = Math.PI / 2 }
+      cil(.07, .07, .06, preto, x + a * w * .38, .07, z - .2).rotation.z = Math.PI / 2; bloco(.16, .1, .05, amarelo, x + a * w * .28, y + h / 2 + .12, z - .1) } const al = poe(new T.TorusGeometry(.19, .03, 6, 14, Math.PI), preto, x, y + h / 2 + .08, z - .36); al.scale.y = .55 }
+  // TV de tubo: mostra quantos G ja foram ganhos
+  const TX = 9.95;
+  bloco(1.7, .6, .9, M({ map: caixa('#8a2f7a', '#9a3a88') }), TX, .3, -3.2); bloco(1.42, 1.12, .75, M({ map: chapa('#c9602a', ['#d56e34', '#b95424'], 26, 26, '#e9b07c') }), TX, 1.16, -3.3); bloco(1.3, 1.0, .04, cor('#4a3560'), TX, 1.16, -2.92);
+  const ct = document.createElement('canvas'); ct.width = 320; ct.height = 240; telaTV = { c: ct, t: new T.CanvasTexture(ct), n: '' }; plano(1.12, .84, M({ map: telaTV.t, vivo: 1 }), TX, 1.17, -2.895).castShadow = false;
+  for (const x of [0, .06, .12]) cil(.022, .026, .03, amarelo, TX + .42 + x, .69, -2.9).rotation.x = Math.PI / 2; for (const x of [-.25, .25]) { cil(.012, .012, .7, met, TX + x, 2.02, -3.3).rotation.z = -x * 2; poe(new T.SphereGeometry(.04, 12, 8), cor('#e23a3f'), TX + x * 1.7, 2.35, -3.3) }
   logo();
   // refletores (parados e sem facho: Francisco nao gostou das luzes passando), cabos e a luz que faz as sombras
   bloco(26, .07, .07, preto, -1, 6.42, -2.4); for (const [x, c, a] of [[-3.7, CORES[0], .3], [-1.3, CORES[1], .14], [1.5, CORES[4], -.14], [3.9, CORES[3], -.3], [-8, CORES[2], .15], [6.8, CORES[5], -.1]]) { const r = cil(.13, .2, .36, cor(c), x, 6.12, -2.4); r.rotation.z = a; }
@@ -209,11 +218,11 @@ let cartaz = 0;
 const LUGAR = {
   titulo: () => [[0, 1.9, 5.2], [0, 3.02, -4]], inicio: () => [MEIO, frente(...aponta(apontado))],
   carreira: () => { const x = cartazes[cartaz].m.position.x; return [[x + .8, 1.84, -1.5], [x + .86, 1.82, -4]] },
-  lib: () => [[5.75, 1.95, -.7], [6.05, 1.15, -3.3]], stats: () => [[8.6, 1.17, -2.895 + .42 / Math.tan(cam.fov * Math.PI / 360) / .82], [8.6, 1.17, -2.9]],
+  lib: () => [[5.75, 1.95, -.7], [6.05, 1.15, -3.3]], conq: () => { const [x, y, z, w, h] = CASE, t = Math.tan(cam.fov * Math.PI / 360), m = Math.max((h / 2 + .13) / .9, (w + .24) / cam.aspect / .97), l = x + m * cam.aspect * .5; return [[l, y - m * .05, z + m / t], [l, y - m * .05, z]] }, // o case fica na metade esquerda da tela
   tplacar: () => { const [y, z, w, h] = QUADRO, t = Math.tan(cam.fov * Math.PI / 360), d = Math.max((h / 2 + .16) / .84, (w / 2 + .16) / cam.aspect / .97) / t; return [[PAREDE_D - .04 - d, y - .1, z], [PAREDE_D, y - .1, z]] }, tsom: () => [[1.62, 1.4, -.55], [1.5, 1.25, -2.4]], opcoes: () => [[2.95, 2.6, -1.1], [3.05, 2.45, -3.2]],
 };
 // No menu a pessoa fica parada no meio da sala e so vira a cabeca para o canto da opcao marcada; ao confirmar, anda ate la
-const MEIO = [0, 1.7, 2.6], OBJ = { carreira: [-6.6, 1.75, -4], lib: [5.3, 1.15, -3.2], stats: [8.6, 1.25, -3], tplacar: [PAREDE_D, 2.1, QUADRO[1]], tsom: [.75, 1.45, -2.4], opcoes: [2.2, 1.75, -3.2] };
+const MEIO = [0, 1.7, 2.6], OBJ = { carreira: [-6.6, 1.75, -4], lib: [5.3, 1.15, -3.2], conq: [8.5, 1.35, -3.2], tplacar: [PAREDE_D, 2.1, QUADRO[1]], tsom: [.75, 1.45, -2.4], opcoes: [2.2, 1.75, -3.2] };
 // o painel do menu cobre a esquerda: vira um pouco menos para o alvo cair no meio do que sobra da tela
 function aponta(nome) { const o = OBJ[nome], x = o[0] - MEIO[0], z = MEIO[2] - o[2]; return [Math.atan2(x, z) - Math.atan(.4 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect), Math.atan2(o[1] - MEIO[1], Math.hypot(x, z))] }
 const frente = (vira, sobe) => [MEIO[0] + Math.sin(vira) * Math.cos(sobe) * 7, MEIO[1] + Math.sin(sobe) * 7, MEIO[2] - Math.cos(vira) * Math.cos(sobe) * 7];
@@ -225,8 +234,12 @@ export function vai(nome, k) {
 export const olha = nome => { if (!OBJ[nome]) return; apontado = nome; sujo = 3; if (onde !== 'inicio' || !cordas.length) return; const m = v3(LUGAR.inicio()[1]); if (voo) voo.m = m; else if (semAnimar.matches) mira.copy(m) };
 export function toca(i) { const t = performance.now() / 1000; tocada = { i, t }; }
 export const gira = v => giros.forEach((g, i) => { g.userData.v = v[i] ?? 0, sujo = 3 });
-// Onde o vidro da TV fica na tela quando a camera esta parada nela
-export function vidro() { if (!gl) return null; const c = cam.clone(), [p, m] = LUGAR.stats().map(v3); c.position.copy(p); c.lookAt(m); c.updateMatrixWorld(); const q = (x, y) => new T.Vector3(8.6 + x * .56, 1.17 + y * .42, -2.895).project(c), a = q(-1, 1), b = q(1, -1); return { x: (a.x + 1) / 2 * innerWidth, y: (1 - a.y) / 2 * innerHeight, w: (b.x - a.x) / 2 * innerWidth, h: (a.y - b.y) / 2 * innerHeight } }
+// os patches vao colados no case, 5 por linha; lista de [id, ganho]
+const cela = i => [30 + i % 5 * 332, 30 + Math.floor(i / 5) * 310, 332, 310];
+export function escreveCase(lista, g) { if (!malote) return; const k = malote.c.getContext('2d'); semente(71); k.fillStyle = FUNDO_CASE; k.fillRect(0, 0, CL, CA); pinceladas(k, CL, CA, 40, ['#3a2e47', '#2d2339'], 620, 60); riscos(k, CL, CA, 60, '#4d3f5c', 4, 170); riscos(k, CL, CA, 26, '#221a2c', 4, 120);
+  lista.forEach(([id, ab], i) => { const [x, y, w, h] = cela(i); pintaPatch(k, x + w / 2, y + h / 2, 1.34, id, ab, ab ? [-.06, .05, .02, -.04, .07, -.02][i * 7 % 6] : 0) }); malote.t.needsUpdate = true; telaTV.g = g; sujo = 3 }
+// onde fica na tela cada patch, com a camera parada na frente do case
+export function celulas() { if (!gl) return null; const c = cam.clone(), [p, m] = LUGAR.conq().map(v3), [x, y, z, w, h] = CASE; c.position.copy(p); c.lookAt(m); c.updateMatrixWorld(); const q = (a, b) => { const v = new T.Vector3(x - w / 2 + a / CL * w, y + h / 2 - b / CA * h, z).project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }; return TODOS.map((_, i) => { const [a, b, l, t] = cela(i), [x0, y0] = q(a, b), [x1, y1] = q(a + l, b + t); return [x0, y0, x1 - x0, y1 - y0] }) }
 export const quadros = () => gl?.info.render.frame ?? 0; // para o teste saber se o desenho esta parado
 // o placar de lideres vai escrito no quadro; dados vem prontos do menu
 export function escreveQuadro(d) { if (!quadroN) return; pintaQuadro(quadroN.c, d, CORES); quadroN.t.needsUpdate = true; sujo = 3 }
@@ -237,7 +250,7 @@ export const cantosQuadro = () => { const q = naTela(); return [...q(0, 0), ...q
 export const liga = x => { ativo = x; sujo = 3 };
 export function pega(x, y) { if (!gl) return -1; const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); return r.intersectObjects(cartazes.map(c => c.m))[0]?.object.userData.i ?? -1 }
 const macio = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
-function desenhaTV() { if (telaTV.n === onde) return; telaTV.n = onde; const k = telaTV.c.getContext('2d'); k.fillStyle = '#0c3b34'; k.fillRect(0, 0, 320, 240); if (onde !== 'stats') { k.fillStyle = '#8dffc0'; k.textAlign = 'center'; k.font = '58px "TV"'; k.fillText('ESTATÍSTICAS', 160, 105); k.fillStyle = '#ffe04a'; k.font = '32px "TV"'; k.fillText('APERTE START', 160, 160) } k.fillStyle = 'rgba(0,20,20,.22)'; for (let y = 0; y < 240; y += 5) k.fillRect(0, y, 320, 2); telaTV.t.needsUpdate = true }
+function desenhaTV() { const g = (telaTV.g || 0) + ' G'; if (telaTV.n === g) return; telaTV.n = g; const k = telaTV.c.getContext('2d'); k.fillStyle = '#0c3b34'; k.fillRect(0, 0, 320, 240); k.fillStyle = '#8dffc0'; k.textAlign = 'center'; k.font = '48px "TV"'; k.fillText('CONQUISTAS', 160, 82); k.fillStyle = '#ffe04a'; k.font = '92px "TV"'; k.fillText(g, 160, 170); k.fillStyle = 'rgba(0,20,20,.22)'; for (let y = 0; y < 240; y += 5) k.fillRect(0, y, 320, 2); telaTV.t.needsUpdate = true }
 // Placa lenta: baixa a resolucao do fundo aos poucos em vez de engasgar o menu
 let fator = 1, lentos = 0; function mede(d) { if (d > 400) return; lentos = d > 24 ? lentos + 1 : Math.max(0, lentos - 1); if (lentos > 45 && fator > .5) { fator -= .17; lentos = 0; tamanho() } }
 // O desenho e fixo: so redesenha quando a camera viaja, uma corda soa ou um botao do amplificador gira

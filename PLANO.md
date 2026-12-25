@@ -70,10 +70,10 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - [x] Camarim como desenho fixo (25/12/2026): traço não treme, câmera só viaja entre telas; caveiras pichadas, falante rasgado, guitarra gasta (`fonte/pichacao.mjs`)
 - [x] Placar de líderes (25/12/2026): quadro negro a giz de cera (`fonte/quadro.mjs`); quem toca escreve o nome no fim da música. Três listas: pontos (soma da melhor de cada música), músicas passadas e lugares abertos. Guardado em `lideres` no navegador; ao voltar ao site, decidir como juntar com o placar coletivo
 - [x] Cartaz trancado escuro, sem nome nem desenho (sem spoiler)
-- Estatísticas foram para a TV por enquanto; em aberto o que entra no lugar delas
+- [x] Conquistas (25/12/2026) no lugar das Estatísticas: 30, somando 1000 G (`app/conquistas.js` tem as regras, `fonte/patches.mjs` os desenhos). Case de turnê no cenário com os patches: contorno cinza até ganhar; a TV mostra o total de G. Guardadas em `conq` no navegador, uma coleção só por PC
 - [x] Teste de som (25/12/2026): 6ª opção do menu; ouve a entrada e acende cada corda solta
 - [x] Encore (25/12/2026): em cada lugar, 4 músicas em qualquer ordem e a 5ª só abre depois delas; o próximo lugar abre depois do encore
-- [x] Carreira, Tocar livre, Placar, Estatísticas e Opções (`app/menu.js`), só no PC; o site ainda não foi atualizado
+- [x] Carreira, Tocar livre, Placar, Conquistas, Opções e Teste de som (`app/menu.js`), só no PC; o site ainda não foi atualizado
 - [ ] Lista de músicas (Francisco)
 - [x] Carreira no jogo local, testada com a música atual
 - [ ] Tabs, separação e conferência, um bloco por vez

@@ -47,7 +47,7 @@ label{display:flex;gap:10px;align-items:center}
 <canvas id="cena" aria-hidden="true"></canvas>
 <main id="titulo" class="tela"><h1>String Hero</h1><button id="start">Aperte Enter</button></main>
 <main id="inicio" class="tela" hidden><nav id="menu"></nav><p id="diz"></p></main>
-<main id="carreira" class="tela" hidden></main><main id="tplacar" class="tela" hidden></main><main id="stats" class="tela" hidden></main><main id="tsom" class="tela" hidden></main><main id="opcoes" class="tela" hidden></main>
+<main id="carreira" class="tela" hidden></main><main id="tplacar" class="tela" hidden></main><main id="conq" class="tela" hidden></main><main id="tsom" class="tela" hidden></main><div id="conquista" role="status" hidden></div><main id="opcoes" class="tela" hidden></main>
 <main id="lib" class="tela" hidden><div id="lista"></div></main>
 <div id="dicas"></div><div id="cortina" aria-hidden="true"></div>
 <div id="jogo" hidden><canvas id="c"></canvas>
@@ -321,7 +321,7 @@ function resultado(){
   const kp='pts:'+musica.pasta+':'+parte.id;let novo='';if(!treino&&vel===1&&!pulou&&c.f.length===grupos.length){if(c.pts>+(guarda(kp)??0))guarda(kp,c.pts);const k='rec:'+musica.pasta+':'+parte.id,ant=+(guarda(k)??-1);if(c.pct>ant){guarda(k,c.pct);novo=ant<0?'<p>Primeiro recorde desta música.</p>':`<p>Novo recorde! Antes era ${ant}%.</p>`}else novo=`<p>Seu recorde é ${ant}%.</p>`}
   $('fim').innerHTML=`<h2>${mil(c.pts)} pontos</h2><p>${c.pct}% no ${DIFS[difDaPartida()][0]}. Maior sequência: ${c.maior} notas.</p><p>${c.ok.length} de ${c.f.length} notas certas. ${c.cedo} adiantadas, ${c.tarde} atrasadas.</p>`+novo+(pior?`<p>Trecho mais difícil: ${hms(+pior[0])}, com ${pior[1][0]} erros em ${pior[1][1]} notas.</p>`:'')+(Math.abs(dm)>25&&c.ok.length>15?`<p>Você ficou em média ${Math.abs(dm)} ms ${dm>0?'atrasado':'adiantado'}. Se parecia certo no ouvido, é atraso do som.</p>`:'')+'<div></div>';
   const bt=(n,f)=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;$('fim').lastChild.append(b)};
-  $('fim').firstChild.after(...registrar(c));const nome=assinar(c);if(nome)$('fim').lastChild.before(nome);if(SITE)coletivo(c);
+  $('fim').firstChild.after(...registrar(c));const nome=assinar(c);if(nome)$('fim').lastChild.before(nome);confere();if(SITE)coletivo(c);
   bt(origem==='carreira'?'Voltar à carreira':'Voltar',()=>$('voltar').click());
   bt('Tocar de novo',recomecar);
   if(TREINO&&pior)bt('Treinar trecho',()=>treinar(+pior[0],Math.min(dur-1,+pior[0]+10),vel));
@@ -467,4 +467,4 @@ function quadro(){
   for(const [n,consome] of acertos)estouro(n,n.vai&&t>n.vai.ini&&t<n.vai.t?rampa(n.vai,(t-n.vai.ini)/(n.vai.t-n.vai.ini),0):p(n.c,0,n.f),agoraMs-n.g.fx,consome,cabeca);
 }
 quadro();
-</script><script src="/cena.js"></script><script src="/carreira.js"></script><script src="/menu.js"></script></html>
+</script><script src="/cena.js"></script><script src="/carreira.js"></script><script src="/conquistas.js"></script><script src="/menu.js"></script></html>
