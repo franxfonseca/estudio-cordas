@@ -62,13 +62,15 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - [ ] Limpar a cópia local depois que ele aprovar o site (envio: `site/enviar.mjs`)
 
 ## Carreira (pedido em 24/12/2026)
-- 40 músicas em 8 lugares de 5 (decidido em 25/12/2026; último lugar: Turnê na gringa), da mais fácil para a mais difícil. O bloco seguinte só libera depois de passar todas as 5.
+- 42 músicas em 8 lugares (decidido em 25/12/2026): 5 por lugar e 7 no último, Turnê na gringa (6 + encore). Da mais fácil para a mais difícil. O lugar seguinte só libera depois de passar todas.
 - Passar: música inteira, 70% das notas, do começo ao fim, em qualquer dificuldade (Fácil ±250, Médio ±180, Difícil ±120 ms). Estrelas: até 50% = 1, 50 = 2, 70 = 3, 85 = 4, 95 = 5. Pontos por nota: 100, 150 e 200. Quando voltar ao site: `api/placar.mjs` limita a 400 por nota e precisa subir para 800, e `RANK` (150 ms) sai. Baixo e guitarra são carreiras separadas. Errar muito não para a música.
 - Lugares: Garagem, Bar da esquina, Casa de show, Teatro, Arena, Festival (`app/carreira.js`).
 - [x] Menus em 3D no estilo PS2 (24/12/2026): camarim com câmera andando entre as telas, sons de corda, passagem de seis cordas até a música. A pista continua no visual Onda
 - [x] Menus com cara de desenho (25/12/2026): cor chapada, contorno de nanquim, hachura, logo próprio; nome aprovado: String Hero
 - [x] Camarim como desenho fixo (25/12/2026): traço não treme, câmera só viaja entre telas; caveiras pichadas, falante rasgado, guitarra gasta (`fonte/pichacao.mjs`)
-- [x] Quadro negro (25/12/2026): na parede da direita, com as estatísticas escritas a giz de cera (`fonte/quadro.mjs`)
+- [x] Placar de líderes (25/12/2026): quadro negro a giz de cera (`fonte/quadro.mjs`); quem toca escreve o nome no fim da música. Três listas: pontos (soma da melhor de cada música), músicas passadas e lugares abertos. Guardado em `lideres` no navegador; ao voltar ao site, decidir como juntar com o placar coletivo
+- [x] Cartaz trancado escuro, sem nome nem desenho (sem spoiler)
+- Estatísticas foram para a TV por enquanto; em aberto o que entra no lugar delas
 - [x] Teste de som (25/12/2026): 6ª opção do menu; ouve a entrada e acende cada corda solta
 - [x] Encore (25/12/2026): em cada lugar, 4 músicas em qualquer ordem e a 5ª só abre depois delas; o próximo lugar abre depois do encore
 - [x] Carreira, Tocar livre, Placar, Estatísticas e Opções (`app/menu.js`), só no PC; o site ainda não foi atualizado

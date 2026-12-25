@@ -63,8 +63,8 @@ const DESENHO = [
 export function pintaCartaz(c, i, d, nome, cor) {
   const k = c.getContext('2d'), e = c.width / 480; k.setTransform(e, 0, 0, e, 0, 0); semente(99 + i * 31);
   k.fillStyle = '#f7e9c8'; k.fillRect(0, 0, 480, 700); pinceladas(k, 480, 700, 40, ['#f1dfb6', '#fbf1d8'], 160, 16);
-  dentro(k, ret(X, Y, W, H), () => { k.lineWidth = 1; DESENHO[i](k); pinceladas(k, 480, 700, 0, [], 1, 1) }); traco(k, ret(X, Y, W, H), 8);
-  letra(k, nome, 240, 60, 46, 420); letra(k, (i + 1) + 'ª parada da turnê', 240, 95, 28, 400, '#c22f36', 'Marcador');
-  const f = letra(k, d.nome, 240, 604, 92, 416, d.aberto ? cor : '#8b7f86', 'Pincel', 13); letra(k, d.linha, 240, 668, 32, 400, TINTA, 'Marcador');
-  if (!d.aberto) { k.fillStyle = 'rgba(48,26,74,.6)'; k.fillRect(0, 0, 480, 700); hachura(k, 0, 0, 480, 700, 26, 3.5, 'rgba(27,16,34,.55)'); k.save(); k.translate(240, 330); k.rotate(-.17); forma(k, ret(-270, -44, 540, 88), '#ffcf2e', 7); letra(k, 'Trancado', 0, 24, 68, 400); k.restore() }
+  dentro(k, ret(X, Y, W, H), () => { k.lineWidth = 1; if (d.aberto) DESENHO[i](k); pinceladas(k, 480, 700, 0, [], 1, 1) }); traco(k, ret(X, Y, W, H), 8);
+  letra(k, nome, 240, 60, 46, 420); if (d.aberto) letra(k, (i + 1) + 'ª parada da turnê', 240, 95, 28, 400, '#c22f36', 'Marcador');
+  if (d.aberto) letra(k, d.nome, 240, 604, 92, 416, cor, 'Pincel', 13), letra(k, d.linha, 240, 668, 32, 400, TINTA, 'Marcador');
+  if (!d.aberto) { k.fillStyle = 'rgba(30,17,44,.95)'; k.fillRect(0, 0, 480, 700); hachura(k, 0, 0, 480, 700, 22, 5, 'rgba(12,6,18,.8)'); /* sem spoiler: nem nome nem desenho */ k.save(); k.translate(240, 330); k.rotate(-.17); forma(k, ret(-270, -44, 540, 88), '#ffcf2e', 7); letra(k, 'Trancado', 0, 24, 68, 400); k.restore() }
   traco(k, ret(4, 4, 472, 692), 7) }

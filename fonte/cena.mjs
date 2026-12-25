@@ -209,11 +209,11 @@ let cartaz = 0;
 const LUGAR = {
   titulo: () => [[0, 1.9, 5.2], [0, 3.02, -4]], inicio: () => [MEIO, frente(...aponta(apontado))],
   carreira: () => { const x = cartazes[cartaz].m.position.x; return [[x + .8, 1.84, -1.5], [x + .86, 1.82, -4]] },
-  lib: () => [[5.75, 1.95, -.7], [6.05, 1.15, -3.3]], tplacar: () => [[8.6, 1.17, -2.895 + .42 / Math.tan(cam.fov * Math.PI / 360) / .82], [8.6, 1.17, -2.9]],
-  stats: () => { const [y, z, w, h] = QUADRO, t = Math.tan(cam.fov * Math.PI / 360), d = Math.max((h / 2 + .16) / .84, (w / 2 + .16) / cam.aspect / .97) / t; return [[PAREDE_D - .04 - d, y - .1, z], [PAREDE_D, y - .1, z]] }, tsom: () => [[1.62, 1.4, -.55], [1.5, 1.25, -2.4]], opcoes: () => [[2.95, 2.6, -1.1], [3.05, 2.45, -3.2]],
+  lib: () => [[5.75, 1.95, -.7], [6.05, 1.15, -3.3]], stats: () => [[8.6, 1.17, -2.895 + .42 / Math.tan(cam.fov * Math.PI / 360) / .82], [8.6, 1.17, -2.9]],
+  tplacar: () => { const [y, z, w, h] = QUADRO, t = Math.tan(cam.fov * Math.PI / 360), d = Math.max((h / 2 + .16) / .84, (w / 2 + .16) / cam.aspect / .97) / t; return [[PAREDE_D - .04 - d, y - .1, z], [PAREDE_D, y - .1, z]] }, tsom: () => [[1.62, 1.4, -.55], [1.5, 1.25, -2.4]], opcoes: () => [[2.95, 2.6, -1.1], [3.05, 2.45, -3.2]],
 };
 // No menu a pessoa fica parada no meio da sala e so vira a cabeca para o canto da opcao marcada; ao confirmar, anda ate la
-const MEIO = [0, 1.7, 2.6], OBJ = { carreira: [-6.6, 1.75, -4], lib: [5.3, 1.15, -3.2], tplacar: [8.6, 1.25, -3], stats: [PAREDE_D, 2.1, QUADRO[1]], tsom: [.75, 1.45, -2.4], opcoes: [2.2, 1.75, -3.2] };
+const MEIO = [0, 1.7, 2.6], OBJ = { carreira: [-6.6, 1.75, -4], lib: [5.3, 1.15, -3.2], stats: [8.6, 1.25, -3], tplacar: [PAREDE_D, 2.1, QUADRO[1]], tsom: [.75, 1.45, -2.4], opcoes: [2.2, 1.75, -3.2] };
 // o painel do menu cobre a esquerda: vira um pouco menos para o alvo cair no meio do que sobra da tela
 function aponta(nome) { const o = OBJ[nome], x = o[0] - MEIO[0], z = MEIO[2] - o[2]; return [Math.atan2(x, z) - Math.atan(.4 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect), Math.atan2(o[1] - MEIO[1], Math.hypot(x, z))] }
 const frente = (vira, sobe) => [MEIO[0] + Math.sin(vira) * Math.cos(sobe) * 7, MEIO[1] + Math.sin(sobe) * 7, MEIO[2] - Math.cos(vira) * Math.cos(sobe) * 7];
@@ -226,18 +226,18 @@ export const olha = nome => { if (!OBJ[nome]) return; apontado = nome; sujo = 3;
 export function toca(i) { const t = performance.now() / 1000; tocada = { i, t }; }
 export const gira = v => giros.forEach((g, i) => { g.userData.v = v[i] ?? 0, sujo = 3 });
 // Onde o vidro da TV fica na tela quando a camera esta parada nela
-export function vidro() { if (!gl) return null; const c = cam.clone(), [p, m] = LUGAR.tplacar().map(v3); c.position.copy(p); c.lookAt(m); c.updateMatrixWorld(); const q = (x, y) => new T.Vector3(8.6 + x * .56, 1.17 + y * .42, -2.895).project(c), a = q(-1, 1), b = q(1, -1); return { x: (a.x + 1) / 2 * innerWidth, y: (1 - a.y) / 2 * innerHeight, w: (b.x - a.x) / 2 * innerWidth, h: (a.y - b.y) / 2 * innerHeight } }
+export function vidro() { if (!gl) return null; const c = cam.clone(), [p, m] = LUGAR.stats().map(v3); c.position.copy(p); c.lookAt(m); c.updateMatrixWorld(); const q = (x, y) => new T.Vector3(8.6 + x * .56, 1.17 + y * .42, -2.895).project(c), a = q(-1, 1), b = q(1, -1); return { x: (a.x + 1) / 2 * innerWidth, y: (1 - a.y) / 2 * innerHeight, w: (b.x - a.x) / 2 * innerWidth, h: (a.y - b.y) / 2 * innerHeight } }
 export const quadros = () => gl?.info.render.frame ?? 0; // para o teste saber se o desenho esta parado
-// as estatisticas vao escritas no quadro; dados vem prontos do menu
+// o placar de lideres vai escrito no quadro; dados vem prontos do menu
 export function escreveQuadro(d) { if (!quadroN) return; pintaQuadro(quadroN.c, d, CORES); quadroN.t.needsUpdate = true; sujo = 3 }
 // onde fica na tela cada botao desenhado no quadro
-function naTela() { const c = cam.clone(), [p, m] = LUGAR.stats().map(v3); c.position.copy(p); c.lookAt(m); c.updateMatrixWorld(); const [y, z, w, h] = QUADRO; return (a, b) => { const v = new T.Vector3(PAREDE_D - .04, y + h / 2 - b / QA * h, z - w / 2 + a / QL * w).project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] } }
+function naTela() { const c = cam.clone(), [p, m] = LUGAR.tplacar().map(v3); c.position.copy(p); c.lookAt(m); c.updateMatrixWorld(); const [y, z, w, h] = QUADRO; return (a, b) => { const v = new T.Vector3(PAREDE_D - .04, y + h / 2 - b / QA * h, z - w / 2 + a / QL * w).project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] } }
 export function botoesQuadro() { const q = naTela(); return Object.fromEntries(Object.entries(BOTOES).map(([i, [a, b, l, t]]) => { const [x0, y0] = q(a, b), [x1, y1] = q(a + l, b + t); return [i, [x0, y0, x1 - x0, y1 - y0]] })) }
 export const cantosQuadro = () => { const q = naTela(); return [...q(0, 0), ...q(QL, QA)] }
 export const liga = x => { ativo = x; sujo = 3 };
 export function pega(x, y) { if (!gl) return -1; const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); return r.intersectObjects(cartazes.map(c => c.m))[0]?.object.userData.i ?? -1 }
 const macio = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
-function desenhaTV() { if (telaTV.n === onde) return; telaTV.n = onde; const k = telaTV.c.getContext('2d'); k.fillStyle = '#0c3b34'; k.fillRect(0, 0, 320, 240); if (onde !== 'tplacar') { k.fillStyle = '#8dffc0'; k.textAlign = 'center'; k.font = '58px "TV"'; k.fillText('RECORDES', 160, 105); k.fillStyle = '#ffe04a'; k.font = '32px "TV"'; k.fillText('APERTE START', 160, 160) } k.fillStyle = 'rgba(0,20,20,.22)'; for (let y = 0; y < 240; y += 5) k.fillRect(0, y, 320, 2); telaTV.t.needsUpdate = true }
+function desenhaTV() { if (telaTV.n === onde) return; telaTV.n = onde; const k = telaTV.c.getContext('2d'); k.fillStyle = '#0c3b34'; k.fillRect(0, 0, 320, 240); if (onde !== 'stats') { k.fillStyle = '#8dffc0'; k.textAlign = 'center'; k.font = '58px "TV"'; k.fillText('ESTATÍSTICAS', 160, 105); k.fillStyle = '#ffe04a'; k.font = '32px "TV"'; k.fillText('APERTE START', 160, 160) } k.fillStyle = 'rgba(0,20,20,.22)'; for (let y = 0; y < 240; y += 5) k.fillRect(0, y, 320, 2); telaTV.t.needsUpdate = true }
 // Placa lenta: baixa a resolucao do fundo aos poucos em vez de engasgar o menu
 let fator = 1, lentos = 0; function mede(d) { if (d > 400) return; lentos = d > 24 ? lentos + 1 : Math.max(0, lentos - 1); if (lentos > 45 && fator > .5) { fator -= .17; lentos = 0; tamanho() } }
 // O desenho e fixo: so redesenha quando a camera viaja, uma corda soa ou um botao do amplificador gira
