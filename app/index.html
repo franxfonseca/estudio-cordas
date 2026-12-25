@@ -78,8 +78,8 @@ const $=i=>document.getElementById(i), g=$('c').getContext('2d'), JANELA=3;
 const COR=['#3aa657','#d9434a','#dcbf2c','#3f82dd','#e88324','#9558d6'],VIVA=['#35f573','#ff3b45','#ffee2e','#3fa9ff','#ff9c1f','#c65cff'], TOM=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const guarda=(k,v)=>v===undefined?localStorage.getItem(k):localStorage.setItem(k,v);
 let musica,modo,parte,vel=1,treino=null,sons={},D,grupos=[],maxCasa=12,ac,bufs,fontes=[],gb,gr,tocando=false,base=0,inicio=0,dur=0,pedido=0;
-// Dificuldade = janela de acerto em ms, para mais e para menos
-const DIFS=[['Fácil',250],['Médio',180],['Difícil',120]];
+// Dificuldade: nome, janela de acerto em ms (para mais e para menos) e pontos por nota
+const DIFS=[['Fácil',250,100],['Médio',180,150],['Difícil',120,200]];
 const agora=()=>tocando?Math.max(base,base+(ac.currentTime-inicio)*vel):base;
 const hms=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 
@@ -286,10 +286,10 @@ function errou(x){
 let zero=0;
 function zerar(t=0,tudo=false){if(tudo&&t===0){tolMax=0;pulou=false}falha=[];tranco={t:-1e9,f:0};zero=t;ultOnset=ultEstalo=-9;picos=[];for(const x of grupos)if(tudo||x.t>=t-.01){x.r=x.queda=x.ult=x.q=x.m=x.at=x.dt=x.fx=x.viva=x.rapida=undefined;x.antes=undefined}placar()}
 const med=a=>a.length?[...a].sort((x,y)=>x-y)[a.length>>1]:0;
-// 100 pontos por nota vezes o multiplicador: sobe a cada 5 seguidas (ate x4) e volta ao inicio no erro
+// Pontos da nota (pela dificuldade) vezes o multiplicador: sobe a cada 5 seguidas (ate x4) e volta ao inicio no erro
 function conta(){
-  const f=[],ok=[];let seq=0,maior=0,pts=0;
-  for(const x of grupos){if(!x.r)continue;f.push(x);if(x.r==='ok'){pts+=100*multi(seq);seq++;ok.push(x);maior=Math.max(maior,seq)}else seq=0}
+  const f=[],ok=[],vale=DIFS[difDaPartida()][2];let seq=0,maior=0,pts=0;
+  for(const x of grupos){if(!x.r)continue;f.push(x);if(x.r==='ok'){pts+=vale*multi(seq);seq++;ok.push(x);maior=Math.max(maior,seq)}else seq=0}
   return{f,ok,seq,maior,pts,x:multi(seq),pct:f.length?Math.round(100*ok.length/f.length):0,cedo:ok.filter(x=>x.dt<-.07).length,tarde:ok.filter(x=>x.dt>.07).length}}
 const multi=seq=>Math.min(4,1+Math.floor(seq/5)), mil=n=>n.toLocaleString('pt-BR');
 let xAntes=1;

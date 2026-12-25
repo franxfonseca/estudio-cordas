@@ -19,7 +19,7 @@ const corDaMusica=p=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(p));retur
 const cabecalho=(nome,...extra)=>{const h=cria('header','cab');h.append(cria('h1','',nome),...extra);return h};
 const folha=(tipo,...f)=>{const d=cria('div','folha '+tipo),m=cria('div','miolo');m.append(...f);d.append(cria('i','fundo'),m);return d};
 const trocaInst=refaz=>[['guitar','Guitarra'],['bass','Baixo']].map(([i,n])=>{const b=cria('button',i===inst?'on':'',n);b.setAttribute('aria-pressed',i===inst);b.onclick=()=>{inst=i;guarda('inst',i);dedilha(i==='bass'?0:3);refaz()};return b});
-const trocaDif=refaz=>{const d=cria('div','linha dif');d.append(...DIFS.map(([n,ms],i)=>{const b=cria('button',i===$('tol').selectedIndex?'on':'',n);b.title='±'+ms+' ms';b.setAttribute('aria-pressed',i===$('tol').selectedIndex);b.onclick=()=>{mudaDif(i);dedilha(i+2);refaz()};return b}));return d};
+const trocaDif=refaz=>{const d=cria('div','linha dif');d.append(...DIFS.map(([n,ms,vale],i)=>{const b=cria('button',i===$('tol').selectedIndex?'on':'',n);b.title='±'+ms+' ms, '+vale+' pontos por nota';b.setAttribute('aria-pressed',i===$('tol').selectedIndex);b.onclick=()=>{mudaDif(i);dedilha(i+2);refaz()};return b}));return d};
 
 // ---------- sons do menu: corda dedilhada (Karplus-Strong) e acorde com distorcao, gerados na hora ----------
 const TOQUES={};let saidaMenu;

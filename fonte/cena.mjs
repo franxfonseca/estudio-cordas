@@ -7,7 +7,7 @@ import { pintaCartaz } from './cartazes.mjs';
 T.ColorManagement.enabled = false; // a cor do pincel vai direto para a tela
 const CORES = ['#3aa657', '#d9434a', '#f0c62c', '#3f82dd', '#f08a24', '#9558d6'];
 const COR_LUGAR = [...CORES, '#22a6a0', '#e2559a']; // um cartaz por lugar da carreira
-let gl, cena, luz, cam, tinta, folhaTinta, camTinta, nomeJogo = ['STEEL', 'HERO'], mira = new T.Vector3(), alvoOlho = new T.Vector3(), voo = null, ativo = false, onde = 'titulo', espia = null, tocada = { i: -1, t: 0 }, mouse = [0, 0], suave = [0, 0], antes = 0, cartazes = [], cordas = [], feixes = [], valvula, telaTV, giros = [], notas = [], brilhos = [], sinal;
+let gl, cena, luz, cam, tinta, folhaTinta, camTinta, nomeJogo = ['STEEL', 'HERO'], mira = new T.Vector3(), alvoOlho = new T.Vector3(), voo = null, ativo = false, onde = 'titulo', espia = null, tocada = { i: -1, t: 0 }, mouse = [0, 0], suave = [0, 0], antes = 0, cartazes = [], cordas = [], valvula, telaTV, giros = [], notas = [], brilhos = [], sinal;
 const semAnimar = matchMedia('(prefers-reduced-motion:reduce)');
 
 // ---------- texturas pintadas ----------
@@ -154,8 +154,8 @@ function monta() {
   const ct = document.createElement('canvas'); ct.width = 320; ct.height = 240; telaTV = { c: ct, t: new T.CanvasTexture(ct), n: 0 }; plano(1.12, .84, M({ map: telaTV.t, vivo: 1 }), 8.6, 1.17, -2.895).castShadow = false;
   for (const x of [0, .06, .12]) cil(.022, .026, .03, amarelo, 9.02 + x, .69, -2.9).rotation.x = Math.PI / 2; for (const x of [-.25, .25]) { cil(.012, .012, .7, met, 8.6 + x, 2.02, -3.3).rotation.z = -x * 2; poe(new T.SphereGeometry(.04, 12, 8), cor('#e23a3f'), 8.6 + x * 1.7, 2.35, -3.3) }
   logo();
-  // refletores, cabos e a luz que faz as sombras
-  bloco(26, .07, .07, preto, -1, 6.42, -2.4); for (const [x, c, a] of [[-3.7, CORES[0], .3], [-1.3, CORES[1], .14], [1.5, CORES[4], -.14], [3.9, CORES[3], -.3], [-8, CORES[2], .15], [6.8, CORES[5], -.1]]) { const r = cil(.13, .2, .36, cor(c), x, 6.12, -2.4); r.rotation.z = a; for (const [q, op] of [[1, .06], [.6, .07]]) { const co = new T.Mesh(new T.ConeGeometry(1.2 * q, 6.6, 30, 1, true), new T.MeshBasicMaterial({ color: '#fff0b8', transparent: true, opacity: op, depthTest: false, depthWrite: false })); co.geometry.translate(0, -3.3, 0); co.position.set(x, 6.1, -2.4); luz.add(co); feixes.push({ co, a, r, f: x }) } }
+  // refletores (parados e sem facho: Francisco nao gostou das luzes passando), cabos e a luz que faz as sombras
+  bloco(26, .07, .07, preto, -1, 6.42, -2.4); for (const [x, c, a] of [[-3.7, CORES[0], .3], [-1.3, CORES[1], .14], [1.5, CORES[4], -.14], [3.9, CORES[3], -.3], [-8, CORES[2], .15], [6.8, CORES[5], -.1]]) { const r = cil(.13, .2, .36, cor(c), x, 6.12, -2.4); r.rotation.z = a; }
   for (const v of [[[.7, .02, -2.1], [1.4, .02, -.9], [2.6, .02, -1.6], [2.5, .04, -3]], [[-1, .02, -2.6], [-2.6, .02, -1.2], [-4, .02, -2.4], [-6, .02, -3.7]]]) poe(new T.TubeGeometry(new T.CatmullRomCurve3(v.map(p => new T.Vector3(...p))), 40, .022, 6), preto, 0, 0, 0);
   const sol = new T.DirectionalLight('#fff', 1 * Math.PI); sol.position.set(-5.4, 9.5, 10); sol.target.position.set(-1.4, 1, -4); sol.castShadow = true; sol.shadow.mapSize.set(4096, 1536); Object.assign(sol.shadow.camera, { left: -16, right: 13, top: 6.5, bottom: -5, near: 2, far: 30 }); sol.shadow.bias = -.004; sol.shadow.normalBias = .012; cena.add(sol, sol.target);
   U.fP.value = FOCOS.map(f => new T.Vector3(...f[0])); U.fD.value = FOCOS.map(f => new T.Vector3(...f[1]).sub(new T.Vector3(...f[0])).normalize()); U.fC.value = FOCOS.map(([a, b, r]) => Math.cos(Math.atan(r / new T.Vector3(...a).distanceTo(new T.Vector3(...b)))));
@@ -199,7 +199,7 @@ function quadro(ms) {
   const p = cam.position.clone(), f = onde === 'tplacar' ? 0 : 1; cam.position.x += (Math.sin(t * .35) * .035 + suave[0] * .09) * mexe * f; cam.position.y += (Math.sin(t * .5) * .02 - suave[1] * .05) * mexe * f; cam.lookAt(mira.x + alvoOlho.x, mira.y + alvoOlho.y, mira.z + alvoOlho.z);
   U.passo.value = Math.floor(t * 5) % 4 * mexe; // o contorno e redesenhado cinco vezes por segundo, como em animacao a mao
   sinal.rotation.z = Math.sin(t * .8) * .008 * mexe; brilhos.forEach(({ o, f }) => { const u = (t * .45 + f) % 2.2, e = mexe ? Math.max(0, Math.sin(Math.min(1, u * 2.4) * Math.PI)) : .7; o.scale.setScalar(.62 * e + 1e-3); o.material.rotation = u * .9 });
-  feixes.forEach(({ co, a, r, f }) => { r.rotation.z = co.rotation.z = a + Math.sin(t * .3 + f) * .14 * mexe }); giros.forEach(g => { g.rotation.z += (2.4 - 4.8 * g.userData.v - g.rotation.z) * .18 }); moveCordas(t); desenhaTV(t);
+  giros.forEach(g => { g.rotation.z += (2.4 - 4.8 * g.userData.v - g.rotation.z) * .18 }); moveCordas(t); desenhaTV(t);
   gl.setRenderTarget(tinta); gl.render(cena, cam); gl.setRenderTarget(null); gl.render(folhaTinta, camTinta); gl.autoClear = false; gl.render(luz, cam); gl.autoClear = true; cam.position.copy(p) }
 function tamanho() { const h = Math.min(innerHeight * devicePixelRatio, 1440); gl.setPixelRatio(h / innerHeight * fator); gl.setSize(innerWidth, innerHeight, false); const d = gl.getDrawingBufferSize(new T.Vector2()); tinta.setSize(d.x, d.y); folhaTinta.children[0].material.uniforms.tam.value.copy(d); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1.4 ? 58 : 46; cam.updateProjectionMatrix(); if (onde && !voo) { const [p, m] = LUGAR[onde]().map(v3); cam.position.copy(p); mira.copy(m) } }
 export async function comeca(canvas, nome) {

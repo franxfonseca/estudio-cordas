@@ -12,7 +12,7 @@ Adicionar música (Python = `.venv\Scripts\python.exe`):
 - "Tab" ajusta imagem e pontuação juntas; "Escuta" soma um ajuste só na pontuação. Recordes e ajustes ficam no navegador.
 - `musicas\nome\musica.json`: artista e onda da capa (o importador cria; dá para corrigir o artista à mão). `estilos/`: imagens dos 3 estilos propostos; o escolhido foi o Onda.
 - Técnicas (vêm da tab, campo `l` da nota de chegada): `h` hammer, `p` pull-off, `s` slide sem palhetar, `S` slide palhetando.
-- Pontos: 100 por nota x multiplicador (5 seguidas sobem 1, até x4; erro zera a sequência). A dificuldade é a janela de acerto: Fácil ±250, Médio ±180, Difícil ±120 ms (`DIFS` no index.html). Recomeçar: botão ou tecla R.
+- Pontos: 100 (Fácil), 150 (Médio) ou 200 (Difícil) por nota x multiplicador (5 seguidas sobem 1, até x4; erro zera a sequência). A dificuldade é a janela de acerto: Fácil ±250, Médio ±180, Difícil ±120 ms (`DIFS` no index.html). Recomeçar: botão ou tecla R.
 - Escuta: nota solta por altura (aceita oitava trocada); acorde precisa de 60% das notas; palhetada rápida na mesma nota é mais tolerante.
 - Testes: `teste/sintetico.py` gera instrumento limpo; `teste/ouvir.mjs` e `teste/interface.mjs` testam no Edge.
 - Testes no Edge oculto sempre com `--disable-gpu`: a RX 7600 deste PC já deu tela azul com vários abertos.

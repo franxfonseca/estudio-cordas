@@ -63,7 +63,7 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 
 ## Carreira (pedido em 24/12/2026)
 - 40 músicas em 8 lugares de 5 (decidido em 25/12/2026; último lugar: Turnê na gringa), da mais fácil para a mais difícil. O bloco seguinte só libera depois de passar todas as 5.
-- Passar: música inteira, 70% das notas, do começo ao fim, em qualquer dificuldade (Fácil ±250, Médio ±180, Difícil ±120 ms). Estrelas: até 50% = 1, 50 = 2, 70 = 3, 80 = 4, 90 = 5. Baixo e guitarra são carreiras separadas. Errar muito não para a música.
+- Passar: música inteira, 70% das notas, do começo ao fim, em qualquer dificuldade (Fácil ±250, Médio ±180, Difícil ±120 ms). Estrelas: até 50% = 1, 50 = 2, 70 = 3, 85 = 4, 95 = 5. Pontos por nota: 100, 150 e 200. Quando voltar ao site: `api/placar.mjs` limita a 400 por nota e precisa subir para 800, e `RANK` (150 ms) sai. Baixo e guitarra são carreiras separadas. Errar muito não para a música.
 - Lugares: Garagem, Bar da esquina, Casa de show, Teatro, Arena, Festival (`app/carreira.js`).
 - [x] Menus em 3D no estilo PS2 (24/12/2026): camarim com câmera andando entre as telas, sons de corda, passagem de seis cordas até a música. A pista continua no visual Onda
 - [x] Menus com cara de desenho (25/12/2026): cor chapada, contorno de nanquim, hachura, logo próprio; nome aprovado: String Hero

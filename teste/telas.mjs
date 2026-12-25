@@ -31,10 +31,10 @@ if(caso==='corda'){console.log(await js(`(async()=>{await carrega();await abrir(
    return ['curta '+curta,'longa solta '+solta,'longa ate o fim '+fim].join('\\n')})()`));
   for(const ms of [50,130,165]){await js(`(()=>{const G=grupos.find(x=>x.t>30&&x.notas.every(n=>n.d-n.t<.3));performance.now=()=>1e6;zerar(0);G.r='ok';G.fx=G.viva=1e6-${ms};base=G.t+${ms}/1000})()`);await dorme(300);await foto('corda'+ms)}}
 if(caso==='nivel'){ // estrelas, niveis, Recomecar (botao e tecla R) e a passagem em qualquer nivel
-  console.log('estrelas',await js("[0,1,49,50,69,70,79,80,89,90,100].map(p=>p+':'+nEst(p)).join()"));
+  console.log('estrelas',await js("[0,1,49,50,69,70,84,85,94,95,100].map(p=>p+':'+nEst(p)).join()"));await foto('nivel_titulo');await tecla('Enter');await dorme(2200);await foto('nivel_inicio');
   await js("ir('carreira')");await dorme(2500);const n=[];for(let i=0;i<3;i++){n.push(await js("$('tol').value+' '+tol()+' '+$('carreira').querySelector('.dif .on').textContent"));await tecla('KeyD')}console.log('niveis',n.join(' | '),'volta em',await js("guarda('dif')"));await foto('nivel_carreira');
   await js("mudaDif(0);jogar(musicas[0],'guitar')");for(let i=0;i<60&&await js("$('play').disabled||$('jogo').hidden||!!$('cortina').className");i++)await dorme(150);
-  await js("ligarEntrada(ac.createGain());$('pos').value=60;$('pos').oninput();grupos[0].r='ok'");console.log('pulou',await js("pulou+' '+base"));await foto('nivel_jogo');
+  await js('ligarEntrada(ac.createGain())');console.log('pontos',await js("[0,1,2].map(d=>{mudaDif(d);zerar(0,true);grupos.forEach(x=>x.r='ok');return conta().pts}).join()"));await js("mudaDif(0);zerar(0,true);$('pos').value=60;$('pos').oninput();grupos[0].r='ok'");console.log('pulou',await js("pulou+' '+base"));await foto('nivel_jogo');
   await js("$('recomeca').click()");await dorme(700);console.log('botao: ',await js("[pulou,tocando,agora()<2,grupos.filter(x=>x.r==='ok').length].join()"));
   await js("$('pos').value=90;$('pos').oninput()");await tecla('KeyR');await dorme(700);console.log('tecla R:',await js("[pulou,tocando,agora()<2,fontes.length].join()"));
   await js("mudaDif(2)");await dorme(200);await js("parar();grupos.forEach((x,i)=>{x.r=i%4?'ok':'x';x.dt=.01});base=dur;acabou()");await dorme(500);console.log('fim',await js("$('fim').innerText.replace(/\\n+/g,' | ')+' >> '+guarda('carreira')"));await foto('nivel_fim');
