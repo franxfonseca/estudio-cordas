@@ -32,7 +32,7 @@ function tocaMenu(nome,notas,seg,abafa,suja,vol){
     if(suja){let y=0;for(let i=0;i<n;i++){y+=(o[i]-y)*.32;o[i]=y}}for(let i=0;i<n;i++)o[i]/=m||1}
   if(!saidaMenu){saidaMenu=ac.createGain();saidaMenu.gain.value=.3;saidaMenu.connect(ac.destination)}
   const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=vol;s.buffer=TOQUES[nome];s.connect(g).connect(saidaMenu);s.start()}
-const dedilha=n=>{const i=n%6;Cena.toca(i);tocaMenu('c'+i,[[82.4,110,146.8,196,246.9,329.6][i]],1.1,.992,0,.8)};
+const dedilha=n=>{const i=n%6;tocaMenu('c'+i,[[82.4,110,146.8,196,246.9,329.6][i]],1.1,.992,0,.8)};
 const acorde=()=>tocaMenu('ok',[82.4,123.5,164.8],1.2,.997,5,.75), abafado=()=>tocaMenu('nao',[82.4,123.5],.25,.9,4,.6);
 
 // ---------- troca de tela: a folha sai, a camera anda pelo camarim e a proxima folha e colada ----------
@@ -179,7 +179,7 @@ async function telaTeste(){
     anT.getFloatTimeDomainData(bt);let s=0;for(let i=3072;i<4096;i++)s+=bt[i]*bt[i];const r=Math.sqrt(s/1024),p=r>.0025?altura():null;
     nivel.style.width=Math.min(100,Math.max(0,(20*Math.log10(r+1e-6)+60)*1.8))+'%';nota.textContent=p?TOM[((Math.round(p)%12)+12)%12]:'';
     const c=p?abertas.findIndex(m=>Math.abs(m-p)<.6):-1;agoraMs=performance.now();if(c!==ultima){ultima=c;desde=agoraMs;soou=false}
-    if(c>=0&&agoraMs-desde>70&&(!soou||r>lento*1.6)){soou=true;forca[c]=1;Cena.toca(c);if(!foi[c]){foi[c]=true;diz();if(foi.every(Boolean)){guarda('testou',1);confere()}}}lento+=(r-lento)*.15;
+    if(c>=0&&agoraMs-desde>70&&(!soou||r>lento*1.6)){soou=true;forca[c]=1;if(!foi[c]){foi[c]=true;diz();if(foi.every(Boolean)){guarda('testou',1);confere()}}}lento+=(r-lento)*.15;
     const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,g=cv.getContext('2d'),L=abertas.length,t=performance.now()/1000;g.font=H*.1+'px Marcador';g.textBaseline='middle';g.lineCap='round';
     for(let i=0;i<L;i++){const y=H*(L-i-.5)/L,x0=H*.16,a=forca[i]*H*.05;forca[i]*=c===i?.99:.93;g.fillStyle='#1b1022';g.fillText(nomes[i],0,y);
       for(const [cor,e] of [['#1b1022',(7-i*.7)+5],[foi[i]?COR[i]:'#cdbf9d',7-i*.7]]){g.strokeStyle=cor;g.lineWidth=e*H/330;g.beginPath();for(let x=x0;x<=W-8;x+=4){const u=(x-x0)/(W-8-x0);g.lineTo(x,y+a*Math.sin(u*Math.PI)*Math.sin(u*Math.PI*(4+i))*Math.cos(t*(40+i*7)))}g.stroke()}}};

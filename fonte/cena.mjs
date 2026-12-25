@@ -1,5 +1,5 @@
 // Camarim desenhado por tras dos menus: a cena tem volume e camera, mas tudo sai em tinta chapada com contorno de nanquim.
-// Passo 1 pinta as cores (e guarda quem e quem); passo 2 traca os contornos; passo 3 poe luz e cordas por cima. Gera app/cena.js: npm run cena
+// Passo 1 pinta as cores (e guarda quem e quem); passo 2 traca os contornos; passo 3 poe as cordas da guitarra por cima. Gera app/cena.js: npm run cena
 import * as T from 'three';
 import { TINTA, ale, semente, ret, elipse, curva, traco, forma, dentro, hachura, pinceladas, letra } from './traco.mjs';
 import { palavra } from './logo.mjs';
@@ -11,7 +11,7 @@ export { pintaPatch as patch, TODOS as patches };
 T.ColorManagement.enabled = false; // a cor do pincel vai direto para a tela
 const CORES = ['#3aa657', '#d9434a', '#f0c62c', '#3f82dd', '#f08a24', '#9558d6'];
 const COR_LUGAR = [...CORES, '#22a6a0', '#e2559a']; // um cartaz por lugar da carreira
-let gl, cena, luz, cam, tinta, folhaTinta, camTinta, nomeJogo = ['STEEL', 'HERO'], mira = new T.Vector3(), voo = null, ativo = false, onde = 'titulo', apontado = 'carreira', giro = [0, 0], tocada = { i: -1, t: 0 }, antes = 0, sujo = 3, seguidos = 0, cartazes = [], cordas = [], quadroN, malote, telaTV, giros = [];
+let gl, cena, luz, cam, tinta, folhaTinta, camTinta, nomeJogo = ['STEEL', 'HERO'], mira = new T.Vector3(), voo = null, ativo = false, onde = 'titulo', apontado = 'carreira', giro = [0, 0], antes = 0, sujo = 3, seguidos = 0, cartazes = [], pronta = false, quadroN, malote, telaTV, giros = [];
 const semAnimar = matchMedia('(prefers-reduced-motion:reduce)');
 
 const CASE = [7.75, 1.2, -3.2, 1.72, 1.92], CL = 1720, CA = 1920; // frente do case: centro, largura e altura; e o tamanho do papel
@@ -110,11 +110,12 @@ function poe(geo, mat, x, y, z, pai = cena) { const m = new T.Mesh(geo, mat); m.
 const bloco = (w, h, d, mat, x, y, z, pai) => poe(new T.BoxGeometry(w, h, d, partes(w), partes(h), partes(d)), mat, x, y, z, pai);
 const cil = (r1, r2, h, mat, x, y, z, pai, n = 24) => poe(new T.CylinderGeometry(r1, r2, h, n, partes(h)), mat, x, y, z, pai);
 const plano = (w, h, mat, x, y, z, pai) => poe(new T.PlaneGeometry(w, h, partes(w), partes(h)), mat, x, y, z, pai);
-// fita fina que vibra; vive na camada de cima, sem contorno proprio
+// fita fina (corda de aco); vive na camada de cima, sem contorno proprio
 function fita(corF, larg, pai) { const g = new T.BufferGeometry(), n = 81, ix = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 6), 3)); for (let j = 0; j < n - 1; j++) { const a = j * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) } g.setIndex(ix);
   const m = new T.MeshBasicMaterial({ color: corF, side: T.DoubleSide, depthTest: false, transparent: true }); m.onBeforeCompile = sh => { sh.vertexShader = troca(troca(sh.vertexShader, '#include <common>', '#include <common>\n' + TORTO), '#include <project_vertex>', projeta) }; const o = new T.Mesh(g, m); o.frustumCulled = false; o.userData.l = larg; pai.add(o); return o }
-function estica(o, f) { const p = o.geometry.attributes.position, l = o.userData.l; for (let j = 0; j <= 80; j++) { const [x, y, z] = f(j / 80); p.setXYZ(j * 2, x - l, y, z); p.setXYZ(j * 2 + 1, x + l, y, z) } p.needsUpdate = true }
+function estica(o, pts) { const p = o.geometry.attributes.position, l = o.userData.l, T = pts.length - 1; for (let j = 0; j <= 80; j++) { const u = j / 80 * T, i = Math.min(T - 1, Math.floor(u)), [x, y, z] = pts[i].map((a, c) => a + (pts[i + 1][c] - a) * (u - i)); p.setXYZ(j * 2, x - l, y, z); p.setXYZ(j * 2 + 1, x + l, y, z) } p.needsUpdate = true }
 
+const XP = i => (i - 2.5) * .029, POSTE = i => [-.056 + i * .0118, 1.71 + .108 + i * .078]; // corda i na ponte, e o poste da tarraxa dela
 function guitarra() {
   const g = new T.Group(), f = new T.Shape(); f.moveTo(-.1, .36);
   for (const p of [[-.14, .46, -.2, .62, -.31, .57], [-.42, .5, -.37, .3, -.3, .16], [-.25, .04, -.36, -.08, -.42, -.24], [-.5, -.5, -.26, -.66, 0, -.64], [.28, -.64, .47, -.48, .41, -.22], [.37, -.06, .24, .02, .28, .16], [.33, .3, .36, .43, .25, .47], [.16, .49, .13, .4, .1, .36]]) f.bezierCurveTo(...p); f.closePath();
@@ -129,19 +130,38 @@ function guitarra() {
   const escudo = tex(768, 1024, (k, w, h) => { semente(23); const P = (x, y) => [(x + .25) / .6 * w, (.4 - y) / .8 * h]; k.fillStyle = '#e6d3a4'; k.fillRect(0, 0, w, h); pinceladas(k, w, h, 22, ['#d6bf88', '#efe0b8', '#cdb47c'], 260, 26); riscos(k, w, h, 70, '#8a6f45', 3, 120); traco(k, [P(.2, .3), P(.13, .2), P(.16, .12), P(.1, .04)], 6, TINTA, false); traco(k, [P(.16, .12), P(.2, .1)], 5, TINTA, false); traco(k, [P(-.17, .1), P(-.12, .06), P(-.13, -.02)], 6, TINTA, false); { const [x, y] = P(.27, -.33); respingo(k, x, y, 60, 60, '#6b4a2c', 6) } { const [x, y] = P(-.11, .27); forma(k, elipse(x, y, 20, 12), '#4a2f22', 4); forma(k, elipse(x + 4, y + 2, 9, 5), TINTA, 0) } hachura(k, ...P(.12, -.1), 200, 260, 17, 4, '#8a6f45') }); escudo.repeat.set(1 / .6, 1 / .8); escudo.offset.set(.25 / .6, .4 / .8);
   const e = new T.Shape(); e.moveTo(-.1, .33); e.bezierCurveTo(-.2, .4, -.24, .2, -.17, .08); e.bezierCurveTo(-.13, -.02, -.16, -.1, -.13, -.2); e.lineTo(.13, -.2); e.bezierCurveTo(.2, -.36, .34, -.36, .33, -.24); e.bezierCurveTo(.3, -.05, .14, .02, .19, .18); e.bezierCurveTo(.21, .32, .14, .36, .1, .33);
   poe(new T.ExtrudeGeometry(e, { depth: .006, bevelEnabled: false }), [M({ map: escudo }), creme], 0, 0, .114, g);
-  for (const y of [.2, .05, -.1]) bloco(.19, .06, .024, y === .05 ? creme : preto, 0, y, .128, g);
-  bloco(.2, .075, .03, cromo, 0, -.27, .13, g); for (const [x, y] of [[.2, -.12], [.245, -.2], [.27, -.285]]) cil(y === -.2 ? .01 : .026, y === -.2 ? .01 : .03, .03, y === -.2 ? cromo : cor('#d6a02f'), x, y, .134, g).rotation.x = Math.PI / 2;
-  const escala = tex(128, 1536, (k, w, h) => { semente(6); k.fillStyle = '#6a3526'; k.fillRect(0, 0, w, h); pinceladas(k, w, h, 30, ['#7a4230'], 90, 9); for (const c of [1, 2, 3, 5, 7, 12]) { const y = h * (1 - (2 ** (-c / 12) + 2 ** (-(c - 1) / 12)) / 2) / .703; for (const x of [30, 62, 96]) forma(k, rasga(elipse(x + ale(-5, 5), y, 13, ale(18, 30), 0, 6.2832, 8), 3, 9), '#a8744a', 0) } for (let c = 0; c <= 21; c++) { const y = h * (1 - 2 ** (-c / 12)) / .703; traco(k, [[0, y + 5], [w, y + 5]], 9, TINTA, false); traco(k, [[0, y], [w, y]], 6, '#e8f0ee', false) } for (const c of [3, 5, 7, 9, 12, 15, 17, 19]) { const y = h * (1 - (2 ** (-c / 12) + 2 ** (-(c - 1) / 12)) / 2) / .703; for (const x of c === 12 ? [34, 94] : [64]) forma(k, elipse(x, y, 11), '#fff3d2', 4) } });
-  const esc = cor('#5e2a22'); bloco(.15, 1.42, .05, pau, 0, .99, .092, g); bloco(.15, 1.42, .012, [esc, esc, esc, esc, M({ map: escala }), esc], 0, .99, .123, g).castShadow = false;
-  const c = new T.Shape(); c.moveTo(-.075, 0); c.bezierCurveTo(-.09, .06, -.13, .08, -.12, .14); c.lineTo(-.1, .46); c.bezierCurveTo(-.06, .56, .1, .54, .1, .44); c.bezierCurveTo(.1, .36, .05, .3, .08, .2); c.lineTo(.075, 0);
-  poe(new T.ExtrudeGeometry(c, { depth: .045, bevelEnabled: false }), pau, 0, 1.7, .068, g);
-  for (let i = 0; i < 6; i++) { cil(.014, .014, .03, cromo, -.075 + i * .003, 1.86 + i * .052, .125, g, 10).rotation.x = Math.PI / 2; bloco(.055, .03, .016, cromo, -.15 + i * .004, 1.86 + i * .052, .09, g) }
+  // captadores com os seis polos e dois parafusos
+  [[.2, '#2a2136'], [.05, '#e6d3a4'], [-.1, '#2a2136']].forEach(([y, c], i) => { const lado = cor(c), frente = M({ map: tex(512, 176, (k, w, h) => { semente(60 + i); k.fillStyle = c; k.fillRect(0, 0, w, h); traco(k, ret(10, 10, w - 20, h - 20), 5, i === 1 ? '#b99f6a' : '#54466c'); for (let j = 0; j < 6; j++) { const x = 81 + j * 70; forma(k, elipse(x, h / 2, 21), '#c3ccd0', 6); traco(k, elipse(x - 2, h / 2 - 2, 11, 11, 3.4, 4.8), 5, '#ffffff', false) } for (const x of [30, w - 30]) { forma(k, elipse(x, h / 2, 9), '#8f9aa0', 4) } riscos(k, w, h, 10, i === 1 ? '#8a6f45' : '#6d6280', 3, 60) }) }); bloco(.2, .066, .026, [lado, lado, lado, lado, frente, lado], 0, y, .128, g).rotation.z = i === 2 ? .09 : 0 });
+  // ponte: chapa parafusada, um carrinho por corda com a mola atras, e os furos por onde a corda entra
+  const chapaP = M({ map: tex(768, 512, (k, w, h) => { semente(33); k.fillStyle = '#a9b4b8'; k.fillRect(0, 0, w, h); pinceladas(k, w, h, 14, ['#bcc7ca', '#97a3a8'], 380, 24); for (let j = 0; j < 6; j++) { const x = 384 + (j - 2.5) * 89.1; traco(k, [[x, 210], [x, 400]], 15, TINTA, false); for (let q = 0; q < 6; q++) traco(k, [[x - 15, 232 + q * 24], [x + 15, 222 + q * 24]], 7, '#e3eaec', false); forma(k, elipse(x, 436, 21), TINTA, 0); traco(k, elipse(x, 436, 25), 6, '#6f7b82') } for (const x of [42, w - 42]) for (const y of [52, h - 52]) { forma(k, elipse(x, y, 23), '#d3dbdd', 6); traco(k, [[x - 13, y - 8], [x + 13, y + 8]], 7, TINTA, false) } riscos(k, w, h, 22, '#dfe6e8', 4, 90) }) });
+  bloco(.25, .15, .018, [cromo, cromo, cromo, cromo, chapaP, cromo], 0, -.302, .122, g); for (let i = 0; i < 6; i++) bloco(.026, .042, .026, cor(i % 2 ? '#c3ccd0' : '#b3bdc2'), XP(i), -.262, .138, g);
+  for (const [x, y] of [[.2, -.12], [.245, -.2], [.27, -.285]]) cil(y === -.2 ? .01 : .026, y === -.2 ? .01 : .03, .03, y === -.2 ? cromo : cor('#d6a02f'), x, y, .134, g).rotation.x = Math.PI / 2;
+  // braco afinando ate a pestana: madeira clara, friso creme e a escala escura com trastes, marcacoes e desgaste
+  const trap = (a, b, y0, y1) => new T.Shape([[-a, y0], [a, y0], [b, y1], [-b, y1]].map(p => new T.Vector2(...p)));
+  const escala = tex(352, 2816, (k, w, h) => { semente(6); k.fillStyle = '#5f2f22'; k.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) { const x = ale(0, w), y = ale(-100, h); traco(k, curva([[x, y], [x + ale(-10, 10), y + 170], [x + ale(-10, 10), y + ale(300, 520)]], false), ale(3, 9), ['#74402c', '#4a2219', '#82492f'][i % 3], false) }
+    const casa = c => h * (1 - 2 ** (-c / 12)) / .703, meio = c => (casa(c) + casa(c - 1)) / 2;
+    for (const c of [1, 2, 3, 4, 5, 7, 9, 12]) for (const x of [70, 128, 186, 244, 292]) if (ale() > .35) forma(k, rasga(elipse(x + ale(-9, 9), meio(c) + ale(-14, 14), ale(12, 24), ale(26, 48), 0, 6.2832, 9), 4, 14), '#a06a44', 0); // onde o dedo gastou
+    for (let c = 1; c <= 21; c++) { const y = casa(c); hachura(k, w - 74, y - 34, 74, 30, 12, 3.4); traco(k, [[0, y + 9], [w, y + 9]], 13, TINTA, false); traco(k, [[0, y], [w, y]], 13, '#b7c2c6', false); traco(k, [[14, y - 3], [w - 14, y - 3]], 4.5, '#ffffff', false) }
+    for (const c of [3, 5, 7, 9, 12, 15, 17, 19]) for (const x of c === 12 ? [w * .27, w * .73] : [w / 2]) { const y = meio(c), q = c < 13 ? 27 : 20; forma(k, elipse(x, y, q), '#f1e6c8', 7); traco(k, elipse(x, y, q * .55, q * .55, 3.3, 4.9), 6, '#ffffff', false); penas(k, elipse(x, y, q, q, -.5, 1.9), x, y, q * .7, 4, 8) } riscos(k, w, h, 30, '#a06a44', 3, 80) }); escala.repeat.set(1 / .172, 1 / 1.42); escala.offset.set(.5, -.28 / 1.42);
+  const reto = d => ({ depth: d, bevelEnabled: false }); poe(new T.ExtrudeGeometry(trap(.084, .068, .28, 1.71), reto(.05)), pau, 0, 0, .066, g); poe(new T.ExtrudeGeometry(trap(.086, .07, .28, 1.7), reto(.008)), creme, 0, 0, .114, g); poe(new T.ExtrudeGeometry(trap(.079, .063, .28, 1.7), reto(.01)), [M({ map: escala }), cor('#5e2a22')], 0, 0, .12, g).castShadow = false;
+  bloco(.142, .024, .042, cor('#f3ead0'), 0, 1.711, .118, g); // pestana de osso
+  // cabeca: veio da madeira, nome do jogo, quina lascada, tarraxas em linha e ponta de corda sem cortar
+  const cab = curva([[-.066, 0], [-.074, .036], [-.108, .068], [-.112, .12], [-.084, .3], [-.054, .47], [-.046, .55], [-.012, .604], [.05, .616], [.104, .582], [.118, .51], [.092, .455], [.088, .39], [.118, .3], [.13, .2], [.114, .1], [.076, .045], [.066, 0]], false, 5);
+  const rosto = tex(768, 1638, (k, w, h) => { semente(38); const P = p => p.map(([x, y]) => [(x + .15) / .3 * w, (1 - y / .64) * h]), borda = P(cab); k.fillStyle = '#dda35a'; k.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const x = ale(0, w), y = ale(0, h); traco(k, curva([[x, y], [x + ale(-16, 16), y + 200], [x + ale(-20, 20), y + 460]], false), ale(4, 10), ['#c98a42', '#edbb76', '#b87a38'][i % 3], false) }
+    penas(k, [...borda, borda[0]], w * .5, h * .5, 84, 9, 15, '#8a5428'); lasca(k, P([[.07, .64], [.075, .585], [.1, .56], [.15, .56], [.15, .64]]), { L: 7, amp: 9, passo: 26 }); lasca(k, P([[.108, .24], [.15, .25], [.15, .15], [.112, .17]]), { L: 7, amp: 8, passo: 24 });
+    { const [x, y] = P([[.074, .245]])[0]; k.save(); k.translate(x, y); k.rotate(-1.571 + .05); letra(k, nomeJogo.join(' '), 0, 34, 150, 760, '#ffcf2e', 'Pincel', 26); k.restore() } { const [x, y] = P([[.045, .535]])[0]; caveira(k, x, y, .62, { traz: 7 }) } { const p = P([[-.02, .015], [.02, .015], [.013, .085], [0, .1], [-.013, .085]]); forma(k, p, '#2a2136', 9); const [x, y] = P([[0, .034]])[0]; forma(k, elipse(x, y, 11), '#d3dbdd', 5) } }); rosto.repeat.set(1 / .3, 1 / .64); rosto.offset.set(.5, 0);
+  poe(new T.ExtrudeGeometry(new T.Shape(cab.map(p => new T.Vector2(...p))), reto(.045)), [M({ map: rosto }), pau], 0, 1.71, .064, g);
+  const bronze = cor('#b98a48');
+  for (let i = 0; i < 6; i++) { const [x, y] = POSTE(i), z = .112, b = x - .058; cil(.023, .023, .008, cromo, x, y, z, g, 14).rotation.x = Math.PI / 2; cil(.0155, .0155, .018, bronze, x, y, z + .012, g, 12).rotation.x = Math.PI / 2; cil(.0125, .0125, .034, cor('#d3dbdd'), x, y, z + .016, g, 12).rotation.x = Math.PI / 2;
+    bloco(.05, .013, .014, cromo, b - .012, y + .003, .088, g); const o = cil(.027, .027, .02, creme, b - .052, y + .004, .088, g, 16); o.rotation.x = Math.PI / 2; o.scale.set(1.15, 1, .78) }
+  for (const [i, a] of [[1, [[.03, .03], [.075, .012], [.07, -.03], [.03, -.02]]], [5, [[.02, .05], [-.03, .1], [-.075, .075], [-.05, .035], [-.015, .07]]]]) { const [x, y] = POSTE(i); poe(new T.TubeGeometry(new T.CatmullRomCurve3([[0, 0], ...a].map(([u, v], j) => new T.Vector3(x + u, y + v, .135 + j * .006))), 26, .0022, 4), cromo, 0, 0, 0, g) }
   return g }
-function cordasDaGuitarra(gt) { const g = new T.Group(); g.position.copy(gt.position); g.rotation.copy(gt.rotation); luz.add(g); for (let i = 0; i < 6; i++) { const b = fita('#1b1022', .0054, g), l = fita(CORES[i], .0036, g); b.renderOrder = 1; l.renderOrder = 2; cordas.push({ b, l, x: -.0575 + i * .023 }) } }
-const vibra = (i, t, forte, dura) => { const d = t - tocada.t; return i === tocada.i && d < 2.2 ? forte * Math.exp(-d * dura) * Math.cos(d * (46 + i * 9)) : 0 };
-function moveCordas(t) {
-  cordas.forEach(({ b, l, x }, i) => { const a = vibra(i, t, .022, 1.9), f = u => [x + a * Math.sin(u * Math.PI * (2 + i)), -.27 + 1.98 * u, .147]; estica(b, f); estica(l, f); l.material.color.set(CORES[i]).lerp(BRANCO, i === tocada.i ? .55 * Math.exp(-(t - tocada.t) * 1.5) : .12) }); }
-const BRANCO = new T.Color('#fff');
+// cordas de aco, paradas: as tres graves enroladas em bronze, as agudas lisas. Do furo da ponte ao poste da tarraxa
+function cordasDaGuitarra(gt) { const g = new T.Group(); g.position.copy(gt.position); g.rotation.copy(gt.rotation); luz.add(g);
+  for (let i = 0; i < 6; i++) { const e = [.0034, .0031, .0028, .0021, .0018, .0015][i], n = (i - 2.5) * .0212, [px, py] = POSTE(i), pts = [[XP(i), -.354, .134], [XP(i), -.262, .154], [n, 1.711, .143], [px + .012, py, .134]], total = [0, .088, 2.063, 2.063 + Math.hypot(px - n, py - 1.711)], c = u => { const d = u * total[3], j = d < total[1] ? 0 : d < total[2] ? 1 : 2, v = (d - total[j]) / (total[j + 1] - total[j]); return pts[j].map((a, q) => a + (pts[j + 1][q] - a) * v) }, linha = Array.from({ length: 81 }, (_, j) => c(j / 80));
+    // garante um ponto certinho no carrinho e na pestana, onde a corda dobra
+    linha[Math.round(total[1] / total[3] * 80)] = pts[1]; linha[Math.round(total[2] / total[3] * 80)] = pts[2];
+    [['#1b1022', e + .0023, 1], [i < 3 ? '#cda765' : '#e6edee', e, 2], [i < 3 ? '#f3d9a0' : '#ffffff', e * .34, 3]].forEach(([cr, l, ordem]) => { const o = fita(cr, l, g); o.renderOrder = ordem; estica(o, ordem === 3 ? linha.map(([x, y, z]) => [x - e * .4, y, z]) : linha) }) } }
 
 function logo() { // letras macicas penduradas por correntes, com as seis cordas passando por tras
   const g = new T.Group(); g.position.set(0, 4.62, -3.25); cena.add(g); sinal = g; const n = nomeJogo.length, alt = 2.5 / n;
@@ -228,11 +248,11 @@ function aponta(nome) { const o = OBJ[nome], x = o[0] - MEIO[0], z = MEIO[2] - o
 const frente = (vira, sobe) => [MEIO[0] + Math.sin(vira) * Math.cos(sobe) * 7, MEIO[1] + Math.sin(sobe) * 7, MEIO[2] - Math.cos(vira) * Math.cos(sobe) * 7];
 const v3 = a => new T.Vector3(...a);
 export function vai(nome, k) {
-  if (k !== undefined) cartaz = k; if (!LUGAR[nome]) return 0; if (!cordas.length) { onde = nome; return 0 } const [p, m] = LUGAR[nome]().map(v3), d = cam.position.distanceTo(p); onde = nome; giro = [0, 0]; sujo = 3;
+  if (k !== undefined) cartaz = k; if (!LUGAR[nome]) return 0; if (!pronta) { onde = nome; return 0 } const [p, m] = LUGAR[nome]().map(v3), d = cam.position.distanceTo(p); onde = nome; giro = [0, 0]; sujo = 3;
   if (semAnimar.matches || !ativo) { voo = null; cam.position.copy(p); mira.copy(m); return 0 }
   voo = { p0: cam.position.clone(), m0: mira.clone(), p, m, t: performance.now(), dur: Math.min(1500, 560 + d * 105) }; return voo.dur } // quanto demora a chegar: a folha espera
-export const olha = nome => { if (!OBJ[nome]) return; apontado = nome; sujo = 3; if (onde !== 'inicio' || !cordas.length) return; const m = v3(LUGAR.inicio()[1]); if (voo) voo.m = m; else if (semAnimar.matches) mira.copy(m) };
-export function toca(i) { const t = performance.now() / 1000; tocada = { i, t }; }
+export const olha = nome => { if (!OBJ[nome]) return; apontado = nome; sujo = 3; if (onde !== 'inicio' || !pronta) return; const m = v3(LUGAR.inicio()[1]); if (voo) voo.m = m; else if (semAnimar.matches) mira.copy(m) };
+
 export const gira = v => giros.forEach((g, i) => { g.userData.v = v[i] ?? 0, sujo = 3 });
 // os patches vao colados no case, 5 por linha; lista de [id, ganho]
 const cela = i => [30 + i % 5 * 332, 30 + Math.floor(i / 5) * 310, 332, 310];
@@ -240,6 +260,7 @@ export function escreveCase(lista, g) { if (!malote) return; const k = malote.c.
   lista.forEach(([id, ab], i) => { const [x, y, w, h] = cela(i); pintaPatch(k, x + w / 2, y + h / 2, 1.34, id, ab, ab ? [-.06, .05, .02, -.04, .07, -.02][i * 7 % 6] : 0) }); malote.t.needsUpdate = true; telaTV.g = g; sujo = 3 }
 // onde fica na tela cada patch, com a camera parada na frente do case
 export function celulas() { if (!gl) return null; const c = cam.clone(), [p, m] = LUGAR.conq().map(v3), [x, y, z, w, h] = CASE; c.position.copy(p); c.lookAt(m); c.updateMatrixWorld(); const q = (a, b) => { const v = new T.Vector3(x - w / 2 + a / CL * w, y + h / 2 - b / CA * h, z).project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }; return TODOS.map((_, i) => { const [a, b, l, t] = cela(i), [x0, y0] = q(a, b), [x1, y1] = q(a + l, b + t); return [x0, y0, x1 - x0, y1 - y0] }) }
+export function olhaDe(p, m) { voo = null; cam.position.set(...p); mira.set(...m); sujo = 3 } // so para o teste fotografar de perto
 export const quadros = () => gl?.info.render.frame ?? 0; // para o teste saber se o desenho esta parado
 // o placar de lideres vai escrito no quadro; dados vem prontos do menu
 export function escreveQuadro(d) { if (!quadroN) return; pintaQuadro(quadroN.c, d, CORES); quadroN.t.needsUpdate = true; sujo = 3 }
@@ -253,20 +274,20 @@ const macio = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
 function desenhaTV() { const g = (telaTV.g || 0) + ' G'; if (telaTV.n === g) return; telaTV.n = g; const k = telaTV.c.getContext('2d'); k.fillStyle = '#0c3b34'; k.fillRect(0, 0, 320, 240); k.fillStyle = '#8dffc0'; k.textAlign = 'center'; k.font = '48px "TV"'; k.fillText('CONQUISTAS', 160, 82); k.fillStyle = '#ffe04a'; k.font = '92px "TV"'; k.fillText(g, 160, 170); k.fillStyle = 'rgba(0,20,20,.22)'; for (let y = 0; y < 240; y += 5) k.fillRect(0, y, 320, 2); telaTV.t.needsUpdate = true }
 // Placa lenta: baixa a resolucao do fundo aos poucos em vez de engasgar o menu
 let fator = 1, lentos = 0; function mede(d) { if (d > 400) return; lentos = d > 24 ? lentos + 1 : Math.max(0, lentos - 1); if (lentos > 45 && fator > .5) { fator -= .17; lentos = 0; tamanho() } }
-// O desenho e fixo: so redesenha quando a camera viaja, uma corda soa ou um botao do amplificador gira
+// O desenho e fixo: so redesenha quando a camera viaja ou um botao do amplificador gira
 const parede0 = new T.Vector3(), raioC = new T.Vector3();
 function quadro(ms) {
-  requestAnimationFrame(quadro); if (!ativo || document.hidden || ms - antes < 15) return; const passou = ms - antes, dt = Math.min(.25, passou / 1000); antes = ms; const t = ms / 1000;
+  requestAnimationFrame(quadro); if (!ativo || document.hidden || ms - antes < 15) return; const passou = ms - antes, dt = Math.min(.25, passou / 1000); antes = ms;
   let falta = [0, 0], agora; if (onde === 'inicio' && !voo) { const d = mira.clone().sub(cam.position).normalize(); agora = [Math.atan2(d.x, -d.z), Math.asin(d.y)]; falta = aponta(apontado).map((a, i) => a - agora[i]) }
   const virando = falta.some(a => Math.abs(a) > 4e-4) || giro.some(v => Math.abs(v) > 1e-3);
-  if (!sujo && !voo && t - tocada.t > 2.3 && !virando && giros.every(g => Math.abs(2.4 - 4.8 * g.userData.v - g.rotation.z) < .004)) { seguidos = 0; return }
+  if (!sujo && !voo && !virando && giros.every(g => Math.abs(2.4 - 4.8 * g.userData.v - g.rotation.z) < .004)) { seguidos = 0; return }
   if (sujo) sujo--; if (seguidos++ > 2) mede(passou);
   if (seguidos > 1) { cam.getWorldDirection(raioC); parede0.copy(cam.position).addScaledVector(raioC, (-4 - cam.position.z) / Math.min(-.2, raioC.z)).project(cam) } const px = parede0.x, py = parede0.y; if (seguidos > 1) parede0.unproject(cam);
   if (voo) { const u = Math.min(1, (performance.now() - voo.t) / voo.dur), e = macio(u); cam.position.lerpVectors(voo.p0, voo.p, e); mira.lerpVectors(voo.m0, voo.m, e); if (u === 1) voo = null }
   else if (virando) { const h = Math.min(dt, .05); giro = giro.map((v, i) => v + (42 * falta[i] - 13 * v) * h); mira.set(...frente(...agora.map((a, i) => a + giro[i] * h))) } // sai devagar, vira e assenta
   cam.lookAt(mira); cam.updateMatrixWorld();
   if (seguidos > 1) { parede0.project(cam); U.ancora.value.x += (parede0.x - px) * 540 * cam.aspect; U.ancora.value.y += (parede0.y - py) * 540 } // quanto a parede andou na tela
-  giros.forEach(g => { g.rotation.z += (2.4 - 4.8 * g.userData.v - g.rotation.z) * .18 }); moveCordas(t); desenhaTV();
+  giros.forEach(g => { g.rotation.z += (2.4 - 4.8 * g.userData.v - g.rotation.z) * .18 }); desenhaTV();
   gl.setRenderTarget(tinta); gl.render(cena, cam); gl.setRenderTarget(null); gl.render(folhaTinta, camTinta); gl.autoClear = false; gl.render(luz, cam); gl.autoClear = true }
 function tamanho() { const h = Math.min(innerHeight * devicePixelRatio, 1440); gl.setPixelRatio(h / innerHeight * fator); gl.setSize(innerWidth, innerHeight, false); const d = gl.getDrawingBufferSize(new T.Vector2()); tinta.setSize(d.x, d.y); folhaTinta.children[0].material.uniforms.tam.value.copy(d); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1.4 ? 58 : 46; cam.updateProjectionMatrix(); if (onde && !voo) { const [p, m] = LUGAR[onde]().map(v3); cam.position.copy(p); mira.copy(m) } sujo = 3 }
 export async function comeca(canvas, nome) {
@@ -277,6 +298,6 @@ export async function comeca(canvas, nome) {
   gl.outputColorSpace = T.LinearSRGBColorSpace; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
   tinta = new T.WebGLRenderTarget(4, 4, { count: 2, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); Object.assign(tinta.textures[1], { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter });
   camTinta = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); folhaTinta = new T.Scene(); const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: { tCor: { value: tinta.textures[0] }, tDados: { value: tinta.textures[1] }, tam: { value: new T.Vector2() }, ancora: U.ancora }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: FOLHA, depthTest: false, depthWrite: false })); q.frustumCulled = false; folhaTinta.add(q);
-  cena = new T.Scene(); cena.background = new T.Color('#2a1838'); luz = new T.Scene(); cam = new T.PerspectiveCamera(46, 2, .05, 40); const t0 = performance.now(); monta(); performance.measure('monta', { start: t0 }); gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true;
+  cena = new T.Scene(); cena.background = new T.Color('#2a1838'); luz = new T.Scene(); cam = new T.PerspectiveCamera(46, 2, .05, 40); const t0 = performance.now(); monta(); pronta = true; performance.measure('monta', { start: t0 }); gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true;
   const la = onde; onde = ''; tamanho(); onde = la; addEventListener('resize', tamanho);
   const [p, m] = LUGAR[onde]().map(v3); cam.position.copy(p); mira.copy(m); ativo = !canvas.classList.contains('fora'); requestAnimationFrame(quadro); return true }

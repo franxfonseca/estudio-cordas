@@ -77,3 +77,9 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - [ ] Lista de músicas (Francisco)
 - [x] Carreira no jogo local, testada com a música atual
 - [ ] Tabs, separação e conferência, um bloco por vez
+
+## Musica pelo YouTube (25/12/2026, em decisao)
+- Player oficial embutido funciona em localhost: relogio atualiza a cada 16 ms, variou menos de 2 ms em 25 s com o clipe de Do I Wanna Know.
+- Perde: volume separado do instrumento, faixa de audio na lateral e alinhamento automatico da tab (ele le o arquivo de som).
+- Regras: video visivel, minimo 200x200, nada por cima. Alguns donos bloqueiam o uso embutido (erros 101/150).
+- Espaco nao e o problema: 13 MB por musica pronta (3 MP3), uns 550 MB nas 42. Os 423 MB de hoje sao WAV de trabalho.
