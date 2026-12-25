@@ -20,7 +20,7 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - [x] Cores das cordas: E verde, A vermelho, D amarelo, G azul, B laranja, E roxo
 - [x] Duas visões aprovadas: "Braço" (a original, notas vindo do fundo) e "Tab deitada". A pista estilo Guitar Hero foi testada e recusada
 - [x] Nota longa segurada fica mais vibrante, com pontas arredondadas
-- [x] Pontos e multiplicador até x4 (sobe a cada 5 seguidas, volta ao início no erro)
+- [x] Pontos e multiplicador até x4 (sobe a cada 8 seguidas, volta ao início no erro)
 - [x] Tolerância de tempo ajustável (padrão ±150 ms, pro erro aparecer perto da nota)
 - [x] Hammer-on, pull-off e slide na tela (nota vazada = não palhete)
 - [x] Braço e Tab deitada no estilo Onda

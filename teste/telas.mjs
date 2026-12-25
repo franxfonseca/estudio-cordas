@@ -48,6 +48,11 @@ if(caso==='palcotab'){ // Tab deitada e baixo, em outro tamanho de tela, com a m
   await js("(async()=>{const m=musicas.find(x=>x.pasta==='do-i-wanna-know');await jogar(m,'bass');for(let i=0;i<300&&$('play').disabled;i++)await new Promise(r=>setTimeout(r,100));ligarEntrada(ac.createGain());base=60;await alternar()})()");await dorme(2500);await foto('pt_braco_'+w);
   await js("$('visao').value='tab';$('visao').dispatchEvent(new Event('change'))");await dorme(900);await foto('pt_tab_'+w);
   await js("$('vpalco').click()");await dorme(500);await foto('pt_sem_'+w);console.log('palco escondido',await js("$('palco').hidden"));await js("$('vpalco').click()");await dorme(2500);console.log('voltou',await js("!$('palco').hidden&&!!banda"))}
+if(caso==='multi'){ // multiplicador: nivel, tracinhos acesos e pontos conforme as seguidas; o erro zera
+  await js("(async()=>{await carrega();jogar(musicas[0],'guitar');for(let i=0;i<100&&($('play').disabled||$('jogo').hidden||$('cortina').className);i++)await new Promise(r=>setTimeout(r,100));ligarEntrada(ac.createGain());window.poe=n=>{zerar(0,true);grupos.slice(0,n).forEach(x=>{x.r='ok';x.dt=0});placar();const c=conta();return n+' seguidas: x'+c.x+', '+$('placar').querySelectorAll('.seq .on').length+' de '+$('placar').querySelectorAll('.seq i').length+' tracos, '+c.pts+' pontos'}})()");
+  for(const n of [0,7,8,15,16,23,24,40])console.log(await js(`poe(${n})`));
+  for(const n of [13,24]){await js(`poe(${n})`);await dorme(500);await foto('multi_'+n)}
+  console.log('erro depois de 24:',await js("(()=>{poe(24);grupos[24].r='x';placar();const c=conta();return 'x'+c.x+' '+c.pts})()"))}
 if(caso==='livre'){ // Tocar livre: lista no papel, capa, setas, instrumento, dificuldade e Enter. livre x porta
   await js("ir('lib')");await dorme(3500);await foto('livre');const ve=()=>js("[escolhida,parteLivre(musicas.find(m=>m.pasta===escolhida)).id,$('tol').selectedIndex,$('lista').querySelector('.capa>*').tagName,$('lista').querySelector('.capa img')?.naturalWidth].join()");
   console.log('lista:',await js("[...$('lista').querySelectorAll('.nome')].map(x=>x.firstChild.textContent).join(' | ')"));console.log('inicio',await ve());
