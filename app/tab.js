@@ -2,10 +2,10 @@
 let soTab=false,folhaDe='',folhaTab=null,rolaTab=0,puxada=0,ultTab=0;
 const naTab=()=>$('btab').classList.contains('on');
 // tocou em qualquer visao que nao seja o Braco: a partida nao vale
-const valePassar=c=>!treino&&vel===1&&!pulou&&!soTab&&c.f.length===grupos.length;
+const valePassar=c=>!pulou&&!soTab&&c.f.length===grupos.length;
 const marcaTab=()=>{if(tocando&&(naTab()||$('visao').value==='tab'))soTab=true};
 function modoTab(liga){$('btab').classList.toggle('on',liga);$('btab').setAttribute('aria-pressed',liga);$('jogo').classList.toggle('natab',liga);puxada=0;folhaDe=''}
-$('btab').onclick=e=>{e.currentTarget.blur();modoTab(!naTab())};
+botao('btab',()=>modoTab(!naTab()));
 
 // Compassos com a posicao de cada nota; trechos longos sem nota viram um compasso so, com o numero de compassos de pausa
 function compassosTab(){
@@ -35,7 +35,7 @@ function desenhaTab(t,W,H){
   // a linha que esta tocando fica no alto e as proximas embaixo; parado, a roda do mouse folheia
   const max=Math.max(0,F.linhas.length-cabe);if(tocando)puxada=0;
   const alvo=Math.max(0,Math.min(max,at.l+puxada));puxada=Math.max(-at.l,Math.min(Math.max(0,max-at.l),puxada));
-  rolaTab=rolaTab<0||matchMedia('(prefers-reduced-motion:reduce)').matches?alvo:rolaTab+(alvo-rolaTab)*(1-Math.exp(-Math.min(100,ms-ultTab)/90));ultTab=ms;F.A=A;
+  rolaTab=rolaTab<0||parado.matches?alvo:rolaTab+(alvo-rolaTab)*(1-Math.exp(-Math.min(100,ms-ultTab)/90));ultTab=ms;F.A=A;
   const topo=j=>y0+e*2.3+(j-rolaTab)*alt,yC=(j,c)=>topo(j)+(NC-1-c)*e;
   g.save();g.beginPath();g.rect(0,y0,W,y1-y0);g.clip();g.textBaseline='middle';
   F.linhas.forEach((q,j)=>{const y=topo(j);if(y>y1+e||y+alt<y0)return;const b=y+(NC-1)*e,luz=j===at.l?1:.8;
@@ -66,5 +66,5 @@ function grupoTab(c,x,j,F,A,yC,t){
 
 // Clique num compasso: a musica vai para ele. Roda do mouse: folheia com a musica parada
 $('c').addEventListener('click',ev=>{if(!naTab()||!folhaTab?.A||$('play').disabled)return;const {x0,y0,y1,e,alt,L}=folhaTab.A,j=Math.floor((ev.clientY-y0-e*.8)/alt+rolaTab),x=ev.clientX-x0;if(ev.clientY<y0||ev.clientY>y1||x<-10||x>L+10)return;
-  const c=folhaTab.linhas[j]?.find(c=>x<c.x+c.w);if(!c)return;const v=tocando;if(v)parar();base=Math.max(0,c.a);pulou=true;puxada=0;zerar(base);if(v)tocar()});
+  const c=folhaTab.linhas[j]?.find(c=>x<c.x+c.w);if(c){puxada=0;pula(Math.max(0,c.a))}});
 addEventListener('wheel',ev=>{if(!$('jogo').hidden&&naTab()&&!tocando&&!ev.target.closest('.painel'))puxada+=Math.sign(ev.deltaY)},{passive:true});

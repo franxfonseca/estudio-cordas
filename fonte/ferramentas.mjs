@@ -23,7 +23,7 @@ export const noTronco = (k, p, f) => com(k, p.lado * p.inc * 60, QUADRIL + p.aba
 const semNome = s => [...s].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 99991, 7) + 1;
 let E = 1; const guardados = new Map(), fator = {};
 // q: quanto cada tipo de desenho precisa ser maior que o normal (quem esta perto da camera)
-export const escalaDe = () => E, limpa = (e, q = {}) => { E = e; guardados.clear(); for (const k in fator) delete fator[k]; Object.assign(fator, q) }, quantos = () => guardados.size;
+export const limpa = (e, q = {}) => { E = e; guardados.clear(); for (const k in fator) delete fator[k]; Object.assign(fator, q) }, quantos = () => guardados.size;
 // desenho guardado: w x h em volta da origem (ox, oy)
 export function guardado(id, [w, h, ox, oy], f, q) { let s = guardados.get(id); if (!s) { const tipo = id.split('/')[0], e = E * (q || fator[tipo] || 1), cv = document.createElement('canvas'); cv.width = Math.ceil(w * e); cv.height = Math.ceil(h * e); const k = cv.getContext('2d'); k.scale(e, e); k.translate(ox, oy); semente(semNome(tipo)); f(k); s = { cv, w, h, ox, oy }; guardados.set(id, s) } return s }
 export const cola = (k, s, x = 0, y = 0) => k.drawImage(s.cv, x - s.ox, y - s.oy, s.w, s.h);

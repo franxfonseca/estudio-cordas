@@ -1,6 +1,5 @@
 musicas
 teste
-estilos
 .venv
 __pycache__
 *.py
@@ -11,3 +10,4 @@ ler_tab.mjs
 site/enviar.mjs
 site/convidar.mjs
 .env*
+guardado

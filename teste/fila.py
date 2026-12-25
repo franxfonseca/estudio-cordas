@@ -5,7 +5,7 @@ R = Path(__file__).parent.parent; sys.path.insert(0, str(R)); sys.argv = ["x"]
 import preparar as p
 base, nova = R / "musicas/do-i-wanna-know", R / ".teste_fila/musicas/do-i-wanna-know"; igual = lambda t: t
 for i in ("bass", "guitar"):
-    s = p.Som(base / f"{i}.wav"); a = json.loads((base / f"{i}.json").read_text(encoding="utf8"))["notas"]
+    s = p.Som(base / f"{i}.mp3"); a = json.loads((base / f"{i}.json").read_text(encoding="utf8"))["notas"]
     if (nova / f"{i}.json").exists():
         b = json.loads((nova / f"{i}.json").read_text(encoding="utf8"))["notas"]; m = min(len(a), len(b)); print(i, "aprovada x fila:", len(a), len(b), "notas, diferenca max", round(max(abs(a[j]["t"] - b[j]["t"]) for j in range(m)) * 1000), "ms")
     for nome, f in (("aprovada", igual), ("+0,2 s", lambda t: t + .2), ("-0,3 s", lambda t: t - .3), ("escorrega 0,5 s no fim", lambda t: t + max(0, t - 130) * .5 / 130)):

@@ -13,11 +13,6 @@ __pycache__/
 # Sobras de teste
 *.log
 teste/*.png
-teste/6s/
-teste/ht/
-teste/p_*/
-teste/index_antes.html
-estilos/dados.js
 
 .vercel
 .env*

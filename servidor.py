@@ -1,72 +1,57 @@
-"""Servidor local do Estudio de Cordas (so neste PC)."""
-import json, re, subprocess, sys, threading, webbrowser
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+"""Servidor local do String Hero (so neste PC).
+Uso: python servidor.py [--sem-abrir] [--porta 7780] [--dados pasta com musicas/ e capas/]   As duas ultimas servem para testar outra copia do jogo."""
+import json, sys, webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
-import imageio_ffmpeg
+from urllib.parse import unquote, urlparse
 RAIZ = Path(__file__).parent.resolve()
-PORTA = 7780
+opcao = lambda nome, padrao: sys.argv[sys.argv.index(nome) + 1] if nome in sys.argv else padrao
+PORTA, DADOS = int(opcao("--porta", 7780)), Path(opcao("--dados", RAIZ)).resolve()
+TIPOS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".json": "application/json", ".mp3": "audio/mpeg", ".jpg": "image/jpeg"}
+# de onde cada pasta sai e o que pode sair dela; o que nao esta aqui da 404
+ABERTAS = {"musicas": (DADOS / "musicas", {".json", ".mp3"}), "capas": (DADOS / "capas", {".jpg"}), "": (RAIZ / "app", {".html", ".js", ".css", ".woff2"})}
 
-VELOCIDADES = {"50", "60", "70", "80", "90"}
-trava = threading.Lock()
-travas = {}
+lidos = {}
+def resumo(arq):
+    """O que a lista precisa de cada parte da musica. So le o arquivo de novo se ele mudou"""
+    s = arq.stat(); marca = (s.st_mtime_ns, s.st_size)
+    if lidos.get(arq, (None,))[0] != marca:
+        d = json.loads(arq.read_text(encoding="utf-8"))
+        lidos[arq] = marca, d if arq.name == "musica.json" else {"nome": d["nome"], "parte": {"id": arq.stem, "inst": d["inst"], "faixa": d.get("faixa", ""), "notas": len(d["notas"])}}
+    return lidos[arq][1]
 
 def biblioteca():
     saida = []
-    for p in sorted((RAIZ / "musicas").iterdir()):
-        partes = []
-        for arq in sorted(p.glob("bass*.json")) + sorted(p.glob("guitar*.json")):
-            d = json.loads(arq.read_text(encoding="utf-8"))
-            partes.append({"id": arq.stem, "inst": d["inst"], "faixa": d.get("faixa", ""), "notas": len(d["notas"])})
-        if partes:
-            saida.append({"pasta": p.name, "nome": d["nome"], "partes": partes})
+    for p in sorted((DADOS / "musicas").iterdir()):
+        l = [resumo(a) for a in sorted(p.glob("bass*.json")) + sorted(p.glob("guitar*.json"))]
+        if l: saida.append({"pasta": p.name, "nome": l[-1]["nome"], "partes": [x["parte"] for x in l], "info": resumo(p / "musica.json") if (p / "musica.json").exists() else {}})
     return saida
 
-def som_lento(pasta, nome, v):
-    """Desacelera sem mudar o tom; guarda pronto para a proxima vez."""
-    p = RAIZ / "musicas" / pasta
-    origem, destino = p / f"{nome}.wav", p / "vel" / f"{nome}_{v}.mp3"
-    if v not in VELOCIDADES or not re.fullmatch(r"[\w-]+", pasta) or not re.fullmatch(r"\w+", nome) or not origem.is_file(): return None
-    with trava: t = travas.setdefault(destino, threading.Lock())
-    with t:
-        if not destino.exists():
-            destino.parent.mkdir(exist_ok=True)
-            tmp = destino.with_suffix(".tmp")
-            subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error", "-i", str(origem), "-af", f"rubberband=tempo={int(v)/100}", "-b:a", "192k", "-f", "mp3", str(tmp)],
-                           check=True, stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            tmp.replace(destino)
-    return destino.read_bytes()
-
-class Pedido(SimpleHTTPRequestHandler):
+class Pedido(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"; disable_nagle_algorithm = True   # a mesma conexao serve varios arquivos
     def do_GET(self):
-        rota = unquote(urlparse(self.path).path)
-        if rota == "/api/musicas":
-            return self.enviar(json.dumps(biblioteca()).encode(), "application/json")
-        if rota == "/api/som":
-            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
-            som = som_lento(q.get("pasta", ""), q.get("nome", ""), q.get("v", ""))
-            return self.enviar(som, "audio/mpeg") if som else self.send_error(404)
-        APP = RAIZ / "app"
-        arq = (APP / (rota.lstrip("/") or "index.html")).resolve()
-        do_app = arq.is_relative_to(APP) and arq.suffix in (".html", ".js", ".css", ".woff2") and arq.is_file()
-        if not do_app: arq = (RAIZ / rota.lstrip("/")).resolve()
-        if not do_app and not ((arq.is_relative_to(RAIZ / "musicas") and arq.suffix in (".json", ".mp3") or arq.is_relative_to(RAIZ / "capas") and arq.suffix == ".jpg")) or not arq.is_file():
-            return self.send_error(404)
-        self.enviar(arq.read_bytes(), {".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".mp3": "audio/mpeg", ".jpg": "image/jpeg"}[arq.suffix])
-    def enviar(self, corpo, tipo):
-        self.send_response(200); self.send_header("Content-Type", tipo); self.send_header("Content-Length", str(len(corpo)))
-        self.send_header("Cache-Control", "no-cache"); self.end_headers(); self.wfile.write(corpo)
+        rota = unquote(urlparse(self.path).path).lstrip("/")
+        if rota == "api/musicas": return self.enviar(json.dumps(biblioteca()).encode(), ".json")
+        topo, _, resto = rota.partition("/"); topo, resto = (topo, resto) if topo in ABERTAS and resto else ("", rota or "index.html")
+        pasta, tipos = ABERTAS[topo]; arq = (pasta / resto).resolve()
+        if not arq.is_relative_to(pasta) or arq.suffix not in tipos or not arq.is_file(): return self.send_error(404)
+        s = arq.stat(); marca = f'"{s.st_mtime_ns:x}-{s.st_size:x}"'
+        if self.headers.get("If-None-Match") == marca:   # o navegador ja tem este arquivo igual
+            self.send_response(304); self.send_header("ETag", marca); return self.end_headers()
+        self.enviar(arq.read_bytes(), arq.suffix, marca)
+    def enviar(self, corpo, tipo, marca=None):
+        self.send_response(200); self.send_header("Content-Type", TIPOS[tipo]); self.send_header("Content-Length", str(len(corpo))); self.send_header("Cache-Control", "no-cache")
+        if marca: self.send_header("ETag", marca)
+        self.end_headers(); self.wfile.write(corpo)
     def log_message(self, *a): pass
 
 class Servidor(ThreadingHTTPServer):
     request_queue_size = 128  # o padrao (5) recusava parte dos arquivos na abertura: faltava fonte ou som
     allow_reuse_address = False
+    def handle_error(self, *a): pass   # o navegador desistiu de um arquivo no meio
 if __name__ == "__main__":
-    url = f"http://localhost:{PORTA}"
-    try:
-        s = Servidor(("127.0.0.1", PORTA), Pedido)
-    except OSError:
-        if "--sem-abrir" not in sys.argv: webbrowser.open(url)   # ja esta rodando
-        sys.exit()
-    if "--sem-abrir" not in sys.argv: webbrowser.open(url)
-    s.serve_forever()
+    abre = "--sem-abrir" not in sys.argv; url = f"http://localhost:{PORTA}"
+    try: s = Servidor(("127.0.0.1", PORTA), Pedido)
+    except OSError: s = None   # ja esta rodando
+    if abre: webbrowser.open(url)
+    if s: s.serve_forever()

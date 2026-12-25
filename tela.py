@@ -14,9 +14,7 @@ def tres_audios(pasta):
     (pasta / "resto.wav").unlink()
 
 def montar(pasta, nome, notas, cordas, instrumento="bass", sufixo="", extra=None, audio=True):
-    if audio:
-        tres_audios(pasta)
-        for velho in [*(pasta / "vel").glob(f"{instrumento}_*.mp3"), *(pasta / "vel").glob(f"sem_{instrumento}_*.mp3")]: velho.unlink()   # versoes lentas do audio antigo
+    if audio: tres_audios(pasta)
     destino = pasta / f"{instrumento}{sufixo}.json"
     destino.write_text(json.dumps({"nome": nome, "cordas": cordas, "notas": notas, "inst": instrumento, **(extra or {})}), encoding="utf-8")
     return destino
