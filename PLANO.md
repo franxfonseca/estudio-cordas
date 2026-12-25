@@ -78,7 +78,7 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - [x] Carreira no jogo local, testada com a música atual
 - [ ] Tabs, separação e conferência, um bloco por vez
 
-## Musica pelo YouTube (25/12/2026, em decisao)
+## Musica pelo YouTube (25/12/2026: descartado, fica no MP3)
 - Player oficial embutido funciona em localhost: relogio atualiza a cada 16 ms, variou menos de 2 ms em 25 s com o clipe de Do I Wanna Know.
 - Perde: volume separado do instrumento, faixa de audio na lateral e alinhamento automatico da tab (ele le o arquivo de som).
 - Regras: video visivel, minimo 200x200, nada por cima. Alguns donos bloqueiam o uso embutido (erros 101/150).
