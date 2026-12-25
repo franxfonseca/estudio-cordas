@@ -68,6 +68,7 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - [x] Menus em 3D no estilo PS2 (24/12/2026): camarim com câmera andando entre as telas, sons de corda, passagem de seis cordas até a música. A pista continua no visual Onda
 - [x] Menus com cara de desenho (25/12/2026): cor chapada, contorno de nanquim, hachura, logo próprio; nome aprovado: String Hero
 - [x] Camarim como desenho fixo (25/12/2026): traço não treme, câmera só viaja entre telas; caveiras pichadas, falante rasgado, guitarra gasta (`fonte/pichacao.mjs`)
+- [x] Teste de som (25/12/2026): 6ª opção do menu; ouve a entrada e acende cada corda solta
 - [x] Encore (25/12/2026): em cada lugar, 4 músicas em qualquer ordem e a 5ª só abre depois delas; o próximo lugar abre depois do encore
 - [x] Carreira, Tocar livre, Placar, Estatísticas e Opções (`app/menu.js`), só no PC; o site ainda não foi atualizado
 - [ ] Lista de músicas (Francisco)

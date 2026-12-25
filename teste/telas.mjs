@@ -38,6 +38,14 @@ if(caso==='camarim'){ // cenario: fotos de cada camera e se o desenho fica parad
 if(caso==='mira'){ // menu: para onde a camera aponta em cada opcao, e a ida ate o lugar. mira 0,1,2 210
   await tecla('Enter');await dorme(2500);for(const i of process.argv[3].split(',')){await js(`$('menu').children[${i}].focus()`);for(let k=0,a=-1;k<30;k++){await dorme(400);const b=await js('Cena.quadros()');if(a===b)break;a=b}await foto('mira'+i);console.log(i,await js("$('diz').textContent"))}
   await js("$('menu').children["+process.argv[3].split(',').at(-1)+"].click()");await dorme(500);await foto('mira_ida'+process.argv[3].at(-1));await dorme(3000);console.log('chegou',await js('telaAtual'))}
+if(caso==='tsom'){ // teste de som com um tom em cada corda solta
+  await tecla('Enter');await dorme(2500);await js("$('menu').children[5].focus()");await dorme(3500);await foto('tsom_menu');await js("$('menu').children[5].click()");await dorme(3500);
+  console.log(await js("$('tsom').innerText.replace(/\\n+/g,' | ')"));
+  for(const [i,cordas] of [['guitar',6],['bass',4]]){await js(`inst='${i}';telaTeste()`);await dorme(1200);
+    await js("window.osc=ac.createOscillator();osc.type='sawtooth';window.vol=ac.createGain();vol.gain.value=.12;osc.connect(vol);osc.start();ligarEntrada(vol)");const l=[];
+    for(let c=0;c<cordas;c++){await js(`osc.frequency.value=440*2**((SOLTAS[inst][${c}]-69)/12)`);await dorme(900);l.push(await js("$('tsom').querySelector('.ouve b').textContent"));if(c===2&&i==='guitar')await foto('tsom_meio')}
+    console.log(i,l.join(' '),'|',await js("$('tsom').querySelector('.miolo p').textContent"));await foto('tsom_'+i)}
+  await js("fluxo.getTracks().forEach(t=>t.stop())");await dorme(500);console.log('desligado:',await js("$('tsom').querySelector('.miolo p').textContent+' botao '+!$('tsom').querySelector('.cheio').hidden"));await js("ir('stats')");await dorme(3000);await foto('tsom_stats')}
 if(caso==='nivel'){ // estrelas, niveis, Recomecar (botao e tecla R) e a passagem em qualquer nivel
   console.log('estrelas',await js("[0,1,49,50,69,70,84,85,94,95,100].map(p=>p+':'+nEst(p)).join()"));await foto('nivel_titulo');await tecla('Enter');await dorme(2200);await foto('nivel_inicio');
   await js("ir('carreira')");await dorme(2500);const n=[];for(let i=0;i<3;i++){n.push(await js("$('tol').value+' '+tol()+' '+$('carreira').querySelector('.dif .on').textContent"));await tecla('KeyD')}console.log('niveis',n.join(' | '),'volta em',await js("guarda('dif')"));await foto('nivel_carreira');

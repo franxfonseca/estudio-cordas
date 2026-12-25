@@ -202,10 +202,10 @@ const LUGAR = {
   titulo: () => [[0, 1.9, 5.2], [0, 3.02, -4]], inicio: () => [MEIO, frente(...aponta(apontado))],
   carreira: () => { const x = cartazes[cartaz].m.position.x; return [[x + .8, 1.84, -1.5], [x + .86, 1.82, -4]] },
   lib: () => [[5.75, 1.95, -.7], [6.05, 1.15, -3.3]], tplacar: () => [[8.6, 1.17, -2.895 + .42 / Math.tan(cam.fov * Math.PI / 360) / .82], [8.6, 1.17, -2.9]],
-  stats: () => [[1.62, 1.4, -.55], [1.5, 1.25, -2.4]], opcoes: () => [[2.95, 2.6, -1.1], [3.05, 2.45, -3.2]],
+  stats: () => [[.35, 1.45, .55], [.2, 1.12, -3]], tsom: () => [[1.62, 1.4, -.55], [1.5, 1.25, -2.4]], opcoes: () => [[2.95, 2.6, -1.1], [3.05, 2.45, -3.2]],
 };
 // No menu a pessoa fica parada no meio da sala e so vira a cabeca para o canto da opcao marcada; ao confirmar, anda ate la
-const MEIO = [0, 1.7, 2.6], OBJ = { carreira: [-6.6, 1.75, -4], lib: [5.3, 1.15, -3.2], tplacar: [8.6, 1.25, -3], stats: [.75, 1.45, -2.4], opcoes: [2.2, 1.75, -3.2] };
+const MEIO = [0, 1.7, 2.6], OBJ = { carreira: [-6.6, 1.75, -4], lib: [5.3, 1.15, -3.2], tplacar: [8.6, 1.25, -3], stats: [-1.15, 1.2, -3], tsom: [.75, 1.45, -2.4], opcoes: [2.2, 1.75, -3.2] };
 // o painel do menu cobre a esquerda: vira um pouco menos para o alvo cair no meio do que sobra da tela
 function aponta(nome) { const o = OBJ[nome], x = o[0] - MEIO[0], z = MEIO[2] - o[2]; return [Math.atan2(x, z) - Math.atan(.4 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect), Math.atan2(o[1] - MEIO[1], Math.hypot(x, z))] }
 const frente = (vira, sobe) => [MEIO[0] + Math.sin(vira) * Math.cos(sobe) * 7, MEIO[1] + Math.sin(sobe) * 7, MEIO[2] - Math.cos(vira) * Math.cos(sobe) * 7];
