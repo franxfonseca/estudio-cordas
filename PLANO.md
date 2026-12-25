@@ -94,4 +94,6 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - `fonte/palco.mjs` (`monta(canvas, lugar, musica, titulo)`, poses e tempo), `fonte/plano.mjs` (camera e arte projetada em parede, chao e caixa), `fonte/lugares/*.mjs` (`desenha`, `gente`, `cams`), `fonte/gente.mjs` (publico), `fonte/nanquim.mjs` e `costas.mjs` (banda de frente e de costas). `npm run cena` gera `app/palco.js`.
 - Ver as cenas sem tocar: `http://localhost:7780/cenas.html` (setas; 1, 2, 3 mudam o animo). Fotos: `node teste/cenas.mjs lugar animo cenas`. Fps na cena mais pesada: `CENA=7,1 node teste/pontos.mjs` (60 fps).
 - Acordes: envoltorio na trilha e deteccao que exige cada nota (so a corda grave ou uma casa fora nao passa). `teste/acordes.py`.
+- Modo Tab (25/12/2026, ideia dele): botao Tab (tecla T) mostra a tablatura escrita com cursor, em `app/tab.js`. So treino: **so passa musica pelo Braco**; Tab e Tab deitada nao contam para carreira, recorde nem placar.
+- Afinacao (25/12/2026): ele so quer musica em afinacao padrao ou drop D. Sairam Man in the Box e No One Knows (guardadas em `fora/`), entraram Smells Like Teen Spirit e Brianstorm. `preparar.py` recusa faixas em outra afinacao.
 - Pista com a banda: fundo quase preto que esmaece nas bordas (ideia dele).

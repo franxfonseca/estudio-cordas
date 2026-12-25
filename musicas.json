@@ -37,6 +37,13 @@
   "nome": "Black Hole Sun",
   "artista": "Soundgarden"
  },
+ "brianstorm": {
+  "nome": "Brianstorm",
+  "artista": "Arctic Monkeys",
+  "apelidos": [
+   "Brainstorm"
+  ]
+ },
  "by-the-way": {
   "nome": "By the Way",
   "artista": "Red Hot Chili Peppers"
@@ -109,17 +116,9 @@
   "nome": "Lonely Boy",
   "artista": "The Black Keys"
  },
- "man-in-the-box": {
-  "nome": "Man in the Box",
-  "artista": "Alice in Chains"
- },
  "mardy-bum": {
   "nome": "Mardy Bum",
   "artista": "Arctic Monkeys"
- },
- "no-one-knows": {
-  "nome": "No One Knows",
-  "artista": "Queens of the Stone Age"
  },
  "paranoid": {
   "nome": "Paranoid",
@@ -139,6 +138,13 @@
  "reptilia": {
   "nome": "Reptilia",
   "artista": "The Strokes"
+ },
+ "smells-like-teen-spirit": {
+  "nome": "Smells Like Teen Spirit",
+  "artista": "Nirvana",
+  "apelidos": [
+   "Teen Spirit"
+  ]
  },
  "smoke-on-the-water": {
   "nome": "Smoke on the Water",

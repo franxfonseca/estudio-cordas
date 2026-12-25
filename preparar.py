@@ -29,6 +29,10 @@ def ler(tab, *a):
     if r.returncode: raise RuntimeError("tab ilegivel: " + r.stderr[-200:])
     return json.loads(r.stdout[r.stdout.index("[{" if not a else '{"nome"'):])
 
+def afinacao_boa(c):
+    """So afinacao padrao ou drop D: o Francisco nao quer reafinar o instrumento de uma musica para outra"""
+    return c[1:] in ([33, 38, 43], [45, 50, 55, 59, 64]) and c[0] in (26, 28, 38, 40)
+
 def faixas(tab):
     """Um baixo e ate 3 guitarras, da que toca em mais compassos para a que toca em menos; ignora voz, teclado e faixas repetidas."""
     b, g = [], []
@@ -36,6 +40,7 @@ def faixas(tab):
         c = f["cordas"]
         if not c or min(c) <= 0: continue
         baixo = min(c) < 35 and len(c) <= 5
+        if not afinacao_boa(c): continue
         if NAO_E_GUITARRA.search(f["nome"].strip()) or not baixo and len(c) < 6: continue
         d = ler(tab, str(f["i"]))
         if len(d["notas"]) < 30: continue

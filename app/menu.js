@@ -125,7 +125,8 @@ function telaOpcoes(){const v=i=>{const e=$(i);return e.options?e.selectedIndex/
 
 // Fim da musica: guarda a partida e diz o que mudou na carreira. Devolve os elementos para a tela de resultado
 function registrar(c){
-  const inteira=!treino&&vel===1&&!pulou&&c.f.length===grupos.length,i=parte.inst,k=CARREIRA.findIndex(l=>l.musicas.includes(musica.pasta)),sai=[];
+  const inteira=valePassar(c),i=parte.inst,k=CARREIRA.findIndex(l=>l.musicas.includes(musica.pasta)),sai=[];
+  if(soTab)return [cria('p','','Treino na tab não conta. Para passar, toque no Braço.')];
   if(inteira){
     const porCorda={};for(const x of grupos)for(const n of x.notas){const v=porCorda[n.c]??=[0,0];v[1]++;if(x.r==='ok')v[0]++}
     const h=historia();h.push({d:Date.now(),m:musica.pasta,p:parte.id,i,pts:c.pts,pct:c.pct,dif:difDaPartida(),maior:c.maior,ok:c.ok.length,tot:c.f.length,dt:Math.round(med(c.ok.filter(x=>!x.rapida).map(x=>x.dt))*1000),s:Math.round(dur),c:porCorda});guarda('hist',JSON.stringify(h.slice(-500)));sai.push(estrelas(nEst(c.pct)))}
@@ -148,7 +149,7 @@ function placares(i){
   return [['Maior pontuador','pts'],['Mais músicas','mus'],['Mais lugares','loc']].map(([t,c])=>[t,l.filter(x=>x[c]).sort((a,b)=>b[c]-a[c]||b.pts-a.pts).map(x=>[x.n,mil(x[c])])])}
 // O campo do nome na tela de resultado. A partida entra na hora com o nome escrito; mudar o nome passa ela para o outro
 function assinar(c){
-  if(treino||vel!==1||pulou||c.f.length!==grupos.length)return null;
+  if(!valePassar(c))return null;
   const antes=JSON.stringify(lideres()),i=parte.inst,m=musica.pasta,l=cria('label','assina'),n=cria('input'),onde=cria('span');n.maxLength=10;n.value=guarda('nome')||'';n.placeholder='SEU NOME';n.spellcheck=false;n.autocomplete='off';
   const poe=()=>{const t=JSON.parse(antes),q=limpa(n.value);if(q){const j=t[i][q]??={},r=j[m];j[m]={pts:Math.max(c.pts,r?.pts??0),pct:Math.max(c.pct,r?.pct??0)};guarda('nome',q)}guarda('lideres',JSON.stringify(t));
     onde.textContent=q?placares(i)[0][1].findIndex(x=>x[0]===q)+1+'º lugar em pontos':'Escreva para entrar no placar'};
