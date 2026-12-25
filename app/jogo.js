@@ -22,7 +22,7 @@ async function som(m,nome){
 // ---------- abrir ----------
 async function abrir(m,id,doInicio){
   Cena.liga(false);$('cena').classList.add('fora');$('dicas').hidden=true;
-  if(doInicio)modoTab(false);const p=++pedido,t=musica===m&&!doInicio?agora():0;if(tocando)parar();audio();ac.resume();
+  if(doInicio)modoTab(treino);const p=++pedido,t=musica===m&&!doInicio?agora():0;if(tocando)parar();audio();ac.resume();
   // o audio aberto ocupa uns 300 MB: so o da musica atual fica guardado
   if(musica?.pasta!==m.pasta){sons={};bufs=null;D=null;g.reset()}
   musica=m;parte=m.partes.find(q=>q.id===id);modo=parte.inst;for(const x of document.querySelectorAll('.tela'))x.hidden=true;$('jogo').hidden=false;$('fim').hidden=true;$('ajustes').hidden=true;$('nome').textContent=m.nome;$('play').disabled=true;$('play').textContent='Carregando';
@@ -43,17 +43,19 @@ async function abrir(m,id,doInicio){
 let banda=null,animo='normal';
 // musica fora da carreira ganha sempre o mesmo lugar e a mesma cena, tirados do nome
 const cenaDe=p=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(p));if(k>=0)return [k,CARREIRA[k].musicas.indexOf(p)];const n=[...p].reduce((s,c)=>s*31+c.charCodeAt(0)>>>0,7);return [n%CARREIRA.length,(n>>>8)%5]};
+// o treino acontece no quarto, com um musico so, tocando o mesmo instrumento
+const palcoDe=m=>{if(!treino)return [...cenaDe(m.pasta),NOME];return ['quarto',[...m.pasta].reduce((s,c)=>s*31+c.charCodeAt(0)>>>0,7)%5,NOME,modo==='bass'?'baixo':'guitarra']};
 async function prepararPalco(m){
   if(guarda('palco')==='0'){banda=null;$('palco').hidden=true;return}
-  $('palco').hidden=false;Palco.monta($('palco'),...cenaDe(m.pasta),NOME);
+  $('palco').hidden=false;Palco.monta($('palco'),...palcoDe(m));
   const p=pedido,dados=Promise.all(['palco','guitar','bass'].map(a=>leJson(m,a)));while(Palco.adianta(12))await respira();
   const [pal,gui,bai]=await dados;if(p===pedido)banda={pasta:m.pasta,bat:pal?.bat,voz:pal?.voz||'',gui:emOrdem(gui?.notas),bai:emOrdem(bai?.notas)}}
 // x4 anima a banda; metade das ultimas 8 notas erradas desanima
 const veAnimo=c=>{const u=c.f.slice(-8);animo=u.length>5&&u.filter(x=>x.r==='x').length>=4?'triste':c.x===4?'festa':'normal'};
 function mostraBanda(t,ms){
   if(!banda)return;Palco.adianta(3);banda.bat??=(D.batidas||[]).map(([t],i)=>[t,i%2?'c':'b']); // musica sem palco.json: bumbo e caixa alternam no tempo
-  Palco.quadro({...banda,t,tocando,batidas:D.batidas,animo:anT?animo:'normal',erro:ms-tranco.t<420?(modo==='bass'?'baixo':'guitarra'):''})}
-let ajeita;addEventListener('resize',()=>{barraDe='';clearTimeout(ajeita);ajeita=setTimeout(()=>{if(banda)Palco.monta($('palco'),...cenaDe(musica.pasta),NOME)},120)});
+  Palco.quadro({...banda,...treino?{gui:D.notas,bai:D.notas}:{},t,tocando,batidas:D.batidas,animo:anT?animo:'normal',erro:ms-tranco.t<420?(treino?'solo':modo==='bass'?'baixo':'guitarra'):''})}
+let ajeita;addEventListener('resize',()=>{barraDe='';clearTimeout(ajeita);ajeita=setTimeout(()=>{if(banda&&!$('jogo').hidden)Palco.monta($('palco'),...palcoDe(musica))},120)});
 
 // ---------- tocar ----------
 function parar(){base=agora();tocando=false;fontes.forEach(f=>f.stop());fontes=[];$('play').textContent='Tocar'}
@@ -61,9 +63,10 @@ function tocar(){
   if(base>=dur-.1)base=0;zerar(base,base===0);$('fim').hidden=true;inicio=ac.currentTime+.08;
   fontes=bufs.map((b,i)=>{const f=ac.createBufferSource();f.buffer=b;f.connect(i?gr:gb);f.start(inicio,base);return f});
   tocando=true;$('play').textContent='Pausar'}
-function acabou(){parar();if(anT)for(const x of grupos)if(!x.r&&valendo(x))x.r='x';base=0;resultado()}
+function acabou(){parar();if(treino){base=0;return}if(anT)for(const x of grupos)if(!x.r&&valendo(x))x.r='x';base=0;resultado()}
 async function recomecar(){if($('play').disabled)return;if(tocando)parar();base=0;await ac.resume();tocar()}
-async function alternar(){if($('play').disabled)return;await ac.resume();tocando?parar():tocar()}
+// no treino, pausar deixa o cursor onde estava na tela: o som guardado para a saida ainda nao tinha sido ouvido
+async function alternar(){if($('play').disabled)return;await ac.resume();if(!tocando)return tocar();parar();if(treino)base=Math.max(0,base-$('aj').value/1000)}
 // vai para um ponto da musica: a partida deixa de valer
 function pula(t){const v=tocando;if(v)parar();base=t;pulou=true;zerar(t);if(v)tocar()}
 
@@ -96,5 +99,6 @@ onkeydown=e=>{
   if($('jogo').hidden)return;const solta=!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey,campo=/INPUT|SELECT/.test(e.target.tagName);
   if(e.code==='Space'){e.preventDefault();alternar()}
   if(e.code==='KeyR'&&solta&&!$('cortina').className)recomecar();
+  if(treino){const s={ArrowLeft:[-1],ArrowRight:[1],ArrowUp:[-1,1],ArrowDown:[1,1]}[e.code];if(s&&!campo&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();anda(...s)}return}
   if(e.code==='KeyT'&&solta&&!campo&&$('fim').hidden)modoTab(!naTab());
   if((e.code==='ArrowRight'||e.code==='ArrowLeft')&&!campo){$('aj').value=+$('aj').value+(e.code==='ArrowRight'?10:-10);$('aj').oninput()}};

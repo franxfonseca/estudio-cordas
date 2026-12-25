@@ -15,7 +15,7 @@ const podeTocar=(i,m)=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(m));ret
 const liberada=m=>podeTocar('guitar',m.pasta)||podeTocar('bass',m.pasta);
 const tem=(m,i)=>m.partes.some(p=>p.inst===i);
 
-const MENU=[['carreira','Carreira'],['lib','Tocar livre'],['tplacar','Placar'],['conq','Conquistas'],['opcoes','Opções'],['tsom','Teste de som']];
+const MENU=[['carreira','Carreira',COR[0]],['lib','Tocar livre',COR[1]],['treino','Treino',COR_LUGAR[6]],['tplacar','Placar',COR[2]],['conq','Conquistas',COR[3]],['opcoes','Opções',COR[4]],['tsom','Teste de som',COR[5]]];
 const corDaMusica=p=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(p));return COR_LUGAR[k<0?[...p].reduce((s,c)=>s+c.charCodeAt(0),0)%6:k]};
 const cabecalho=(nome,...extra)=>{const h=cria('header','cab');h.append(cria('h1','',nome),...extra);return h};
 const folha=(tipo,...f)=>{const d=cria('div','folha '+tipo),m=cria('div','miolo');m.append(...f);d.append(cria('i','fundo'),m);return d};
@@ -36,7 +36,7 @@ const dedilha=n=>{const i=n%6;tocaMenu('c'+i,[[82.4,110,146.8,196,246.9,329.6][i
 const acorde=()=>tocaMenu('ok',[82.4,123.5,164.8],1.2,.997,5,.75), abafado=()=>tocaMenu('nao',[82.4,123.5],.25,.9,4,.6);
 
 // ---------- troca de tela: a folha sai, a camera anda pelo camarim e a proxima folha e colada ----------
-const DICAS={titulo:[],inicio:[['↑ ↓','Escolher'],['Enter','Entrar']],carreira:[['← →','Lugar'],['↑ ↓','Música'],['D','Dificuldade'],['Enter','Tocar'],['Esc','Voltar']],lib:[['↑ ↓','Música'],['← →','Instrumento'],['D','Dificuldade'],['Enter','Tocar'],['Esc','Voltar']],tplacar:[['Esc','Voltar']],conq:[['← ↑ ↓ →','Escolher'],['Esc','Voltar']],tsom:[['Esc','Voltar']],opcoes:[['Tab','Próxima'],['← →','Ajustar'],['Esc','Voltar']]};
+const DICAS={titulo:[],inicio:[['↑ ↓','Escolher'],['Enter','Entrar']],carreira:[['← →','Lugar'],['↑ ↓','Música'],['D','Dificuldade'],['Enter','Tocar'],['Esc','Voltar']],lib:[['↑ ↓','Música'],['← →','Instrumento'],['D','Dificuldade'],['Enter','Tocar'],['Esc','Voltar']],treino:[['↑ ↓','Música'],['← →','Instrumento'],['Enter','Treinar'],['Esc','Voltar']],tplacar:[['Esc','Voltar']],conq:[['← ↑ ↓ →','Escolher'],['Esc','Voltar']],tsom:[['Esc','Voltar']],opcoes:[['Tab','Próxima'],['← →','Ajustar'],['Esc','Voltar']]};
 let relogio=0;
 function dicas(t){$('dicas').replaceChildren(...DICAS[t].map(([k,n])=>{const b=cria(n==='Voltar'?'button':'span');b.append(cria('kbd','',k),n);if(n==='Voltar')b.onclick=()=>volta();return b}))}
 function volta(){abafado();ir('inicio')}
@@ -60,7 +60,7 @@ async function ir(t){
   if(t==='carreira'&&de!=='carreira'){const m=CARREIRA.findIndex(l=>l.musicas.includes(musica?.pasta));lugar=veioDoJogo&&m>=0?m:ultimoAberto()}
   cartazes();$(t).style.setProperty('--chega',(Cena.vai(t,t==='carreira'?lugar:undefined)||0)+'ms');Cena.liga(true);mostra(t);if(de!==t||veioDoJogo)anima(t);veioDoJogo=false;
   if(telaAtual!==t)return;if(t!=='titulo')confere();
-  await ({titulo(){},inicio:telaInicio,carreira:telaCarreira,lib:biblioteca,tplacar:telaPlacar,conq:telaConquistas,opcoes:telaOpcoes,tsom:telaTeste})[t]();
+  await ({titulo(){},inicio:telaInicio,carreira:telaCarreira,lib:biblioteca,treino(){abreQuarto(+$('treino').style.getPropertyValue('--chega').slice(0,-2));return biblioteca()},tplacar:telaPlacar,conq:telaConquistas,opcoes:telaOpcoes,tsom:telaTeste})[t]();
 }
 // Entrada da musica: seis cordas fecham a tela, aparece o nome, e abrem quando o audio carregou
 let veioDoJogo=false,fechando=0;
@@ -71,7 +71,7 @@ async function cortina(troca,titulo,sub,pronto){
   c.className='abre';await dorme(520);if(n===fechando)c.className=''}
 function jogar(m,parte){
   if($('cortina').className==='fecha')return;
-  origem=telaAtual==='lib'?'lib':'carreira';audio();ac.resume();acorde();$('play').disabled=true;
+  origem=['lib','treino'].includes(telaAtual)?telaAtual:'carreira';treino=origem==='treino';audio();ac.resume();acorde();$('play').disabled=true;
   const k=CARREIRA.findIndex(l=>l.musicas.includes(m.pasta));
   cortina(()=>{$('jogo').append($('ajustes'));for(const x of document.querySelectorAll('.tela'))x.classList.remove('entra','rapido','sai');abrir(m,parte,true)},
     m.nome,origem==='carreira'&&k>=0?(CARREIRA[k].musicas[bisDe(k)]===m.pasta?'Encore, ':'')+CARREIRA[k].nome:infos[m.pasta]?.artista||'',()=>!$('play').disabled)}
@@ -80,8 +80,8 @@ function jogar(m,parte){
 let sel=0;
 function telaInicio(){
   const k=ultimoAberto(),lider=placares(inst)[0][1][0],livres=musicas.filter(liberada).length;
-  const diz=[CARREIRA[k].nome+', '+feitas(inst,k)+' de '+CARREIRA[k].musicas.length+' músicas',livres===1?'1 música liberada':livres+' músicas liberadas',lider?lider[0]+' lidera com '+lider[1]:'Ninguém assinou ainda',Object.keys(ganhas()).length+' de '+CONQ.length+', '+totalG()+' G','Som, imagem e tempo','Veja se o jogo te ouve'];
-  $('menu').replaceChildren(...MENU.map(([t,n],i)=>{const b=cria('button','');b.style.setProperty('--cor',COR[i]);b.style.setProperty('--n',i);b.dataset.diz=diz[i];b.append(cria('b','',n));b.onclick=()=>{acorde();ir(t)};b.onpointerenter=()=>b.focus({preventScroll:true});b.onfocus=()=>marca(i);return b}));
+  const diz=[CARREIRA[k].nome+', '+feitas(inst,k)+' de '+CARREIRA[k].musicas.length+' músicas',livres===1?'1 música liberada':livres+' músicas liberadas','Só você, o quarto e a tablatura',lider?lider[0]+' lidera com '+lider[1]:'Ninguém assinou ainda',Object.keys(ganhas()).length+' de '+CONQ.length+', '+totalG()+' G','Som, imagem e tempo','Veja se o jogo te ouve'];
+  $('menu').replaceChildren(...MENU.map(([t,n,cor],i)=>{const b=cria('button','');b.style.setProperty('--cor',cor);b.style.setProperty('--n',i);b.dataset.diz=diz[i];b.append(cria('b','',n));b.onclick=()=>{acorde();ir(t)};b.onpointerenter=()=>b.focus({preventScroll:true});b.onfocus=()=>marca(i);return b}));
   const s=sel;sel=-1;mudo=true;marca(s);$('menu').children[s].focus({preventScroll:true});mudo=false}
 let mudo=false;
 function marca(i){if(i===sel)return;sel=i;Cena.olha(MENU[i][0]);if(!mudo)dedilha(i);[...$('menu').children].forEach((b,j)=>b.classList.toggle('on',j===i));$('diz').textContent=$('menu').children[i].dataset.diz}
@@ -127,24 +127,35 @@ const parteLivre=m=>m.partes.find(x=>x.id===guarda('parte:'+m.pasta))||m.partes[
 function capaDe(m,mini){
   const i=cria('img');i.alt=mini?'':'Capa do disco de '+m.nome;i.loading=mini?'lazy':'eager';i.src='/capas/'+encodeURIComponent(m.pasta)+'.jpg';
   i.onerror=()=>{const c=cria('canvas'),v=(infos[m.pasta]?.onda||[]).filter((_,i)=>i%4===0);c.width=c.height=mini?120:900;c.style.background=corDaMusica(m.pasta);if(v.length>1){const k=c.getContext('2d'),t=c.width;zigue(k,t,t,v,'#1b1022',t*.029);zigue(k,t,t,v,'#fff3d2',t*.012)}i.replaceWith(c)};return i}
+// O Treino usa a mesma lista, sem capa grande, recorde nem dificuldade: la nada vale ponto
 async function biblioteca(){
-  const vb=++verBib;
-  if(!await carrega(true)){$('lista').replaceChildren(cria('p','aviso','Este jogo é só para convidados. Abra pelo link de convite que você recebeu.'));return}
+  const vb=++verBib,aula=telaAtual==='treino',L=$(aula?'aulas':'lista');
+  if(!await carrega(true)){L.replaceChildren(cria('p','aviso','Este jogo é só para convidados. Abra pelo link de convite que você recebeu.'));return}
   const l=musicas.filter(liberada).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{numeric:true}));if(SITE)await verPlacar().catch(()=>{});if(vb!==verBib)return;
-  if(!l.length){$('lista').replaceChildren(cria('p','aviso','Nenhuma música ainda.'));return}
+  if(!l.length){L.replaceChildren(cria('p','aviso','Nenhuma música ainda.'));return}
   let m=l.find(x=>x.pasta===escolhida)||l[0];
-  const capa=cria('div','capa'),lista=cria('div','setlist livre'),pe=cria('div','pe'),fo=folha('papel',cabecalho('Tocar livre',cria('span','quantas',l.length===1?'1 música':l.length+' músicas')),lista,pe);
+  const capa=cria('div','capa'),lista=cria('div','setlist livre'),pe=cria('div','pe'),fo=folha('papel',cabecalho(aula?'Treino':'Tocar livre',cria('span','quantas',l.length===1?'1 música':l.length+' músicas')),lista,pe);
   const vai=x=>{const q=parteLivre(x);guarda('parte:'+x.pasta,q.id);jogar(x,q.id)};
-  const rodape=()=>{const q=parteLivre(m),rec=guarda('rec:'+m.pasta+':'+q.id),pt=guarda('pts:'+m.pasta+':'+q.id),t=cria('div'),d=cria('div','linha'),b=cria('button','cheio','Tocar'),o=ordem(m.pasta+'/'+q.id);
+  const rodape=()=>{const q=parteLivre(m),rec=guarda('rec:'+m.pasta+':'+q.id),pt=guarda('pts:'+m.pasta+':'+q.id),t=cria('div'),d=cria('div','linha'),b=cria('button','cheio',aula?'Treinar':'Tocar'),o=ordem(m.pasta+'/'+q.id);
     d.append(...m.partes.map((x,i)=>{const b=cria('button',x===q?'on':'',rotulo(m,x));b.setAttribute('aria-pressed',x===q);b.onclick=()=>{guarda('parte:'+m.pasta,x.id);dedilha(i+1);rodape();pe.querySelector('.linha .on')?.focus()};return b}));
-    t.append(d,cria('p','',(rec?'Recorde: '+rec+'%':'Sem recorde')+(pt?', '+mil(+pt)+' pontos':'')+(o[0]?'. 1º '+o[0][0]+', '+mil(o[0][1].pts):'')),trocaDif(rodape));
-    b.onclick=()=>vai(m);pe.replaceChildren(t,b)};
+    if(aula)t.append(d,cria('p','','Siga a tablatura, pause, volte e avance. Não vale ponto.'));else t.append(d,cria('p','',(rec?'Recorde: '+rec+'%':'Sem recorde')+(pt?', '+mil(+pt)+' pontos':'')+(o[0]?'. 1º '+o[0][0]+', '+mil(o[0][1].pts):'')),trocaDif(rodape));
+    b.onclick=()=>vai(m);pe.replaceChildren(t,b);if(aula)noQuarto=q.inst};
   mexeLivre=d=>{if(d){const i=m.partes.indexOf(parteLivre(m)),n=m.partes[i+d];if(!n)return;guarda('parte:'+m.pasta,n.id);dedilha(i+d+1)}rodape()};
   const linhas=l.map((x,i)=>{const b=cria('button','faixa'),n=cria('span','nome',x.nome),r=Math.max(0,...x.partes.map(q=>+(guarda('rec:'+x.pasta+':'+q.id)||0)));
-    n.append(cria('small','',infos[x.pasta]?.artista||''));b.append(capaDe(x,true),n,estrelas(nEst(r)));b.style.setProperty('--cor',corDaMusica(x.pasta));
+    n.append(cria('small','',infos[x.pasta]?.artista||''));b.append(capaDe(x,true),n,...aula?[]:[estrelas(nEst(r))]);b.style.setProperty('--cor',corDaMusica(x.pasta));
     b.onclick=e=>{if(x===m&&e.detail===0)return vai(x);marca(i)};b.onfocus=()=>marca(i);b.ondblclick=()=>vai(x);return b});
   const marca=(i,quieto)=>{if(!quieto&&l[i]===m)return;m=l[i];escolhida=m.pasta;guarda('musica',m.pasta);linhas.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-current',i===j)});capa.replaceChildren(capaDe(m));if(!quieto)dedilha(i);rodape();linhas[i].scrollIntoView({block:'nearest'})};
-  lista.append(...linhas);$('lista').replaceChildren(capa,fo);marca(l.indexOf(m),true)}
+  lista.append(...linhas);L.replaceChildren(...aula?[fo]:[capa,fo]);marca(l.indexOf(m),true)}
+
+// O quarto atras da lista: o cara toca sozinho, sem som, o instrumento da parte escolhida. So comeca a desenhar quando a camera chega na porta
+let noQuarto='guitar',voltaQuarto=0;
+const TREINA={batidas:Array.from({length:6000},(_,i)=>[i*.62,i%4===0]),notas:Array.from({length:12000},(_,i)=>({t:i*.31,f:[3,5,7,5,10,7,5,3,1,3][i%10]}))};
+async function abreQuarto(espera){
+  const n=++voltaQuarto,c=$('quarto'),vivo=()=>n===voltaQuarto&&telaAtual==='treino'&&$('jogo').hidden,arma=()=>Palco.monta(c,'quarto',5,NOME,noQuarto==='bass'?'baixo':'guitarra');
+  c.classList.remove('pronto');await dorme(espera||0);if(!vivo())return;let tem=noQuarto,larg=innerWidth+'x'+innerHeight;arma();
+  const passo=()=>{if(!vivo())return;requestAnimationFrame(passo);if(tem!==noQuarto||larg!==innerWidth+'x'+innerHeight){tem=noQuarto;larg=innerWidth+'x'+innerHeight;arma()}
+    const falta=Palco.adianta(c.classList.contains('pronto')?4:14),t=performance.now()/1000%3600;Palco.quadro({t,tocando:!parado.matches,batidas:TREINA.batidas,gui:TREINA.notas,bai:TREINA.notas,animo:'normal'});if(!falta)c.classList.add('pronto')};
+  passo()}
 
 // ---------- opcoes: os botoes do amplificador giram junto ----------
 function telaOpcoes(){const v=i=>{const e=$(i);return e.options?e.selectedIndex/(e.length-1):(e.value-e.min)/(e.max-e.min)};Cena.gira(['vb','vr','aj','lat','tol'].map(v))}
@@ -216,13 +227,13 @@ addEventListener('keydown',e=>{
   if(telaAtual==='titulo'&&$('jogo').hidden){if(!e.repeat&&!/^(Shift|Control|Alt|Meta|F\d)/.test(e.key||'')){e.preventDefault();comecar()}return}
   if(e.code==='Escape'){if(!$('jogo').hidden){if(!$('fim').hidden)$('fim').hidden=true;else $('voltar').click()}else if(telaAtual!=='inicio')volta();return}
   if(e.target.matches?.('select,input')||!$('jogo').hidden)return;
-  const lado={ArrowLeft:-1,ArrowRight:1}[e.code],troca=telaAtual==='carreira'?d=>d?mudaLugar(lugar+d):(telaCarreira(),$('carreira').querySelector('.faixa.on')?.focus()):telaAtual==='lib'?mexeLivre:null;
-  if(troca&&e.code==='KeyD'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const i=($('tol').selectedIndex+1)%DIFS.length;mudaDif(i);dedilha(i+2);troca();return}
+  const lado={ArrowLeft:-1,ArrowRight:1}[e.code],troca=telaAtual==='carreira'?d=>d?mudaLugar(lugar+d):(telaCarreira(),$('carreira').querySelector('.faixa.on')?.focus()):['lib','treino'].includes(telaAtual)?mexeLivre:null;
+  if(troca&&telaAtual!=='treino'&&e.code==='KeyD'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const i=($('tol').selectedIndex+1)%DIFS.length;mudaDif(i);dedilha(i+2);troca();return}
   if(troca&&lado){e.preventDefault();troca(lado);return}
   if(telaAtual==='conq'&&/^Arrow/.test(e.code)){e.preventDefault();const n=qual+{ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[e.code];$('conq').querySelectorAll('.patch')[n]?.focus({preventScroll:true});return}
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){ // anda pelos botoes da tela; na carreira, so pelas musicas
-    const l=[...$(telaAtual).querySelectorAll({inicio:'#menu button',carreira:'.faixa:not(:disabled):not(.vaga),.cheio',lib:'.livre .faixa',opcoes:'x'}[telaAtual]||'button:not(:disabled)')];if(!l.length)return;e.preventDefault();
-    const a=l.indexOf(document.activeElement),i=a<0&&telaAtual==='lib'?l.findIndex(b=>b.classList.contains('on')):a,d=e.code==='ArrowDown'?1:-1;l[i<0?0:(i+d+l.length)%l.length].focus()}});
+    const l=[...$(telaAtual).querySelectorAll({inicio:'#menu button',carreira:'.faixa:not(:disabled):not(.vaga),.cheio',lib:'.livre .faixa',treino:'.livre .faixa',opcoes:'x'}[telaAtual]||'button:not(:disabled)')];if(!l.length)return;e.preventDefault();
+    const a=l.indexOf(document.activeElement),i=a<0&&/^(lib|treino)$/.test(telaAtual)?l.findIndex(b=>b.classList.contains('on')):a,d=e.code==='ArrowDown'?1:-1;l[i<0?0:(i+d+l.length)%l.length].focus()}});
 // O som so pode ligar depois de uma tecla ou clique; a tela de titulo cuida disso
 function comecar(){if(telaAtual!=='titulo')return;audio();ac.resume();acorde();ir('inicio')}
 $('titulo').onclick=comecar;

@@ -157,7 +157,7 @@ function quadro(){
   requestAnimationFrame(quadro);if($('jogo').hidden||!D)return;
   escutar();if(tocando&&agora()>=dur-.05)acabou();
   const c=$('c');if(W!==innerWidth||H!==innerHeight){W=c.width=innerWidth;H=c.height=innerHeight}else g.reset();
-  const aqui=agora(),pos=$('pos');t=aqui-(tocando?ac.outputLatency||0:0)-$('aj').value/1000;ms=performance.now();NC=D.cordas.length;
+  const aqui=agora(),pos=$('pos');t=aqui-(tocando?ac.outputLatency||0:0)-(treino&&!tocando?0:$('aj').value/1000);ms=performance.now();NC=D.cordas.length;
   if(Math.abs(pos.value-aqui)>.2&&(tocando||document.activeElement!==pos))pos.value=aqui;
   barra(Math.max(0,aqui));cn=visao();
   // so o que esta a vista, o que ainda pode soar e a ultima nota de cada corda nos ultimos 11 s

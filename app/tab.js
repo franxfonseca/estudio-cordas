@@ -1,10 +1,11 @@
 // Modo Tab: a tablatura escrita, compasso a compasso, com um cursor no tempo da musica. So treino: nao vale para passar
-let soTab=false,folhaDe='',folhaTab=null,rolaTab=0,puxada=0,ultTab=0;
+// treino = a musica foi aberta pelo Treino do menu: sempre na tab, no quarto, e as setas andam por ela
+let treino=false,soTab=false,folhaDe='',folhaTab=null,rolaTab=0,puxada=0,ultTab=0;
 const naTab=()=>$('btab').classList.contains('on');
 // tocou em qualquer visao que nao seja o Braco: a partida nao vale
 const valePassar=c=>!pulou&&!soTab&&c.f.length===grupos.length;
 const marcaTab=()=>{if(tocando&&(naTab()||$('visao').value==='tab'))soTab=true};
-function modoTab(liga){$('btab').classList.toggle('on',liga);$('btab').setAttribute('aria-pressed',liga);$('jogo').classList.toggle('natab',liga);puxada=0;folhaDe=''}
+function modoTab(liga){$('btab').classList.toggle('on',liga);$('btab').setAttribute('aria-pressed',liga);$('jogo').classList.toggle('natab',liga);$('jogo').classList.toggle('treino',treino);puxada=0;folhaDe=''}
 botao('btab',()=>modoTab(!naTab()));
 
 // Compassos com a posicao de cada nota; trechos longos sem nota viram um compasso so, com o numero de compassos de pausa
@@ -49,7 +50,7 @@ function desenhaTab(t,W,H){
   });
   if(at){const X=x0+xTab(at,t,num),y=topo(at.l);g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=10;g.fillRect(X-1.5,y-e*.7,3,(NC-1)*e+e*1.4);g.shadowBlur=0}
   g.restore();
-  g.fillStyle='#b9b9b9';g.font=`400 ${Math.max(14,H*.017)}px "Segoe UI"`;g.textAlign='left';g.textBaseline='middle';g.fillText('Modo Tab, só para treinar. Para passar a música, toque no Braço.',x0,H-17)}
+  g.fillStyle='#b9b9b9';g.font=`400 ${Math.max(14,H*.017)}px "Segoe UI"`;g.textAlign='left';g.textBaseline='middle';g.fillText(treino?'Espaço: tocar e pausar.  ← →: compasso.  ↑ ↓: linha.  Clique num compasso para ir até ele.':'Modo Tab, só para treinar. Para passar a música, toque no Braço.',x0,H-17)}
 function grupoTab(c,x,j,F,A,yC,t){
   const {e,num,x0}=A,X=x0+xTab(c,x.t,num),ns=x.notas,ok=x.r==='ok',errou=x.r==='x';
   // notas juntas: o mesmo envoltorio transparente da pista
@@ -63,6 +64,15 @@ function grupoTab(c,x,j,F,A,yC,t){
       else{const y=Y-num*.55;g.moveTo(Xo-num*.3,y);g.quadraticCurveTo((Xo+Xf)/2,y-num*.6,Xf+num*.3,y);g.stroke();g.fillStyle='#fff';g.font=`600 ${num*.55}px "Segoe UI"`;g.textAlign='center';g.fillText(n.l.toUpperCase(),(Xo+Xf)/2,y-num*.62)}}
     g.beginPath();g.roundRect(X-w/2,Y-h/2,w,h,h*.42);g.fillStyle=ok?corDe(n.c,VIVA):'#050505';g.fill();
     g.fillStyle=ok?'#000':errou?'#8a8a8a':t>x.t+.12?'#cfcfcf':'#fff';g.font=`700 ${num}px Bahnschrift,"Segoe UI"`;g.textAlign='center';g.fillText(T,X,Y+num*.05)}}
+
+// Treino: anda de compasso em compasso ou de linha em linha, tocando ou parado. No meio do compasso, voltar primeiro vai ao comeco dele
+function anda(d,linha){
+  const cs=folhaTab?.D===D&&folhaTab?.cs;if(!treino||!cs||$('play').disabled)return;
+  const b=agora(),i=Math.max(0,cs.findLastIndex(c=>c.a<=b+.03));let c;
+  if(linha)c=cs.find(c=>c.l===Math.max(0,Math.min(folhaTab.linhas.length-1,cs[i].l+d)));
+  else c=cs[Math.max(0,Math.min(cs.length-1,i+(d<0&&b-cs[i].a>(tocando?.7:.05)?0:d)))];
+  puxada=0;pula(Math.max(0,c.a))}
+botao('tras',()=>anda(-1));botao('frente',()=>anda(1));$('pos').addEventListener('pointerup',()=>$('pos').blur());
 
 // Clique num compasso: a musica vai para ele. Roda do mouse: folheia com a musica parada
 $('c').addEventListener('click',ev=>{if(!naTab()||!folhaTab?.A||$('play').disabled)return;const {x0,y0,y1,e,alt,L}=folhaTab.A,j=Math.floor((ev.clientY-y0-e*.8)/alt+rolaTab),x=ev.clientX-x0;if(ev.clientY<y0||ev.clientY>y1||x<-10||x>L+10)return;

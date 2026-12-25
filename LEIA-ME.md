@@ -18,7 +18,8 @@ O som do instrumento sai pelo amp (pelo PC atrasa); o PC toca só a banda e escu
 - Testes: `teste/telas.mjs caso` percorre as telas; `ouvir.mjs` toca o jogo com o som separado; `pontos.mjs` mede quadros por segundo; `cenas.mjs` fotografa a banda. Todos usam `teste/navegador.mjs` (`PORTA_APP=7790` testa outra cópia).
 - Testes no Edge oculto sempre com `--disable-gpu`: a RX 7600 deste PC já deu tela azul com vários abertos.
 - Áudio do jogo: `bass.mp3`, `guitar.mp3` e `resto.mp3` (128 kbps, uns 13 MB por música); o jogo soma os três.
-- **Treino guardado** em `guardado/treino/`, fora do jogo. A versão inteira está na tag `com-treino`.
+- **Treino** (menu): a mesma tablatura do Modo Tab (`tab.js`), no quarto, com setas e botões para andar por compasso ou linha. Nada ali vale ponto. A lista é a do Tocar livre (`biblioteca` em `menu.js`). Desenho: `fonte/lugares/quarto.mjs` (cenas 0 a 4 das músicas, 5 do menu) e `fonte/solo.mjs`. Teste: `node teste/telas.mjs treino`.
+- O treino antigo (trecho repetido e velocidade) saiu; só existe na tag `com-treino`.
 
 Site (Vercel, projeto `estudio-cordas`; músicas no Blob privado):
 - Enviar músicas: `npx vercel env pull .env.local --yes` e `node --env-file=.env.local site/enviar.mjs [pasta]`
