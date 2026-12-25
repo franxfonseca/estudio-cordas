@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Steel Hero</title>
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>String Hero</title>
 <style>
 :root{color-scheme:dark;accent-color:#fff;--cinza:#8d8d8d;--fio:#333}
 *{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font:400 16px "Segoe UI",sans-serif;overflow:hidden}
@@ -45,7 +45,7 @@ label{display:flex;gap:10px;align-items:center}
 </style><link rel="stylesheet" href="/menu.css">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tremido" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".011 .016" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="13" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <canvas id="cena" aria-hidden="true"></canvas>
-<main id="titulo" class="tela"><h1>Steel Hero</h1><button id="start">Aperte Enter</button></main>
+<main id="titulo" class="tela"><h1>String Hero</h1><button id="start">Aperte Enter</button></main>
 <main id="inicio" class="tela" hidden><nav id="menu"></nav><p id="diz"></p></main>
 <main id="carreira" class="tela" hidden></main><main id="tplacar" class="tela" hidden></main><main id="stats" class="tela" hidden></main><main id="opcoes" class="tela" hidden></main>
 <main id="lib" class="tela" hidden><div id="lista"></div></main>
@@ -352,6 +352,11 @@ function estouro(n,q,ms,consome,cabeca){
   cabeca(n,q,viva,1+.55*v,.55*(1-v));
   cabeca(n,q,viva,.96+.06*Math.cos(v*2*Math.PI),1);
 }
+// A corda so vibra enquanto a nota esta solida. Nota curta: some no estouro (180 ms), entao a corda ja parou aos 150.
+// Nota longa: vibra ate o fim dela, ou ate ela se soltar (350 ms sem ouvir o som)
+function forcaCorda(n,t,ms){
+  const desde=ms-n.g.fx,longa=n.d-n.t>.35*vel,resta=longa?Math.min((n.d-t)/vel*1000/120,(350-(ms-n.g.viva))/120):(150-desde)/90;
+  return Math.max(0,Math.min(1,resta))*(.65+.35*Math.exp(-desde/450))}
 // Meias ondas por largura de tela: a corda da a base (na casa 1) e a cada 8 casas a onda cai pela metade.
 // Na corda real sao 12; aqui e um pouco mais para dar para ver a diferenca entre casas proximas
 const ondas=(c,casa)=>Math.min(45,4*2**((D.cordas[c]-40)/24*2.17+(casa-1)/8));
@@ -401,7 +406,7 @@ function quadro(){
   const pt=cn.ponto,trave=dt=>cn.deitada?[p(-.5,dt),p(NC-.5,dt)]:[pt(0,-.8,dt),pt(maxCasa,-.8,dt)];
   if(pt)for(let f=0;f<=maxCasa;f++){const a=pt(f,-.8,0),b=pt(f,-.8,JANELA),d=g.createLinearGradient(0,b[1],0,a[1]);d.addColorStop(0,'#fff0');d.addColorStop(.35,'#ffffff30');d.addColorStop(1,'#ffffff30');linha(a,b,d,1)}
   // cordas que estao soando agora: a ultima nota acertada de cada uma
-  const vib=[];for(const n of D.notas){if(n.t>t+.5)break;if(n.t<t-12||n.g.r!=='ok'||n.x)continue;const q=agoraMs-n.g.viva,f=Math.min(1,1-(q-150)/350)*(.65+.35*Math.exp(-(agoraMs-n.g.fx)/450));if(f>.02)vib[n.c]={n,f};else if(vib[n.c]?.n.g.fx<n.g.fx)vib[n.c]=undefined}
+  const vib=[];for(const n of D.notas){if(n.t>t+.5)break;if(n.t<t-12||n.g.r!=='ok'||n.x)continue;const f=forcaCorda(n,t,agoraMs);if(f>.02)vib[n.c]={n,f};else if(vib[n.c]?.n.g.fx<n.g.fx)vib[n.c]=undefined}
   for(const [b,forte] of D.batidas||[])if(b>t&&b<t+JANELA)linha(...trave(b-t),'#fff',forte?2:1,(forte?.5:.17)*Math.min(1,(JANELA-b+t)*3));
   if(cn.deitada)linha(...trave(0),'#fff',3,.8);
   // a corda da proxima nota acende e o alvo mostra onde ela vai cair

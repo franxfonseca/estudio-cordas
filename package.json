@@ -1,7 +1,7 @@
 {
   "name": "estudio-cordas",
   "version": "1.0.0",
-  "description": "Steel Hero: jogo de baixo e guitarra de verdade",
+  "description": "String Hero: jogo de baixo e guitarra de verdade",
   "main": "index.js",
   "scripts": {
     "cena": "esbuild fonte/cena.mjs --bundle --minify --format=iife --global-name=Cena --outfile=app/cena.js"

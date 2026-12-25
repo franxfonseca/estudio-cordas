@@ -1,5 +1,5 @@
-# Steel Hero (antes: Estúdio de Cordas)
-Rocksmith caseiro. Abrir: `Estudio de Cordas.bat` (http://localhost:7780).
+# String Hero (antes: Estúdio de Cordas)
+Rocksmith caseiro. Abrir: `String Hero.bat` (http://localhost:7780).
 O som do instrumento sai pelo amp (pelo PC atrasa); o PC toca só a banda e escuta pelo USB (Zoom G2Nu).
 
 Adicionar música (Python = `.venv\Scripts\python.exe`):

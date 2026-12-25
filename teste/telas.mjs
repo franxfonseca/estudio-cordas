@@ -16,6 +16,20 @@ await js("window.er=[];onerror=e=>er.push(e);onunhandledrejection=e=>er.push(Str
 console.log(caso,'3d:',await js("!document.body.classList.contains('sem3d')+' '+telaAtual"));
 const PARTIDAS=`(()=>{const h=[],c=(a)=>Object.fromEntries([.95,.9,a,.82,.7,.6].map((v,i)=>[i,[Math.round(60*v),60]]));[[58,20200],[85,41100],[88,48400]].forEach(([pct,pts],i)=>h.push({d:Date.now()-i*864e5,m:'do-i-wanna-know',p:'guitar',i:'guitar',pts,pct,maior:15+i*20,ok:Math.round(349*pct/100),tot:349,dt:22,s:266,c:c(.5+i*.1)}));guarda('hist',JSON.stringify(h));guarda('carreira',JSON.stringify({guitar:{'do-i-wanna-know':{pct:88,pts:48400}},bass:{}}));guarda('pts:do-i-wanna-know:guitar',48400);guarda('rec:do-i-wanna-know:guitar',88)})()`;
 if(caso==='nome'){await foto('nome_'+process.argv[3].replace(/\W/g,''));console.log('titulo:',await js('document.title'));console.log('fontes:',await js("[...document.fonts].map(f=>f.family+' '+f.status).join()+' | '+performance.getEntriesByType('resource').filter(r=>r.name.includes('woff')).map(r=>r.name.split('/').pop()+' '+Math.round(r.startTime)+'+'+Math.round(r.duration)+'ms '+r.responseStatus).join()"))} // outro nome no logo: nome NO+PLASTIC 60
+if(caso==='encore'){ // 4 em qualquer ordem, depois a 5a, depois o proximo lugar. As outras musicas sao copias de mentira
+  console.log(await js(`(async()=>{await carrega();const m0=musicas[0],D0=m0.pasta;for(const x of ['a','b','c','d']){musicas.push({...m0,pasta:x,nome:'Teste '+x.toUpperCase()});infos[x]=infos[D0]}
+   const L=CARREIRA[0].musicas,st=()=>'encore '+encore('guitar',0)+' bar '+aberto('guitar',1)+' tocar livre '+musicas.filter(liberada).length,poe=(...m)=>guarda('carreira',JSON.stringify({guitar:Object.fromEntries(m.map(x=>[x,{pct:80,pts:1}])),bass:{}}));
+   const joga=()=>{zerar(0,true);grupos.forEach((x,i)=>{x.r=i%10?'ok':'x';x.dt=.01});resultado();return $('fim').innerText.replace(/\\n+/g,' | ').slice(0,110)},s=[];
+   L.splice(0,5,'a',D0,'b','c','d');s.push('nada: '+st());poe('a','c');s.push('2: '+st());poe('b','c','a');s.push('3: '+st());
+   jogar(m0,'guitar');for(let i=0;i<100&&($('play').disabled||$('jogo').hidden);i++)await new Promise(r=>setTimeout(r,100));ligarEntrada(ac.createGain());
+   poe('b','c');s.push('3a: '+joga());poe('b','c','a');s.push('4a: '+joga()+' >> '+st());
+   window.volta5=()=>{$('fim').hidden=true;L.splice(0,5,'a','b','c','d',D0);poe('a','b','c','d');return joga()+' >> '+st()};return s.join('\\n')})()`));
+  await foto('enc_fim');await js("$('voltar').click()");await dorme(4200);await foto('enc_aberto');console.log('escolhida:',await js("$('carreira').querySelector('.faixa.on').innerText"));
+  await js("guarda('carreira','');telaCarreira()");await dorme(500);await foto('enc_fechado');console.log('5a:',await js('volta5()'))}
+if(caso==='corda'){console.log(await js(`(async()=>{await carrega();await abrir(musicas[0],'guitar',true);vel=1;const g={fx:1000,viva:1000},f=(n,t,ms)=>forcaCorda(n,t,ms).toFixed(2),c={t:10,d:10.2,g},l={t:10,d:12,g};
+   const curta=[0,60,90,120,150,180,300,500].map(x=>x+':'+f(c,10+x/1000,1000+x)),solta=[0,100,230,290,350].map(x=>x+':'+f(l,10+x/1000,1000+x)),fim=[1000,1880,1940,2000,2100].map(x=>{g.viva=1000+x;return x+':'+f(l,10+x/1000,1000+x)});
+   return ['curta '+curta,'longa solta '+solta,'longa ate o fim '+fim].join('\\n')})()`));
+  for(const ms of [50,130,165]){await js(`(()=>{const G=grupos.find(x=>x.t>30&&x.notas.every(n=>n.d-n.t<.3));performance.now=()=>1e6;zerar(0);G.r='ok';G.fx=G.viva=1e6-${ms};base=G.t+${ms}/1000})()`);await dorme(300);await foto('corda'+ms)}}
 if(caso==='vazio'){
   await foto('t0_titulo');await tecla('Enter');await dorme(2600);await foto('t0_inicio');console.log('foco:',await js("document.activeElement.textContent"));
   for(const t of process.argv[3]?.split(',')||['carreira','stats','tplacar','opcoes','lib']){await js(`ir('${t}')`);await dorme(2600);await foto('t0_'+t)}
