@@ -19,6 +19,7 @@ O som do instrumento sai pelo amp (pelo PC atrasa); o PC toca só a banda e escu
 - Testes no Edge oculto sempre com `--disable-gpu`: a RX 7600 deste PC já deu tela azul com vários abertos.
 - Áudio do jogo: `bass.mp3`, `guitar.mp3` e `resto.mp3` (128 kbps, uns 13 MB por música); o jogo soma os três.
 - **Treino** (menu): a mesma tablatura do Modo Tab (`tab.js`), no quarto, com setas e botões para andar por compasso ou linha. Nada ali vale ponto. A lista é a do Tocar livre (`biblioteca` em `menu.js`). Desenho: `fonte/lugares/quarto.mjs` (cenas 0 a 4 das músicas, 5 do menu) e `fonte/solo.mjs`. Teste: `node teste/telas.mjs treino`.
+- **Demonstração para mostrar a alguém:** com o jogo aberto, `node demo.mjs` gera `String Hero - demo.html` (jogo inteiro num arquivo, 3 músicas, toca sozinho, sem internet). Leva áudio dentro: não vai para o Git nem para a internet.
 - O treino antigo (trecho repetido e velocidade) saiu; só existe na tag `com-treino`.
 
 Site (Vercel, projeto `estudio-cordas`; músicas no Blob privado):

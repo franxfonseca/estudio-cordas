@@ -26,3 +26,5 @@ tabs/
 fora/
 # Capas dos albuns: so neste PC
 capas/
+# Demonstracao: leva audio dentro
+*demo.html
