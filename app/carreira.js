@@ -4,7 +4,7 @@ const NOME=(new URLSearchParams(location.search).get('nome')||'String Hero').spl
 const PASSA_PCT=70, ESTRELAS=[[95,5],[85,4],[70,3],[50,2],[1,1]];
 const COR_LUGAR=['#3aa657','#d9434a','#dcbf2c','#3f82dd','#e88324','#9558d6','#22a6a0','#e2559a'];
 const CARREIRA=[
-  {nome:'Garagem',de:'da',musicas:['do-i-wanna-know','hold-the-line','505','smells-like-teen-spirit','smoke-on-the-water']},
+  {nome:'Garagem',de:'da',musicas:['do-i-wanna-know','hold-the-line','505','dosed','plush']},
   {nome:'Bar da esquina',de:'do',musicas:['alive','arabella','mardy-bum','take-me-out','another-brick-in-the-wall']},
   {nome:'Festa da faculdade',de:'da',musicas:['black-hole-sun','crying-lightning','lonely-boy','dream-on','californication']},
   {nome:'Casa de show',de:'da',musicas:['song-2','sugar-were-goin-down','all-my-life','go-with-the-flow','comfortably-numb']},

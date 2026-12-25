@@ -88,6 +88,11 @@
   "artista": "Arctic Monkeys",
   "album": "AM"
  },
+ "dosed": {
+  "nome": "Dosed",
+  "artista": "Red Hot Chili Peppers",
+  "album": "By the Way"
+ },
  "dream-on": {
   "nome": "Dream On",
   "artista": "Aerosmith",
@@ -148,6 +153,11 @@
   "artista": "Muse",
   "album": "Origin of Symmetry"
  },
+ "plush": {
+  "nome": "Plush",
+  "artista": "Stone Temple Pilots",
+  "album": "Core"
+ },
  "r-u-mine": {
   "nome": "R U Mine?",
   "artista": "Arctic Monkeys",
@@ -160,19 +170,6 @@
   "nome": "Reptilia",
   "artista": "The Strokes",
   "album": "Room on Fire"
- },
- "smells-like-teen-spirit": {
-  "nome": "Smells Like Teen Spirit",
-  "artista": "Nirvana",
-  "apelidos": [
-   "Teen Spirit"
-  ],
-  "album": "Nevermind"
- },
- "smoke-on-the-water": {
-  "nome": "Smoke on the Water",
-  "artista": "Deep Purple",
-  "album": "Machine Head"
  },
  "song-2": {
   "nome": "Song 2",
