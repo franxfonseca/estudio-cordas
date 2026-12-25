@@ -4,22 +4,20 @@ O som do instrumento sai pelo amp (pelo PC atrasa); o PC toca só a banda e escu
 
 **Adicionar músicas (fila automática, sem IA e sem internet):** pôr os MP3 em `entrada\` (nome do arquivo com o nome da música) e abrir `Adicionar musicas.bat`. Uns 3 a 5 min por música. Ele separa os instrumentos, testa todas as versões em `tabs\<musica>\`, fica com a que mais bate com a gravação, põe no jogo, apaga os WAV e guarda o MP3 em `entrada\prontas`. Avisos ficam em `entrada\relatorio.json`. `musicas.json` = nomes e apelidos aceitos; `teste/fila.py` confere o alarme.
 
-À mão (Python = `.venv\Scripts\python.exe`):
-1. `separar.py musica.mp3 musicas\nome htdemucs_6s`
-2. Opcional: `musicas\nome\secoes.json` com `[["Refrão", compasso], ...]` (sem ele usa as marcas da tab ou blocos de 8 compassos)
-3. `importar.py musicas\nome tab.gp5 bass` e depois `guitar` (importa todas as guitarras)
-
-- `alinhar.py`: encaixa a tab na gravação. `servidor.py`: servidor local. `app/index.html`: jogo e escuta.
+**Onde fica cada coisa** (`app/`, carregados nesta ordem; todos dividem os mesmos nomes globais)
+- `base.js`: atalhos, cores, dificuldades (`DIFS`), arquivos das músicas e placar do site. `jogo.js`: abrir, tocar, botões e ajustes. `escuta.js`: ouvir, acertos, pontos e resultado. `pista.js`: desenho da pista. `tab.js`: Modo Tab.
+- `carreira.js`, `conquistas.js`, `menu.js`: telas fora do jogo. `jogo.css` e `menu.css`. `cena.js` e `palco.js` são gerados de `fonte/`.
+- `alinhar.py`: encaixa a tab na gravação. `servidor.py`: servidor local (`--porta` e `--dados` abrem outra cópia para teste; escuta em IPv4 e IPv6, senão cada F5 demora 1,6 s).
 - `musicas\nome\som.json`: sugestão de timbre por parte (botão Som); só informa, não mexe em nada.
 - "Tab" ajusta imagem e pontuação juntas; "Escuta" soma um ajuste só na pontuação. Recordes e ajustes ficam no navegador.
-- `musicas\nome\musica.json`: artista e onda da capa (o importador cria; dá para corrigir o artista à mão). `estilos/`: imagens dos 3 estilos propostos; o escolhido foi o Onda.
+- `musicas\nome\musica.json`: artista e onda da capa (a fila cria; dá para corrigir o artista à mão).
 - Técnicas (vêm da tab, campo `l` da nota de chegada): `h` hammer, `p` pull-off, `s` slide sem palhetar, `S` slide palhetando.
-- Pontos: 100 (Fácil), 150 (Médio) ou 200 (Difícil) por nota x multiplicador (5 seguidas sobem 1, até x4; erro zera a sequência). A dificuldade é a janela de acerto: Fácil ±250, Médio ±180, Difícil ±120 ms (`DIFS` no index.html). Recomeçar: botão ou tecla R.
+- Pontos: 100 (Fácil), 150 (Médio) ou 200 (Difícil) por nota x multiplicador (8 seguidas sobem 1, até x4; erro zera a sequência). A dificuldade é a janela de acerto: Fácil ±250, Médio ±180, Difícil ±120 ms (`DIFS` em `base.js`). Recomeçar: botão ou tecla R.
 - Escuta: nota solta por altura (aceita oitava trocada); acorde precisa de 60% das notas; palhetada rápida na mesma nota é mais tolerante.
-- Testes: `teste/sintetico.py` gera instrumento limpo; `teste/ouvir.mjs` e `teste/interface.mjs` testam no Edge.
+- Testes: `teste/telas.mjs caso` percorre as telas; `ouvir.mjs` toca o jogo com o som separado; `pontos.mjs` mede quadros por segundo; `cenas.mjs` fotografa a banda. Todos usam `teste/navegador.mjs` (`PORTA_APP=7790` testa outra cópia).
 - Testes no Edge oculto sempre com `--disable-gpu`: a RX 7600 deste PC já deu tela azul com vários abertos.
 - Áudio do jogo: `bass.mp3`, `guitar.mp3` e `resto.mp3` (128 kbps, uns 13 MB por música); o jogo soma os três.
-- **Treino guardado sem uso.** Para voltar: `TREINO=true` em `app/index.html`, `TREINO = True` em `importar.py`, e gravar também `resto.wav` (hoje `tela.py` apaga depois de converter) para as versões lentas.
+- **Treino guardado** em `guardado/treino/`, fora do jogo. A versão inteira está na tag `com-treino`.
 
 Site (Vercel, projeto `estudio-cordas`; músicas no Blob privado):
 - Enviar músicas: `npx vercel env pull .env.local --yes` e `node --env-file=.env.local site/enviar.mjs [pasta]`
@@ -27,5 +25,5 @@ Site (Vercel, projeto `estudio-cordas`; músicas no Blob privado):
 - Editar sempre no PC (localhost:7780). O site só muda quando o Francisco pedir para publicar: `npx vercel deploy --prod`
 - `app/carreira.js`: lugares, ordem das músicas e nota para passar. `app/menu.js` e `menu.css`: telas fora do jogo. `teste/telas.mjs vazio|cheio|movimento` percorre e fotografa todas.
 - Camarim desenhado: `fonte/cena.mjs` (cena e tinta), `traco.mjs` (pincel), `cartazes.mjs` e `logo.mjs` viram `app/cena.js` com `npm run cena`; rodar depois de cada mudança. Fontes em `app/fontes` (licença aberta).
-- Nome do jogo: `NOME` em `app/carreira.js`; para ver outro sem trocar, `/?nome=NO+PLASTIC`. Testes por partes: `telas.mjs vazio lib,stats 10`, `movimento 1366x768 20`, `nome NO+PLASTIC 30` (o último número separa as portas).
+- Nome do jogo: `NOME` em `app/carreira.js`; para ver outro sem trocar, `/?nome=NO+PLASTIC`. Testes por partes: `telas.mjs vazio lib,conq`, `movimento 1366x768`.
 - Falta: adicionar música pela tela.

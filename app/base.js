@@ -7,6 +7,8 @@ const dorme=ms=>new Promise(r=>setTimeout(r,ms)),parado=matchMedia('(prefers-red
 const respira=()=>globalThis.scheduler?.yield?.()??dorme(0);
 const hms=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),mil=n=>n.toLocaleString('pt-BR'),trava=x=>Math.max(0,Math.min(1,x));
 const med=a=>a.length?[...a].sort((x,y)=>x-y)[a.length>>1]:0;
+// o encaixe automatico da tab pode deixar uma ou outra nota fora de ordem; o jogo todo conta com a ordem do tempo
+const emOrdem=l=>l?.sort((a,b)=>a.t-b.t);
 // primeiro lugar de uma lista em ordem de tempo com t >= x
 const desde=(l,x)=>{let a=0,b=l.length;while(a<b){const m=a+b>>1;l[m].t<x?a=m+1:b=m}return a};
 // Da corda mais grave para a mais aguda: E verde, A vermelho, D amarelo, G azul, B laranja, E roxo. VIVA = corda soando

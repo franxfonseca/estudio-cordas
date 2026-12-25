@@ -30,7 +30,7 @@ async function abrir(m,id,doInicio){
   let d;
   try{ // a banda e desenhada enquanto o audio abre
     const [notas,b,g,r,s]=await Promise.all([fetch(url(m,id+'.json')).then(r=>r.json()),som(m,'bass'),som(m,'guitar'),som(m,'resto'),leJson(m,'som'),prepararPalco(m)]);
-    if(p!==pedido)return;d=notas;bufs=modo==='bass'?[b,r,g]:[g,r,b];timbre(s?.[id]);
+    if(p!==pedido)return;d=notas;emOrdem(d.notas);d.batidas?.sort((a,b)=>a[0]-b[0]);bufs=modo==='bass'?[b,r,g]:[g,r,b];timbre(s?.[id]);
   }catch(e){if(p===pedido)$('play').textContent='Erro no '+e.message;return}
   dur=bufs[0].duration;$('pos').max=dur;volume=medir(bufs);barraDe='';maxCasa=Math.max(12,...d.notas.map(n=>n.f));maisLonga=Math.max(0,...d.notas.map(n=>n.d-n.t));
   // grupo = notas que soam juntas. vivas: as que tem altura (nao abafadas); igual: para reconhecer a mesma nota repetida
@@ -47,7 +47,7 @@ async function prepararPalco(m){
   if(guarda('palco')==='0'){banda=null;$('palco').hidden=true;return}
   $('palco').hidden=false;Palco.monta($('palco'),...cenaDe(m.pasta),NOME);
   const p=pedido,dados=Promise.all(['palco','guitar','bass'].map(a=>leJson(m,a)));while(Palco.adianta(12))await respira();
-  const [pal,gui,bai]=await dados;if(p===pedido)banda={pasta:m.pasta,bat:pal?.bat,voz:pal?.voz||'',gui:gui?.notas,bai:bai?.notas}}
+  const [pal,gui,bai]=await dados;if(p===pedido)banda={pasta:m.pasta,bat:pal?.bat,voz:pal?.voz||'',gui:emOrdem(gui?.notas),bai:emOrdem(bai?.notas)}}
 // x4 anima a banda; metade das ultimas 8 notas erradas desanima
 const veAnimo=c=>{const u=c.f.slice(-8);animo=u.length>5&&u.filter(x=>x.r==='x').length>=4?'triste':c.x===4?'festa':'normal'};
 function mostraBanda(t,ms){

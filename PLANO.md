@@ -98,3 +98,9 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - Afinacao (25/12/2026): ele so quer musica em afinacao padrao ou drop D. Sairam Man in the Box e No One Knows (guardadas em `fora/`), entraram Smells Like Teen Spirit e Brianstorm. Gold on the Ceiling e Figure It Out (sem tab) deram lugar a Californication e Unnatural Selection, escolhidas por ele. `preparar.py` recusa faixas em outra afinacao.
 - Pista com a banda: fundo quase preto que esmaece nas bordas (ideia dele).
 - Tocar livre (25/12/2026, ideia dele): lista vertical no papel com as musicas abertas e as **capas originais dos albuns** ao lado. Capas em `capas/` (so neste PC, fora do Git), baixadas por `baixar_capas.py` pelo campo `album` do `musicas.json`.
+
+## Otimizacao (25/12/2026)
+- [x] `index.html` dividido (base, jogo, escuta, pista); treino em `guardado/treino`; scripts e testes sem uso removidos (ficam na tag `com-treino`)
+- [x] Conferido contra a versao antiga: pista pixel a pixel, menus elemento a elemento, acertos e pontos quadro a quadro
+- [x] F5: 1,6 s para 0,04 s de arquivos. Memoria de audio: de 520 para 230 MB depois de abrir varias musicas
+- [ ] `alinhar.py`: com andamento variavel o tempo pode voltar para tras (notas fora de ordem em 10 musicas). O jogo ja ordena ao abrir; falta corrigir o encaixe e refazer essas musicas pelos MP3 separados

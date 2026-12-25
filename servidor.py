@@ -1,6 +1,6 @@
 """Servidor local do String Hero (so neste PC).
 Uso: python servidor.py [--sem-abrir] [--porta 7780] [--dados pasta com musicas/ e capas/]   As duas ultimas servem para testar outra copia do jogo."""
-import json, sys, webbrowser
+import json, socket, sys, threading, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -49,9 +49,13 @@ class Servidor(ThreadingHTTPServer):
     request_queue_size = 128  # o padrao (5) recusava parte dos arquivos na abertura: faltava fonte ou som
     allow_reuse_address = False
     def handle_error(self, *a): pass   # o navegador desistiu de um arquivo no meio
+class Servidor6(Servidor): address_family = socket.AF_INET6   # localhost tenta o IPv6 primeiro: sem ninguem ali, cada conexao nova esperava uns 200 ms
 if __name__ == "__main__":
     abre = "--sem-abrir" not in sys.argv; url = f"http://localhost:{PORTA}"
     try: s = Servidor(("127.0.0.1", PORTA), Pedido)
     except OSError: s = None   # ja esta rodando
     if abre: webbrowser.open(url)
-    if s: s.serve_forever()
+    if s:
+        try: threading.Thread(target=Servidor6(("::1", PORTA), Pedido).serve_forever, daemon=True).start()
+        except OSError: pass   # PC sem IPv6
+        s.serve_forever()
