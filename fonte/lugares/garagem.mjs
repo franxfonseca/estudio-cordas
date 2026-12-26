@@ -81,6 +81,8 @@ const turma = (C, onde, [sx, sz]) => { const de = C.cam.de[2] > sz ? 0 : 1; C.po
 // sofa visto por tras: o encosto e as cabecas
 const turmaCostas = (C, x, z) => C.poePe([x, 0, z], k => { pecaN(k, curva([[-206, -150], [0, -160], [206, -150], [214, -6], [-214, -6]], true, 4), '#8c4a2f', 7, () => { hachura(k, 60, -150, 150, 150, 13, 3); traco(k, [[0, -156], [0, -10]], 4, TINTA, false) }) }, 1.2);
 
+// o sofa fica num canto em cada camera; quando ela viaja, ele escorrega junto em vez de pular
+const CANTO = [[835, -186], [260, 700], [560, 420], [420, 640], [160, 470]], ondeTurma = (C, n) => { if (!C.meio) return CANTO[n]; const [a, b, e] = C.meio; return CANTO[a].map((x, i) => x + (CANTO[b][i] - x) * e) };
 export default {
   desenha(C, n) { const { g, larg } = C;
     if (n === 0) { com(g, larg / 2, 0, 0, () => { fundo(g); chaoPlano(g); soltos(g) }); turma(C, 0, [835, -186]); return }
@@ -88,19 +90,20 @@ export default {
     C.poeCaixa([-820, 0, -200], [200, 190, 130], '#c9a869', { frente: (k, w, h) => { falante(k, 52, 118, 44, { rasgado: true }); falante(k, 148, 118, 44); com(k, 0, 0, 0, () => cabecote('#ffc93a')(k, w, 56)) }, topo: k => forma(k, ret(20, 20, 60, 40), '#d8323c', 4) }, false);
     C.poeCaixa([800, 0, -220], [180, 230, 120], '#4a3266', { frente: som(2, { fita: 0 }) }, false);
     C.poeCaixa([-870, 0, 560], [150, 150, 420], '#a8693a', { dir: (k, w, h) => { for (const x of [20, 220]) pecaN(k, ret(x, 30, 180, 90), '#c98f4e', 5, () => forma(k, elipse(x + 90, 74, 9), TINTA, 0)) }, topo: (k, w, h) => { forma(k, elipse(60, 90, 30), '#d8323c', 4); forma(k, ret(40, 200, 80, 120), '#5b8bcb', 4) } });
-    if (n !== 4) turma(C, 0, n === 1 ? [260, 700] : n === 2 ? [560, 420] : [420, 640]);
+    if (n !== 4) turma(C, 0, ondeTurma(C, n));
     // maquina de lavar e geladeira no fundo da garagem
     C.poeCaixa([560, 0, 1080], [170, 210, 130], '#e6e0ee', { costas: (k, w, h) => { forma(k, elipse(w / 2, 125, 58), '#8b93a3', 6); forma(k, elipse(w / 2, 125, 42), '#5fb8d8', 5); forma(k, ret(14, 16, w - 28, 26), '#c9c2d6', 4); forma(k, elipse(34, 29, 8), '#d8323c', 3) } });
     C.poeCaixa([760, 0, 1070], [170, 390, 140], '#d8455c', { costas: (k, w, h) => { traco(k, [[0, 130], [w, 130]], 6, TINTA, false); for (const y of [70, 170]) forma(k, ret(18, y, 12, 46), '#f1e6c8', 4); caveira(k, 100, 240, .22, { traz: 12 }); raio(k, 110, 66, .5, 0, '#ffd23f') } });
-    if (n === 4) turmaCostas(C, 160, 470); C.varal([-900, 470, 200], [900, 470, 60], 60, 22) },
-  gente(C, n) { const l = [{ x: -560, z: 900, v: 4, par: true }, { x: -300, z: 960, v: 2, item: 'caneca' }, { x: -90, z: 900, v: 9, par: true, item: 'copo' }, { x: 700, z: 860, v: 8 }, { x: 880, z: 700, v: 6, par: true, item: 'celular' }];
+    if (n === 4) turmaCostas(C, ...ondeTurma(C, 4)); C.varal([-900, 470, 200], [900, 470, 60], 60, 22) },
+  folga: 260,
+  gente(C, n) { const [sx, sz] = ondeTurma(C, 4), l = [{ x: -560, z: 900, v: 4, par: true }, { x: -300, z: 960, v: 2, item: 'caneca' }, { x: -90, z: 900, v: 9, par: true, item: 'copo' }, { x: 700, z: 860, v: 8 }, { x: 880, z: 700, v: 6, par: true, item: 'celular' }];
     if (n === 0) return [{ x: 730, z: 300, v: 8, par: true, costas: true }, { x: 560, z: 480, v: 6, costas: true }, { x: -610, z: 520, v: 4, costas: true }, { x: -500, z: 440, v: 2, par: true, costas: true, item: 'copo' }].map(p => ({ y: 0, ...p }));
     if (n === 2) return [{ x: 860, z: 560, v: 4 }, { x: 760, z: 760, v: 6, par: true, item: 'copo' }, { x: 340, z: 760, v: 2, par: true }].map(p => ({ y: 0, ...p }));
-    if (n === 4) return [{ x: 40, z: 440, v: 7 }, { x: 160, z: 440, v: 1, par: true }, { x: 280, z: 440, v: 8, item: 'celular' }, { x: -420, z: 560, v: 4, par: true }, { x: -540, z: 620, v: 2, item: 'copo' }, { x: 480, z: 600, v: 6, par: true }, { x: 610, z: 540, v: 3 }].map(p => ({ y: p.x > 0 && p.x < 300 ? -130 : 0, ...p }));
+    if (n === 4) return [{ x: 40, z: 440, v: 7 }, { x: 160, z: 440, v: 1, par: true }, { x: 280, z: 440, v: 8, item: 'celular' }, { x: -420, z: 560, v: 4, par: true }, { x: -540, z: 620, v: 2, item: 'copo' }, { x: 480, z: 600, v: 6, par: true }, { x: 610, z: 540, v: 3 }].map(p => p.x > 0 && p.x < 300 ? { ...p, y: -130, x: p.x + sx - 160, z: p.z + sz - 470 } : { y: 0, ...p });
     return l.map(p => ({ y: 0, ...p })) },
   clima(g, larg, n) { if (n === 4) { veuCor(g, larg, '#e0338a', .16) } else if (n) veuCor(g, larg, '#1a0f33', .12) },
   cams: [
-    { de: [0, 300, 1080], olha: [0, 300, 0], f: 1000, cy: 225, teto: 470 },
+    { parada: true, de: [0, 300, 1080], olha: [0, 300, 0], f: 1000, cy: 225, teto: 470 },
     { de: [40, 560, -860], olha: [0, 190, 600], f: 960, cy: 215, banda: { voz: [-330, 0, 120], guitarra: [-600, 0, 40], baixo: [420, 0, 40] } },
     { de: [-1040, 330, 480], olha: [60, 190, -60], f: 780, cy: 230 },
     { de: [560, 760, 900], olha: [-90, 150, -40], f: 1080, cy: 225, banda: { voz: [-300, 0, 60], guitarra: [-560, 0, 90], baixo: [330, 0, 40] } },

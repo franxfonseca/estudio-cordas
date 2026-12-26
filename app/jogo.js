@@ -39,7 +39,7 @@ async function abrir(m,id,doInicio){
   const ult={};for(const n of d.notas){if(n.l&&ult[n.c]?.f===n.de){n.o=ult[n.c];if(n.l==='s'||n.l==='S'){n.o.vai=n;n.ini=Math.max(n.o.t,n.t-.3)}}ult[n.c]=n}
   D=d;base=t;zerar(0,true);pulou=t>0;$('play').disabled=false;$('play').textContent='Tocar'}
 
-// ---------- a banda atras da pista: o lugar da musica na carreira, e uma cena (angulo) para cada musica do lugar ----------
+// ---------- a banda atras da pista: o lugar da musica na carreira. Cada musica comeca numa camera, e passa por todas as do lugar ----------
 let banda=null,animo='normal';
 // musica fora da carreira ganha sempre o mesmo lugar e a mesma cena, tirados do nome
 const cenaDe=p=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(p));if(k>=0)return [k,CARREIRA[k].musicas.indexOf(p)];const n=[...p].reduce((s,c)=>s*31+c.charCodeAt(0)>>>0,7);return [n%CARREIRA.length,(n>>>8)%5]};
@@ -48,13 +48,13 @@ const palcoDe=m=>{if(!treino)return [...cenaDe(m.pasta),NOME];return ['quarto',[
 async function prepararPalco(m){
   if(guarda('palco')==='0'){banda=null;$('palco').hidden=true;return}
   $('palco').hidden=false;Palco.monta($('palco'),...palcoDe(m));
-  const p=pedido,dados=Promise.all(['palco','guitar','bass'].map(a=>leJson(m,a)));while(Palco.adianta(12))await respira();
+  const p=pedido,dados=Promise.all(['palco','guitar','bass'].map(a=>leJson(m,a)));while(Palco.adianta(12)&&p===pedido)await(Palco.soEspera()?dorme(20):respira());
   const [pal,gui,bai]=await dados;if(p===pedido)banda={pasta:m.pasta,bat:pal?.bat,voz:pal?.voz||'',gui:emOrdem(gui?.notas),bai:emOrdem(bai?.notas)}}
 // x4 anima a banda; metade das ultimas 8 notas erradas desanima
 const veAnimo=c=>{const u=c.f.slice(-8);animo=u.length>5&&u.filter(x=>x.r==='x').length>=4?'triste':c.x===4?'festa':'normal'};
 function mostraBanda(t,ms){
   if(!banda)return;Palco.adianta(3);banda.bat??=(D.batidas||[]).map(([t],i)=>[t,i%2?'c':'b']); // musica sem palco.json: bumbo e caixa alternam no tempo
-  Palco.quadro({...banda,...treino?{gui:D.notas,bai:D.notas}:{},t,tocando,batidas:D.batidas,animo:anT?animo:'normal',erro:ms-tranco.t<420?(treino?'solo':modo==='bass'?'baixo':'guitarra'):''})}
+  Palco.quadro({...banda,...treino?{gui:D.notas,bai:D.notas}:{},t,tocando,batidas:D.batidas,secoes:D.secoes,animo:anT?animo:'normal',erro:ms-tranco.t<420?(treino?'solo':modo==='bass'?'baixo':'guitarra'):''})}
 let ajeita;addEventListener('resize',()=>{barraDe='';clearTimeout(ajeita);ajeita=setTimeout(()=>{if(banda&&!$('jogo').hidden)Palco.monta($('palco'),...palcoDe(musica))},120)});
 
 // ---------- tocar ----------

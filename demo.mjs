@@ -28,6 +28,7 @@ let primeiro=true;
 html=html.replace(/<script src="\/(\w+)\.js"><\/script>/g,(_,n)=>{let s=le(`app/${n}.js`)+'';
   if(n==='base')s=troca(s,"SITE=location.port!=='7780'",'SITE=false');
   if(n==='menu'){s=troca(s,"'/capas/'+encodeURIComponent(m.pasta)+'.jpg'",'DEMO.capas[m.pasta]');s=troca(s,"'falta o MP3'","'em breve'")}
+  if(n==='palco')s+="\n;if(typeof document!=='undefined')window.PALCO_URL=URL.createObjectURL(new Blob([document.currentScript.textContent],{type:'text/javascript'}));"; // o ajudante que desenha as cameras e este mesmo texto
   const a=primeiro?antes+'\n':'';primeiro=false;return `<script>${a}${s}\n${n==='menu'?depois:''}</script>`});
 html=troca(html,'</html>',sons.join('\n')+'\n</html>');
 if(/(src|href)="\//.test(html.slice(0,html.indexOf('type="text/plain"'))))throw Error('sobrou arquivo de fora');

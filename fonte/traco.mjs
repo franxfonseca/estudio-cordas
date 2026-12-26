@@ -1,7 +1,9 @@
 // Desenho a pincel em canvas: forma chapada, contorno de nanquim com espessura irregular e hachura na sombra.
 export const TINTA = '#1b1022';
 let s = 7;
-export const semente = n => { s = n };
+export const semente = n => { const antes = s; s = n; return antes }; // devolve a anterior, para quem quiser voltar a ela
+// semente tirada de um lugar do mundo: a mesma parede sai igual de qualquer camera
+export const doLugar = (...v) => { let h = 17; for (const x of v) h = Math.imul(h ^ Math.round(x), 2654435761) + 1013904223 | 0; return Math.abs(h) % 2147483645 + 1 };
 export const ale = (a = 0, b = 1) => { s = (s * 16807) % 2147483647; return a + (b - a) * s / 2147483647 };
 const lista = (f, n) => Array.from({ length: n }, (_, i) => f(i));
 // caminhos: listas de pontos

@@ -18,7 +18,7 @@ export default {
   desenha(C, n) { C.sala({ x: [-1650, 1650], y: [-H, 1250], z: [-560, 2700], teto, fundo, esq: lado, dir: lado, tras, chao });
     C.caixa([0, -H, -120], [2300, H, 880], '#6d3420', { frente: (k, w, h) => { for (let x = 30; x < w; x += 190) { pecaN(k, ret(x, 26, 160, h - 50), '#8a4a2c', 5); voluta(k, x + 80, 70, .7); voluta(k, x + 80, 70, .7, -1) } }, topo: (k, w, h) => tabuas(k, w, h, '#c98744') });
     // pernas de cortina nas laterais do palco
-    for (const x of [-1, 1]) for (const z of [-380, 40]) C.parede([x > 0 ? 860 : -1240, 1100, z], [1, 0, 0], [0, -1, 0], 380, 1100, (k, w, h) => cortina(k, 0, 0, w, h, '#3a68c8', 62, '#ffd23f'), { dupla: 1 });
+    for (const x of [-1, 1]) for (const z of [-380, 40]) if (C.cam.de[2] > 300 || C.cam.de[0] * x < 500) C.parede([x > 0 ? 860 : -1240, 1100, z], [1, 0, 0], [0, -1, 0], 380, 1100, (k, w, h) => cortina(k, 0, 0, w, h, '#3a68c8', 62, '#ffd23f'), { dupla: 1 });
     C.caixa([0, 0, -270], [560, 130, 300], '#8a1f2f', { frente: (k, w, h) => { for (let x = 0; x < w; x += 70) { forma(k, curva([[x, 0], [x + 70, 0], [x + 56, 44], [x + 35, 58], [x + 14, 44]], true, 4), OURO, 5) } }, topo: (k, w, h) => chapado(k, w, h, '#a82a3c', ['#b83448'], 12, 200) });
     if (C.cam.de[2] > 330) C.parede([-1650, 1250, 330], [1, 0, 0], [0, -1, 0], 3300, 1250, (k, w, h) => { k.save(); k.beginPath(); k.rect(0, 0, (w - 1960) / 2 + 10, h); k.rect((w + 1960) / 2 - 10, 0, w, h); k.rect(0, 0, w, 310); k.clip(); arco(k, w, h); k.restore() });
     for (const x of [-1, 1]) { C.poeCaixa([x * 790, 0, -330], [200, 180, 120], '#4a3266', { frente: som(2, { rasgado: x > 0 ? 1 : -1 }) }, false); C.poeCaixa([x * 790, 180, -330], [180, 72, 110], '#ffc93a', { frente: cabecote('#3a68c8') }, false) }

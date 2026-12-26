@@ -1,5 +1,5 @@
 // Pecas que os lugares usam: a sala, caixas, paredes de tijolo, cortina, trelica, caixa de som, luzes, publico em fileiras
-import { TINTA, ale, ret, elipse, curva, traco, forma, dentro, hachura, letra, pinceladas } from '../traco.mjs';
+import { TINTA, semente, doLugar, ale, ret, elipse, curva, traco, forma, dentro, hachura, letra, pinceladas } from '../traco.mjs';
 import { caveira, raio, falante, riscos, penas } from '../pichacao.mjs';
 import { pecaN, tom, tubo, com, sombraDe } from '../ferramentas.mjs';
 import { Plano } from '../plano.mjs';
@@ -11,15 +11,15 @@ export class Casa {
   constructor(cam, larg, alt, i, nome) { Object.assign(this, { cam, larg, alt, i, nome, itens: [], gente: [] }) }
   plano(O, U, V, k = this.g, grossura = 1) { return new Plano(k, this.cam, O, U, V, grossura) }
   // parede: U para a direita e V para baixo de quem olha de dentro; vista por tras nao aparece
-  parede(O, U, V, w, h, f, { k = this.g, dupla } = {}) { if (!f) return; const n = vet(V, U), de = this.cam.de; if (!dupla && n[0] * (de[0] - O[0]) + n[1] * (de[1] - O[1]) + n[2] * (de[2] - O[2]) <= 1) return; const p = this.plano(O, U, V, k); p.save(); p.beginPath(); p.rect(0, 0, w, h); p.clip(); f(p, w, h); p.restore() }
+  parede(O, U, V, w, h, f, { k = this.g, dupla } = {}) { if (!f) return; const n = vet(V, U), de = this.cam.de; if (!dupla && n[0] * (de[0] - O[0]) + n[1] * (de[1] - O[1]) + n[2] * (de[2] - O[2]) <= 1) return; const p = this.plano(O, U, V, k); p.save(); p.beginPath(); p.rect(0, 0, w, h); p.clip(); const antes = semente(doLugar(...O, ...U, w, h)); f(p, w, h); semente(antes); p.restore() }
   // sala: x, y e z de dentro. fundo = atras da banda, tras = atras do publico
   sala({ x: [x0, x1], y: [y0, y1], z: [z0, z1], teto, fundo, tras, esq, dir, chao }) { const w = x1 - x0, h = y1 - y0, d = z1 - z0;
     this.parede([x0, y1, z1], [1, 0, 0], [0, 0, -1], w, d, teto); this.parede([x0, y1, z0], [1, 0, 0], [0, -1, 0], w, h, fundo); this.parede([x1, y1, z1], [-1, 0, 0], [0, -1, 0], w, h, tras); this.parede([x0, y1, z1], [0, 0, -1], [0, -1, 0], d, h, esq); this.parede([x1, y1, z0], [0, 0, 1], [0, -1, 0], d, h, dir); this.parede([x0, y0, z0], [1, 0, 0], [0, 0, 1], w, d, chao) }
-  // caixa: centro no chao em (x, y, z). Cada face pode ter seu desenho: frente (para a plateia), costas, esq, dir, topo
-  caixa([x, y, z], [w, h, d], cor, faces = {}, k = this.g) { const X = [x - w / 2, x + w / 2], Z = [z - d / 2, z + d / 2], F = (n, O, U, V, a, b, c) => this.parede(O, U, V, a, b, (p, A, B) => { forma(p, ret(0, 0, A, B), c, 0); faces[n]?.(p, A, B); traco(p, ret(0, 0, A, B), 6) }, { k }), sb = sombraDe(cor, .4), s2 = sombraDe(cor, .22);
+  // caixa: centro no chao em (x, y, z). Cada face pode ter seu desenho (null: face que encosta em outra coisa, nao aparece): frente (para a plateia), costas, esq, dir, topo
+  caixa([x, y, z], [w, h, d], cor, faces = {}, k = this.g) { const X = [x - w / 2, x + w / 2], Z = [z - d / 2, z + d / 2], F = (n, O, U, V, a, b, c) => faces[n] !== null && this.parede(O, U, V, a, b, (p, A, B) => { forma(p, ret(0, 0, A, B), c, 0); faces[n]?.(p, A, B); traco(p, ret(0, 0, A, B), 6) }, { k }), sb = sombraDe(cor, .4), s2 = sombraDe(cor, .22);
     F('costas', [X[1], y + h, Z[0]], [-1, 0, 0], [0, -1, 0], w, h, sb); F('esq', [X[0], y + h, Z[0]], [0, 0, 1], [0, -1, 0], d, h, s2); F('dir', [X[1], y + h, Z[1]], [0, 0, -1], [0, -1, 0], d, h, sb); F('topo', [X[0], y + h, Z[0]], [1, 0, 0], [0, 0, 1], w, d, tom(cor, .12)); F('frente', [X[0], y + h, Z[1]], [1, 0, 0], [0, -1, 0], w, h, cor) }
   // objeto solto: entra na ordem de distancia, atras ou na frente da banda. f(k, momento)
-  poe(p, f, frente) { this.itens.push({ d: this.cam.fundo(p), f, ...(frente === undefined ? {} : { frente }) }) }
+  poe(p, f, frente) { this.itens.push({ d: this.cam.fundo(p), s: doLugar(...p, 77), f, ...(frente === undefined ? {} : { frente }) }) }
   poeCaixa(p, t, cor, faces, frente) { this.poe(p, k => this.caixa(p, t, cor, faces, k), frente) }
   // desenho de pe, sempre virado para a camera
   poePe(p, f, e = 1, frente) { this.poe(p, (k, m) => { const [x, y, s] = this.cam.em(p); com(k, x, y, 0, () => f(k, m), s * e) }, frente) }
@@ -61,4 +61,4 @@ export function lua(k, x, y, r, cara = true) { k.globalAlpha = .2; forma(k, elip
 export const nuvem = (k, x, y, e, cor = '#fff6df') => pecaN(k, curva([[x - 110 * e, y + 24 * e], [x - 84 * e, y - 14 * e], [x - 44 * e, y - 18 * e], [x - 12 * e, y - 52 * e], [x + 38 * e, y - 40 * e], [x + 62 * e, y - 12 * e], [x + 104 * e, y - 4 * e], [x + 112 * e, y + 24 * e]], true, 5), cor, 4);
 // logo da banda para bandeirao e telao
 export const marca = (k, x, y, e, nome) => { caveira(k, x, y - 40 * e, e, { traz: 6, moicano: '#e63f5a' }); letra(k, nome.join(' '), x, y + 190 * e, 96 * e, 620 * e, '#ffcf2e', 'Pincel', 16 * e) };
-export const veuCor = (g, larg, cor, a) => { g.save(); g.globalAlpha = a; g.fillStyle = cor; g.fillRect(0, 0, larg, 960); g.restore() };
+export const veuCor = (g, larg, cor, a) => { g.save(); g.globalAlpha *= a; g.fillStyle = cor; g.fillRect(0, 0, larg, 960); g.restore() };
