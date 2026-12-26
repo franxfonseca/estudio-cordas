@@ -50,7 +50,7 @@ function altura(grave=modo==='bass'?33:65){ // grave: ate onde procurar, em Hz. 
   if(!k)return null;const a=d[k-1],b=d[k],c=d[k+1];
   return 69+12*Math.log2(sr/(k+((a-c)/(2*(a-2*b+c)||1)))/440)}
 const faixaDe=m=>440*2**((m-69)/12)*anF.fftSize/ac.sampleRate; // em que ponto do espectro cai a nota
-const pico=m=>{const k=faixaDe(m);let v=-200;for(let i=Math.floor(k-1);i<=k+1.5;i++)v=Math.max(v,bf[i]??-200);return v};
+const pico=m=>maximo(bf,m);
 // Acorde: cada nota tem de mostrar um harmonico que so ela tem ali. Assim a corda grave sozinha nao passa pelo power chord inteiro (a quinta ja mora nos harmonicos dela). Medido em teste/acordes.py
 const HARM=Array.from({length:14},(_,k)=>12*Math.log2(k+1));
 const proprios=ns=>ns.map(n=>HARM.slice(0,n<52?4:2).map(h=>n+h).filter(q=>!ns.some(m=>m!==n&&HARM.some(h=>Math.abs(q-m-h)<.7)))).filter(l=>l.length);
@@ -61,6 +61,17 @@ function temPico(m,topo,ns){
   // vizinha de meio tom mais forte = casa errada (so onde a analise separa as duas)
   return k*.0595<3||[-1,1].every(d=>v>pico(m+d)+2||ns.some(n=>HARM.some(h=>Math.abs(m+d-n-h)<.4)))}
 function acordeSoa(x,topo){const ns=x.alturas??=[...new Set(x.vivas.map(n=>n.n))],l=x.proprios??=proprios(ns),ok=l.filter(q=>q.some(m=>temPico(m,topo,ns))).length;return ok>=(l.length<3?l.length:Math.ceil(l.length*.6))}
+
+// Nota solta com outras cordas ainda soando (dedilhado, solo cheio): a altura unica do YIN se perde, entao vale a nota que acabou de crescer no espectro
+// Compara com o proprio som de 90 a 260 ms atras: corda que ja soava nao cresce, nota errada cresce em outro lugar. Medido em teste/dedilhado.mjs
+const PASSADO=18;let fotos=[],agoraE=0;
+const maximo=(b,m)=>{const k=faixaDe(m);let v=-200;for(let i=Math.floor(k-1);i<=k+1.5;i++)v=Math.max(v,b[i]??-200);return v};
+function guardaFoto(t){if(fotos.length&&Math.abs(t-fotos.at(-1).t)<.012)return;const f=fotos.length<PASSADO?{b:new Float32Array(900)}:fotos.shift();f.t=t;f.b.set(bf.subarray(0,900));fotos.push(f)}
+function cresceu(m,topo){
+  const velhas=fotos.filter(f=>f.t<agoraE-.09&&f.t>agoraE-.26);if(!velhas.length||!temPico(m,topo,[m]))return false;
+  const sobe=x=>pico(x)-Math.min(...velhas.map(f=>maximo(f.b,x)));
+  // a propria nota cresceu, e pelo menos um harmonico dela junto
+  return sobe(m)>=7&&[12,HARM[2],24].some(h=>faixaDe(m+h)<890&&pico(m+h)>=topo-40&&sobe(m+h)>=7)}
 
 // ---------- cada quadro: o que soa agora contra as notas que estao na hora ----------
 function escutar(){
@@ -73,12 +84,11 @@ function escutar(){
   // Estalo da palheta: salto so nos agudos, mesmo com o volume constante
   const agudo=(a,b)=>{let s=0;for(let i=a;i<b;i++){const x=bt[i]-2*bt[i-1]+bt[i-2];s+=x*x}return Math.sqrt(s/(b-a))};
   if(r>.004&&agudo(3456,4096)>agudo(2048,3200)*1.25){if(t-Math.max(ultEstalo,ultOnset)>.07)picos.push(t-.008);ultEstalo=t}
-  let topo=null;
+  agoraE=t;anF.getFloatFrequencyData(bf);let topo=-Infinity;for(let i=4;i<900;i++)if(bf[i]>topo)topo=bf[i];
   const soando=x=>{
     if(!x.vivas.length)return true;
-    if(x.vivas.length===1)return p!==null&&Math.abs(((p-x.vivas[0].n+6)%12+12)%12-6)<.6;   // aceita oitava
+    if(x.vivas.length===1)return p!==null&&Math.abs(((p-x.vivas[0].n+6)%12+12)%12-6)<.6||r>.0025&&cresceu(x.vivas[0].n,topo);   // a altura aceita oitava
     if(r<=.0025)return false;
-    if(topo===null){anF.getFloatFrequencyData(bf);topo=-Infinity;for(let i=4;i<900;i++)if(bf[i]>topo)topo=bf[i]}
     return acordeSoa(x,topo)};
   // so as notas perto da hora, e as longas que ainda podem estar soando
   const J=tol(),PERDE=J+.1,i0=desde(grupos,t-maisLonga-PERDE-1),mudou=performance.now();let novas=false;
@@ -99,7 +109,7 @@ function escutar(){
     if(quando!==undefined&&Math.abs(quando-gt)<J&&(at===undefined||t>at+.03)){x.at=at;certa(repete?0:quando-gt,repete)}}
   // passou da hora sem soar: erro
   for(;proximo<grupos.length&&grupos[proximo].t<=t-PERDE;proximo++){const x=grupos[proximo];if(!x.r&&valendo(x)){x.r='x';errou(x);novas=true}}
-  if(novas)placar()}
+  guardaFoto(t);if(novas)placar()}
 // um ataque so serve para uma nota
 const usado=(q,x,i0,fim)=>{for(let i=i0;i<grupos.length&&grupos[i].t<=fim;i++)if(grupos[i]!==x&&grupos[i].at===q)return true;return false};
 // Erro: a tela da um tranco leve e a corda errada treme e fica cinza por um instante
@@ -108,7 +118,7 @@ function errou(x){
   const a=performance.now();for(const n of x.notas)falha[n.c]=a;
   if(a-tranco.t>350)tranco={t:a,f:a-tranco.t<1500?.45:1}}   // erros em sequencia tremem menos, para nao virar bagunca
 function zerar(t=0,tudo=false){
-  if(tudo&&t===0){tolMax=0;pulou=soTab=false}falha=[];tranco={t:-1e9,f:0};zero=t;proximo=0;ultOnset=ultEstalo=-9;picos=[];
+  if(tudo&&t===0){tolMax=0;pulou=soTab=false}falha=[];fotos=[];tranco={t:-1e9,f:0};zero=t;proximo=0;ultOnset=ultEstalo=-9;picos=[];
   for(const x of grupos)if(tudo||x.t>=t-.01)x.r=x.queda=x.ult=x.q=x.m=x.at=x.dt=x.fx=x.viva=x.rapida=x.antes=undefined;placar()}
 
 // ---------- pontos ----------
