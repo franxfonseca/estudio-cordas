@@ -27,15 +27,13 @@ function focar(notas,dur){
 const foco=(l,t)=>{const x=Math.max(0,Math.min(l.length-1,t*PASSOS)),i=Math.floor(x),y=l[i];return y+((l[i+1]??y)-y)*(x-i)};
 function visao(){
   const deitada=$('visao').value==='tab',A=foco(focoA,t),B=foco(focoB,t),n=B-A,de=[W,H,NC,!!banda,deitada||A.toFixed(3)+'/'+B.toFixed(3)].join();if(de===vistaDe)return vista;vistaDe=de;
-  if(deitada){const X=W*.25,V=W*.65/JANELA,E=Math.min(H*.085,70),Y=H*(banda?.7:.5)+(NC-1)*E/2;return vista={deitada,larg:E*.95,alt:E*.62,cauda:E*.15,X,pos:(c,dt)=>[X+dt*V,Y-(NC-1-c)*E,1]}}
+  if(deitada){const X=W*.25,V=W*.65/JANELA,E=Math.min(H*.085,70),Y=H*(banda?.7:.5)+(NC-1)*E/2;return vista={deitada,larg:E*.95,alt:E*.62,cauda:E*.15,X,pos:(c,dt)=>[X+dt*V,Y-c*E,1]}}
   // corda solta: na borda esquerda, onde quer que a escala esteja
   const x=f=>f?f-.5:A,ponto=(casa,c,dt)=>{const k=1/(1+dt*1.1);return[W/2+(casa-(A+B)/2)*W*.86/n*k,(banda?H*.28+H*.52*k:H*.1+H*.7*k)-c*H*(.24/NC)*k,k]};
-  // no Braco a mizona fica em cima e a mizinha embaixo, perto de quem toca
-  const corda=(casa,c,dt)=>ponto(casa,NC-1-c,dt);
   // os trastes, todos com o mesmo degrade, e a cor deles
   const trastes=[],a=ponto(A,-.8,0),b=ponto(A,-.8,JANELA),cor=g.createLinearGradient(0,b[1],0,a[1]);cor.addColorStop(0,'#fff0');cor.addColorStop(.35,'#ffffff30');cor.addColorStop(1,'#ffffff30');
   for(let f=Math.ceil(A-.001);f<=B+.001;f++)trastes.push([ponto(f,-.8,0),ponto(f,-.8,JANELA)]);
-  return vista={A,B,x,larg:Math.min(W*(.058+.014*trava((12-n)/4)),W*.8/n),alt:H*.044,cauda:W*.01,ponto,corda,pos:(c,dt,f)=>corda(x(f),c,dt),trastes,cor}}
+  return vista={A,B,x,larg:Math.min(W*(.058+.014*trava((12-n)/4)),W*.8/n),alt:H*.044,cauda:W*.01,ponto,pos:(c,dt,f)=>ponto(x(f),c,dt),trastes,cor}}
 
 // ---------- fundo ----------
 // Com a banda atras, a pista ganha um chao quase preto que esmaece no fundo e nas beiradas
@@ -113,7 +111,7 @@ function cordas(){
     if(n.t<=t)ult[n.c]=Math.max(ult[n.c],n.d);else prox[n.c]=Math.min(prox[n.c],n.t)}
   g.textAlign='center';g.textBaseline='middle';
   for(let c=0;c<NC;c++){
-    const a=cn.deitada?cn.pos(c,-.25):cn.corda(cn.A,c,0),b=cn.deitada?cn.pos(c,JANELA):cn.corda(cn.B,c,0),v=vib[c];
+    const a=cn.deitada?cn.pos(c,-.25):cn.ponto(cn.A,c,0),b=cn.deitada?cn.pos(c,JANELA):cn.ponto(cn.B,c,0),v=vib[c];
     // corda parada ha 10 s fica cinza; a cor volta quando a proxima nota dela aparece no fundo
     const er=ms-(falha[c]??-1e9),cinza=er<700?1-(er/700)**2:0,apagada=1-Math.max(trava(11-(t-ult[c])),trava((JANELA-prox[c]+t)/.8)),cor=cinza||apagada?mistura(corDe(c),Math.max(cinza*.85,apagada)):corDe(c),luz=1-.5*apagada;
     if(!v&&cinza){const A=H*.005*Math.max(0,1-er/420)**1.5*Math.cos(er/1000*2*Math.PI*17);g.strokeStyle=cor;g.lineWidth=2.6;g.globalAlpha=.9;g.beginPath();for(let i=0;i<=120;i++){const u=i/120;g.lineTo(a[0]+(b[0]-a[0])*u,a[1]+A*Math.sin(u*Math.PI*7))}g.stroke();g.globalAlpha=1}
@@ -141,7 +139,7 @@ function acordes(){
   for(let i=perto.length-1;i>=0;i--){const x=perto[i];if(x.notas.length<2||x.r==='ok')continue;const dt=onde(x.notas[0]);if(dt<=-PASSA)continue;
     const v=1-(x.t-t)/.9;if(!cn.deitada&&!x.r&&x.t>=t&&v>0)envolve(x.notas,0,v*.8);envolve(x.notas,dt,Math.min(1,(JANELA-dt)*2)*(dt<0?Math.max(0,1+dt/PASSA):1),dt<-.12)}}
 // lugar da mao durante o slide: u vai de 0 (casa de saida) a 1 (casa de chegada)
-const rampa=(n,u,dt)=>{if(cn.deitada){const q=cn.pos(n.c,dt);return[q[0],q[1]+(n.f>n.de?1:-1)*(1-2*u)*cn.alt*.36,1]}return cn.corda(cn.x(n.de)+(cn.x(n.f)-cn.x(n.de))*u,n.c,dt)};
+const rampa=(n,u,dt)=>{if(cn.deitada){const q=cn.pos(n.c,dt);return[q[0],q[1]+(n.f>n.de?1:-1)*(1-2*u)*cn.alt*.36,1]}return cn.ponto(cn.x(n.de)+(cn.x(n.f)-cn.x(n.de))*u,n.c,dt)};
 const segura=n=>n.g.r==='ok'&&(ms-n.g.fx<180||ms-n.g.viva<350);
 // slide e uma rampa ate a casa nova; hammer e pull-off, um arco
 function ligacoes(){

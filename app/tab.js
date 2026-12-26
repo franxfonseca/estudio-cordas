@@ -37,7 +37,7 @@ function desenhaTab(t,W,H){
   const max=Math.max(0,F.linhas.length-cabe);if(tocando)puxada=0;
   const alvo=Math.max(0,Math.min(max,at.l+puxada));puxada=Math.max(-at.l,Math.min(Math.max(0,max-at.l),puxada));
   rolaTab=rolaTab<0||parado.matches?alvo:rolaTab+(alvo-rolaTab)*(1-Math.exp(-Math.min(100,ms-ultTab)/90));ultTab=ms;F.A=A;
-  const topo=j=>y0+e*2.3+(j-rolaTab)*alt,yC=(j,c)=>topo(j)+c*e; // mizona em cima, como no Braco
+  const topo=j=>y0+e*2.3+(j-rolaTab)*alt,yC=(j,c)=>topo(j)+(NC-1-c)*e;
   g.save();g.beginPath();g.rect(0,y0,W,y1-y0);g.clip();g.textBaseline='middle';
   F.linhas.forEach((q,j)=>{const y=topo(j);if(y>y1+e||y+alt<y0)return;const b=y+(NC-1)*e,luz=j===at.l?1:.8;
     if(j===at.l){g.fillStyle='#ffffff12';g.fillRect(x0+at.x,y-e*.6,at.w,(NC-1)*e+e*1.2)}
