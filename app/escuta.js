@@ -119,7 +119,8 @@ function errou(x){
   if(a-tranco.t>350)tranco={t:a,f:a-tranco.t<1500?.45:1}}   // erros em sequencia tremem menos, para nao virar bagunca
 function zerar(t=0,tudo=false){
   limpaVaia();if(tudo&&t===0){tolMax=0;pulou=soTab=false}falha=[];fotos=[];tranco={t:-1e9,f:0};zero=Math.max(0,t);proximo=0;ultOnset=ultEstalo=-9;picos=[];
-  for(const x of grupos)if(tudo||x.t>=t-.01)x.r=x.queda=x.ult=x.q=x.m=x.at=x.dt=x.fx=x.viva=x.rapida=x.antes=undefined;placar()}
+  // pausou com a nota ainda por julgar: ela fica de fora da conta, e a partida continua valendo
+  for(const x of grupos)if(!tudo&&x.t<t-.01){if(!x.r&&x.t>t-1)x.pausa=true}else x.pausa=x.r=x.queda=x.ult=x.q=x.m=x.at=x.dt=x.fx=x.viva=x.rapida=x.antes=undefined;placar()}
 
 // ---------- pontos ----------
 // Pontos da nota (pela dificuldade) vezes o multiplicador: sobe a cada NIVEL seguidas (ate x4) e volta ao inicio no erro
