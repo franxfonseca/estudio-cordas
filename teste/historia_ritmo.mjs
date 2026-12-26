@@ -1,0 +1,8 @@
+// Toca a cena de verdade, sem mexer, e mede se ela trava: node teste/historia_ritmo.mjs [de que passo] [ate qual]
+import { abre, dorme } from './navegador.mjs';
+const [, , de = '0', ate = '18'] = process.argv, { js, foto, fecha, erros } = await abre({ limite: 100, webgl: false });
+const saiu = await js(`(async()=>{audio();historiaDe('abertura',()=>ir('carreira'));const c=cenaNoAr;for(let i=0;i<600&&(c.i<0||$('cortina').className);i++)await new Promise(r=>setTimeout(r,30));if(${de}){for(let i=0;i<600&&!(c.vistos.length===c.cena.quadros.length&&c.vistos.at(-1).ok);i++)await new Promise(r=>setTimeout(r,30));for(let k=1;k<=${de};k++)c.vai(k)}
+ const l=window.medidas=[],p=c.pinta;let a=performance.now(),de0=c.i,t0=a;c.pinta=function(){const t=performance.now();p.call(this);(l[this.i]??=[[],[]])[1].push(performance.now()-t)};window.trocas=[];const anda=t=>{if(c.i!==de0){trocas.push(de0+':'+((t-t0)/1000).toFixed(1)+'s');de0=c.i;t0=t}(l[c.i]??=[[],[]])[0].push(t-a);a=t;if(c.i<${ate}&&!c.acabando)requestAnimationFrame(anda);else window.medido=1};requestAnimationFrame(anda)})()`); if (saiu) { console.log(saiu); await fecha(); process.exit(1) }
+for (let i = 0; i < 900 && !await js('window.medido'); i++) await dorme(100);
+console.log(await js(`medidas.map((x,i)=>{if(!x)return;const q=x[0].slice(1).sort((a,b)=>a-b),d=x[1].sort((a,b)=>a-b);return i+': quadros '+q.length+' meio '+q[q.length>>1]?.toFixed(1)+' p99 '+q[Math.floor(q.length*.99)]?.toFixed(0)+' pior '+q.at(-1)?.toFixed(0)+' ms | desenho '+d[d.length>>1]?.toFixed(1)+' pior '+d.at(-1)?.toFixed(1)}).filter(Boolean).join('\\n')+'\\n'+trocas.join(' ')`));
+console.log('erros', erros); await fecha(); process.exit(0);

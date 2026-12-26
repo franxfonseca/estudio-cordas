@@ -17,7 +17,7 @@ export function baixoV(k) {
   peca(k, [[36, -13], [36, 13], [-10, 24], [-84, 58], [-70, 26], [-34, 0], [-70, -26], [-84, -58], [-10, -24]], '#8a45c9', 5, () => { traco(k, [[30, -9], [-10, -19], [-74, -48]], 4, '#c39be8', false); hachura(k, -80, 26, 70, 30, 8, 2) });
   for (const x of [-12, 8]) forma(k, ret(x, -10, 9, 20), '#f1e6c8', 2.6); forma(k, ret(-34, -9, 8, 18), '#c3ccd0', 3); for (const y of [-5, -1.6, 1.6, 5]) traco(k, [[-30, y], [200, y]], 1.8, '#f4f7f7', false) }
 
-export const CORPO = [340, 480, 170, 445], BRACO = [330, 260, 130, 190];
+export const CORPO = [410, 480, 200, 445], BRACO = [330, 260, 130, 190];
 export const INCL = { guitarra: -.33, baixo: -.3 }, MEIO = { guitarra: [-14, -36], baixo: [-20, -34] };
 export const noInstrumento = (q, x, y = 0) => { const a = INCL[q], [cx, cy] = MEIO[q]; return [cx + Math.cos(a) * x - Math.sin(a) * y, cy + Math.sin(a) * x + Math.cos(a) * y] };
 // mao da palheta: 0 em cima, 1 no meio, 2 embaixo. mao da escala: quanto mais aguda a casa, mais perto do corpo

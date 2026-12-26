@@ -1,0 +1,57 @@
+// O som das cenas: tudo gerado na hora, sem gravacao. Uma musica da banda em camadas (cada um entra quando aparece), ambientes em laco e pancadas soltas
+const T2 = Math.PI * 2, BPM = 138, D16 = 60 / BPM / 4, VOLTA = 64; // quatro compassos
+export const COMPASSO = D16 * 16;
+const HZ = { D: 73.42, d: 73.42, F: 87.31, G: 98, A: 110, B: 116.54, C: 130.81, E: 146.83 }; // d = abafada
+const RIFF = 'D..dd.F.G...F.d.D..dd.F.A.G.F.d.D..dd.F.G...F.d.B..B..C..C..E...', CANTO = [[0, 6, 440], [6, 4, 523.25], [10, 6, 440], [18, 4, 392], [22, 8, 349.23], [32, 6, 440], [38, 4, 523.25], [42, 6, 587.33], [48, 6, 466.16], [54, 6, 523.25], [60, 4, 587.33]];
+let sm = 1; const ru = () => (sm = sm * 16807 % 2147483647) / 1073741823.5 - 1;
+const corda = (o, i0, n, R, f, abafa, vol) => { const P = Math.max(2, Math.round(R / f)), l = Float32Array.from({ length: P }, ru); for (let i = 0; i < P * 2; i++) l[i % P] = (l[i % P] + l[(i + 1) % P]) / 2; for (let i = 0; i < n; i++) { const j = i % P, v = l[j]; l[j] = abafa * (v + l[(j + 1) % P]) / 2; o[(i0 + i) % o.length] += v * vol * Math.min(1, (n - i) / 300) } };
+const passa = (o, R, baixo, alto) => { const a = 1 - Math.exp(-T2 * baixo / R), b = 1 - Math.exp(-T2 * alto / R); let x = 0, y = 0, z = 0; for (let i = 0; i < o.length; i++) { x += (o[i] - x) * a; y += (x - y) * a; z += (y - z) * b; o[i] = y - z } };
+const nivela = (o, pico = .85) => { let m = 0; for (const v of o) m = Math.max(m, Math.abs(v)); if (m) for (let i = 0; i < o.length; i++) o[i] *= pico / m; return o };
+const notas = f => { for (let i = 0; i < VOLTA; i++) if (RIFF[i] !== '.') { let n = 1; while (i + n < VOLTA && RIFF[i + n] === '.') n++; f(RIFF[i], i, n) } };
+const FAZ = { // cada um devolve os canais: laco de quatro compassos
+  guitarra(R, N) { return [1, 2].map(s => { sm = 77 * s; const o = new Float32Array(N); notas((c, i, n) => { for (const [m, v] of [[1, 1], [1.4983, .8], [2, .7]]) corda(o, Math.round(i * D16 * R), Math.round(n * D16 * R), R, HZ[c] * m * (s > 1 ? 1.003 : 1), c === 'd' ? .95 : .9985, v) }); for (let i = 0; i < N; i++) o[i] = Math.tanh(o[i] * 5); passa(o, R, 3300, 95); passa(o, R, 4200, 60); return nivela(o) }) },
+  baixo(R, N) { sm = 9; const o = new Float32Array(N); notas((c, i, n) => corda(o, Math.round(i * D16 * R), Math.round(n * D16 * R), R, HZ[c] / (c === 'B' || c === 'C' || c === 'E' ? 2 : 1), c === 'd' ? .985 : .9992, 1)); for (let i = 0; i < N; i++) o[i] = Math.tanh(o[i] * 1.6); passa(o, R, 900, 30); return [nivela(o)] },
+  canto(R, N) { const o = new Float32Array(N); for (const [i, n, f] of CANTO) { const a = Math.round(i * D16 * R), L = Math.round(n * D16 * R * .96); let p = 0; for (let j = 0; j < L; j++) { const t = j / R; p += f * (1 + .012 * Math.sin(T2 * 5.6 * t) * Math.min(1, t * 4) - .06 * Math.exp(-t * 30)) / R; const v = 2 * (p % 1) - 1, e = Math.min(1, t * 60, (L - j) / 900) * (.65 + .35 * Math.exp(-t * 3)); o[(a + j) % N] += v * e; o[(a + j + Math.round(R * .27)) % N] += v * e * .25 } } for (let i = 0; i < N; i++) o[i] = Math.tanh(o[i] * 2.4); passa(o, R, 1900, 260); return [nivela(o)] },
+  bateria(R, N) { sm = 5; const o = new Float32Array(N), bate = (i, seg, f) => { const a = Math.round(i * D16 * R); for (let j = 0; j < seg * R; j++) o[(a + j) % N] += f(j / R) }; let q = 0; const chia = () => { const v = ru(), r = v - q; q = v; return r };
+    for (let c = 0; c < 4; c++) { for (const i of c === 3 ? [0, 3, 6, 9] : [0, 3, 8, 10]) bate(c * 16 + i, .24, t => Math.sin(T2 * (48 * t + 5.4 * (1 - Math.exp(-t * 34)))) * Math.exp(-t * 15) * 1.5); for (const i of c === 3 ? [4, 12, 13, 14, 15] : [4, 12]) bate(c * 16 + i, .22, t => (ru() * .8 + Math.sin(T2 * 190 * t) * .7) * Math.exp(-t * 19)); for (let i = 0; i < 16; i += 2) bate(c * 16 + i, .06, t => chia() * .3 * Math.exp(-t * 60)) } bate(0, 1.3, t => chia() * .6 * Math.exp(-t * 3)); return [nivela(o)] },
+};
+const LACO = { // ambientes
+  bar(R, N) { sm = 21; const o = new Float32Array(N), v = [0, 1, 2, 3, 4].map(i => [2 * Math.cos(T2 * (190 + i * 70) / R) * .992, Math.round((2 + i * .7) * N / R), i * 1.3, 0, 0, 0]); for (let i = 0; i < N; i++) { const x = ru(); for (const q of v) { if (!(i % 48)) q[5] = Math.max(0, Math.sin(T2 * q[1] * i / N + q[2]) * Math.sin(T2 * 2 * i / N + q[2] * 3)); const y = x * .05 + q[0] * q[3] - .984 * q[4]; q[4] = q[3]; q[3] = y; o[i] += y * q[5] } } for (const [t, f] of [[.8, 2600], [3.1, 3150], [3.2, 2480], [5.7, 2900]]) { const a = Math.round(t * R); for (let j = 0; j < R * .5 && a + j < N; j++) o[a + j] += Math.sin(T2 * f * j / R) * Math.exp(-j / R * 14) * 2.2 } return [nivela(o, .6)] },
+  noite(R, N) { const o = new Float32Array(N); for (let i = 0; i < N; i++) { const t = i / R; for (const [f, p, z] of [[4150, .42, 0], [4620, .61, .2]]) { const u = (t + z) % p; if (u < .16) o[i] += Math.sin(T2 * f * t) * Math.max(0, Math.sin(T2 * 25 * u)) * .5 } } return [nivela(o, .35)] },
+  manha(R, N) { sm = 31; const o = new Float32Array(N); for (let k = 0; k < 11; k++) { let a = Math.round((ru() + 1) / 2 * (N - R * .5)), f = 2300 + (ru() + 1) * 700; for (let p = 0; p < 2 + k % 3; p++, a += R * .13) for (let j = 0, h = 0; j < R * .09; j++) { h += (f + 900 * Math.sin(Math.PI * j / (R * .09))) / R; o[Math.floor(a + j) % N] += Math.sin(T2 * h) * Math.sin(Math.PI * j / (R * .09)) * .5 } } return [nivela(o, .4)] },
+  zumbido(R, N) { const o = new Float32Array(N); for (let i = 0; i < N; i++) { const t = i / R; for (const [m, v] of [[1, 1], [2, .6], [3, .5], [5, .3], [7, .2]]) o[i] += Math.sin(T2 * 60 * m * t) * v } return [nivela(o, .5)] },
+};
+const SOLTO = { // [segundos, amostra em t]
+  vira: [.34, () => { let y = 0; return t => { y += (ru() - y) * (.06 + .5 * Math.sin(Math.PI * t / .34)); return y * Math.sin(Math.PI * t / .34) } }],
+  pop: [.09, () => t => Math.sin(T2 * (320 * t + 900 * t * t * 6)) * Math.exp(-t * 40)],
+  carimbo: [.22, () => t => (Math.sin(T2 * (70 * t + 3 * (1 - Math.exp(-t * 40)))) + ru() * .4 * Math.exp(-t * 60)) * Math.exp(-t * 18)],
+  latido: [.62, () => { let p = 0, a = 0, b = 0; return t => { const u = t < .3 ? t : t - .32; if (u < 0 || u > .2) return 0; p += (520 - 1500 * u + 260 * Math.sin(Math.PI * u / .2)) / 48000; const x = (2 * (p % 1) - 1 + ru() * .5) * Math.sin(Math.PI * Math.min(1, u / .2)) ** .6, y = x * .035 + 1.86 * a - .885 * b; b = a; a = y; return Math.tanh(y * .9) } }],
+  estouro: [1.5, () => t => (ru() * Math.exp(-t * 4) + Math.sin(T2 * (42 * t + 6 * (1 - Math.exp(-t * 20)))) * 1.6 * Math.exp(-t * 5))],
+  morre: [.5, () => t => ru() * Math.exp(-t * 26) + (Math.floor(t * 34) % 3 ? 0 : ru() * .5 * Math.exp(-t * 7))],
+  chute: [.9, () => t => Math.sin(T2 * (62 * t + 5 * (1 - Math.exp(-t * 30)))) * 1.4 * Math.exp(-t * 9) + ru() * Math.exp(-t * 45) + Math.sin(T2 * 410 * t + 5 * Math.sin(T2 * 27 * t)) * .25 * Math.exp(-t * 5)],
+  passo: [.16, () => t => (ru() * .5 * Math.exp(-t * 50) + Math.sin(T2 * 90 * t)) * Math.exp(-t * 28)],
+  range: [.5, () => { let p = 0; return t => { p += (210 + 90 * Math.sin(T2 * 1.6 * t)) / 48000; return ((p % 1) < .12 ? 1 : -.1) * Math.sin(Math.PI * t / .5) * .6 } }],
+  tosse: [.3, () => { let y = 0; return t => { y += (ru() - y) * .25; return y * Math.exp(-((t - .05) ** 2) * 900) * 1.4 + y * Math.exp(-((t - .2) ** 2) * 900) } }],
+};
+export class Som {
+  constructor(ac, saida = ac.destination) { this.ac = ac; this.R = ac.sampleRate; this.feitos = {}; this.vivos = new Set(); this.mestre = ac.createGain(); this.mestre.gain.value = .36; const c = ac.createDynamicsCompressor(); c.threshold.value = -8; c.ratio.value = 12; c.attack.value = .003; this.mestre.connect(c).connect(saida);
+    // a sala da garagem
+    this.banda = ac.createBiquadFilter(); this.banda.type = 'lowpass'; this.banda.frequency.value = 18000; const s = ac.createConvolver(), g = ac.createGain(), n = Math.round(this.R * .55), b = ac.createBuffer(2, n, this.R); for (let q = 0; q < 2; q++) { const o = b.getChannelData(q); sm = 91 + q; for (let i = 0; i < n; i++) o[i] = ru() * Math.exp(-i / n * 6) } s.buffer = b; g.gain.value = .35; this.banda.connect(this.mestre); this.banda.connect(s).connect(g).connect(this.mestre); this.camadas = {}; this.lacos = {} }
+  buf(nome) { return this.feitos[nome] ??= (() => { const { ac, R } = this, banda = FAZ[nome], laco = LACO[nome]; if (banda || laco) { const r = banda ? R : 24000, N = Math.round((banda ? D16 * VOLTA : 7) * r), c = (banda || laco)(r, N), b = ac.createBuffer(c.length, N, r); c.forEach((o, i) => b.copyToChannel(o, i)); return b } const [s, f] = SOLTO[nome]; sm = 1234; const o = new Float32Array(Math.round(s * R)), q = f(); for (let i = 0; i < o.length; i++) o[i] = q(i / R) * Math.min(1, (o.length - i) / 300); nivela(o, .8); const b = ac.createBuffer(1, o.length, R); b.copyToChannel(o, 0); return b })() }
+  // um pedaco por vez, para preparar durante a cortina
+  *prepara() { for (const n of [...Object.keys(FAZ), ...Object.keys(LACO), ...Object.keys(SOLTO)]) { this.buf(n); yield } }
+  fonte(nome, destino, vol, loop) { const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = this.buf(nome); s.loop = !!loop; g.gain.value = vol; s.connect(g).connect(destino); this.vivos.add(s); s.onended = () => { this.vivos.delete(s); g.disconnect() }; return { s, g } }
+  toque(nome, vol = 1, quando = 0) { this.fonte(nome, this.mestre, vol).s.start(this.ac.currentTime + quando) }
+  vai(g, v, seg) { const p = g.gain ?? g, t = this.ac.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + seg) }
+  // todas as camadas da banda partem juntas; quem ainda nao entrou fica em zero. abafa: ouvida de fora
+  comeca(vols = {}, abafa = 18000) { this.para(.02); const t = this.ac.currentTime + .03; this.banda.frequency.cancelScheduledValues(0); this.banda.frequency.value = abafa; for (const n of Object.keys(FAZ)) { const c = this.camadas[n] = this.fonte(n, this.banda, vols[n] || 0, true); c.s.start(t) } this.desde = t }
+  camada(vols, seg = .04) { for (const n in vols) if (this.camadas[n]) this.vai(this.camadas[n].g, vols[n], seg) }
+  abafa(hz, seg = .1) { const p = this.banda.frequency, t = this.ac.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.exponentialRampToValueAtTime(hz, t + seg) }
+  para(seg = .3) { for (const c of Object.values(this.camadas)) { this.vai(c.g, 0, seg); c.s.stop(this.ac.currentTime + seg + .02) } this.camadas = {} }
+  // a fita parando: tudo desce de tom ate sumir
+  desliga(seg = .8) { const t = this.ac.currentTime; for (const c of Object.values(this.camadas)) { c.s.playbackRate.setValueAtTime(1, t); c.s.playbackRate.exponentialRampToValueAtTime(.06, t + seg); this.vai(c.g, 0, seg); c.s.stop(t + seg + .05) } this.camadas = {} }
+  ambiente(nome, vol = .3, seg = .6) { for (const n in this.lacos) if (n !== nome) { const c = this.lacos[n]; this.vai(c.g, 0, seg); c.s.stop(this.ac.currentTime + seg + .05); delete this.lacos[n] } if (!nome) return; if (this.lacos[nome]) return this.vai(this.lacos[nome].g, vol, seg); const c = this.lacos[nome] = this.fonte(nome, this.mestre, 0, true); c.s.start(); this.vai(c.g, vol, seg) }
+  // em que ponto do compasso a musica esta, para os desenhos baterem junto
+  tempo() { return this.desde && Object.keys(this.camadas).length ? Math.max(0, this.ac.currentTime - this.desde - (this.ac.outputLatency || 0)) / (D16 * 4) : null }
+  fim(seg = .35) { this.vai(this.mestre, 0, seg); setTimeout(() => { for (const s of this.vivos) try { s.stop() } catch { } this.mestre.disconnect() }, seg * 1000 + 80) }
+}

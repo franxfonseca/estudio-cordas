@@ -2,7 +2,7 @@
 // e o que se mexe e o musico, o publico e a camera. O lugar visto de cada camera e desenhado fora da linha principal (cenario.mjs);
 // aqui so se cola o que ja esta pronto, com a banda no meio. Quem escolhe a camera e o diretor (diretor.mjs). Gera app/palco.js: npm run cena
 import { elipse, forma } from './traco.mjs';
-import { com, cola, guardado, limpa, quantos, noTronco, naCabeca } from './ferramentas.mjs';
+import { com, cola, guardado, limpa, quantos, noTronco, naCabeca, pose } from './ferramentas.mjs';
 import { CORPOS, bocaVoz } from './nanquim.mjs';
 import { COSTAS } from './costas.mjs';
 import { CORPO, MEIO, INCL, guitarra, baixoV, palheta, escala, kit, hastes, prato, bracoB, estalo, daNome } from './instrumentos.mjs';
@@ -14,14 +14,7 @@ let c, g, E = 1, larg = 1920, S = null, qual = '', ultimo = '', fila = [], traco
 if (typeof document === 'undefined') trabalha(); // este mesmo arquivo, aberto pelo ajudante
 
 // ---------- poses ----------
-// animo: normal, festa (x4) ou triste (errando). passo 0 = bateu no tempo, 1 = voltando, 2 = em cima, 3 = preparando. lado = -1 ou 1
-const POSES = {
-  normal: { abaixa: [13, 5, 0, 5], cab: [1, .35, -.25, .15], inc: [.075, .045, .02, .04] },
-  festa: { abaixa: [28, 9, -3, 12], cab: [1.9, .5, -.8, -.2], inc: [.15, .08, .03, .08] },
-  triste: { abaixa: [8, 8, 11, 11], cab: [1.5, 1.5, 1.7, 1.7], inc: [.05, .05, .06, .06] },
-};
 const poseSolo = (animo, passo, lado) => { const p = pose(animo, passo, lado); return { ...p, abaixa: p.abaixa * .2, inc: p.inc * .8 } }; // sentado, quase nao sobe nem desce
-const pose = (animo, passo, lado) => { const p = POSES[animo]; return { animo, passo, lado, abaixa: p.abaixa[passo], cab: p.cab[passo], inc: p.inc[passo] * lado } };
 const corpo = (q, p, costas) => guardado(`${q}/${p.animo}${p.passo}${p.lado}${costas ? 'c' : ''}`, q === 'bateria' ? [300, 420, 150, 290] : CORPO, k => (costas ? COSTAS : CORPOS)[q](k, p));
 const boca = n => guardado('boca/' + n, [60, 50, 30, 25], k => bocaVoz(k, n));
 const instrumento = q => guardado('instrumento/' + q, [440, 330, 180, 210], k => com(k, ...MEIO[q], INCL[q], () => (q === 'guitarra' ? guitarra : baixoV)(k)));

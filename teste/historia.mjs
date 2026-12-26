@@ -1,0 +1,11 @@
+// Fotografa uma cena da historia, passo a passo, e mede quanto demora para preparar. node teste/historia.mjs [cena] [LxA] [so os passos 3,4] [em que momentos .2,.9]
+import { abre, dorme } from './navegador.mjs';
+const [, , id = 'abertura', tam = '1920x1080', so] = process.argv, [w, h] = tam.split('x').map(Number), { js, cmd, foto, fecha, erros } = await abre({ limite: 150 });
+await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+await js(`(async()=>{audio();window.t0=performance.now();historiaDe('${id}',()=>ir('carreira'));for(let i=0;i<900&&!cenaNoAr.pronta&&!cenaNoAr.falhou;i++)await new Promise(r=>setTimeout(r,20));window.t1=performance.now();cenaNoAr.passos[0].s=1e9;for(let i=0;i<900&&!cenaNoAr.vistos.at(-1)?.ok||cenaNoAr.vistos.length<cenaNoAr.cena.quadros.length;i++)await new Promise(r=>setTimeout(r,50));window.t2=performance.now()})()`);
+console.log('pronta em', await js('Math.round(t1-t0)+" ms, tudo em "+Math.round(t2-t0)+" ms, "+(cenaNoAr.falhou?"FALHOU":cenaNoAr.passos.length+" passos, "+cenaNoAr.passos.reduce((s,p)=>s+p.s,0).toFixed(1)+" s")')); console.log(await js('JSON.stringify(cenaNoAr.tempos)')); await dorme(1200);
+const n = await js('cenaNoAr.passos.length'), quais = so ? so.split(',').map(Number) : [...Array(n).keys()];
+// para o relogio e pinta cada passo em dois momentos: logo depois de comecar e no fim
+await js(`(()=>{const c=cenaNoAr,V=Object.getPrototypeOf(c).vai;c.calmo=true;c.vai=()=>{};window.poe=(i,u)=>{for(let k=c.i+1;k<=i;k++)V.call(c,k);c.passos[i].dur??=c.passos[i].s;c.passos[i].s=1e9;c.t=c.passos[i].dur*u;c.T=c.t+1;const t0=performance.now();for(let j=0;j<5;j++)c.pinta();c.v.m.getImageData(0,0,1,1);const r=(performance.now()-t0)/5;return Math.round(r*10)/10}})()`); const gasta = [];
+for (const i of quais) for (const u of i === 9 || so ? (process.argv[5] || '.2,.72,.97').split(',').map(Number) : [.97]) { gasta.push(i + ': ' + await js(`poe(${i},${u})`)); await js("for(const e of document.querySelectorAll('.fala'))e.style.animation='none'"); await dorme(250); await foto(`h${String(i).padStart(2, '0')}_${Math.round(u * 100)}`) }
+if (!so) { await js('cenaNoAr.calmo=false;cenaNoAr.acaba()'); await dorme(1500); await foto('h99_pagina') } console.log('ms por desenho', gasta.join(', ')); console.log('erros', erros); await fecha(); process.exit(0);

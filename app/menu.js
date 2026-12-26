@@ -53,6 +53,7 @@ async function carrega(denovo){
 let assinatura='';
 function cartazes(){const d=CARREIRA.map((l,k)=>({nome:l.nome,aberto:aberto(inst,k),linha:aberto(inst,k)?feitas(inst,k)+' DE '+l.musicas.length:l.musicas.length+' MÚSICAS'})),s=JSON.stringify(d);if(s!==assinatura){assinatura=s;Cena.lugares(d)}escreve();mostraCase()}
 async function ir(t){
+  if(t==='carreira'&&telaAtual!=='carreira'&&!veioDoJogo&&!vistas().includes(CENA_DE[0]))return historiaDe(CENA_DE[0],()=>ir('carreira'));
   const de=telaAtual;telaAtual=t;
   if(!await carrega()){telaAtual=t='lib'}
   if(telaAtual!==t||t==='titulo'&&!$('jogo').hidden)return;
@@ -62,6 +63,16 @@ async function ir(t){
   if(telaAtual!==t)return;if(t!=='titulo')confere();
   await ({titulo(){},inicio:telaInicio,carreira:telaCarreira,lib:biblioteca,treino(){abreQuarto(+$('treino').style.getPropertyValue('--chega').slice(0,-2));return biblioteca()},tplacar:telaPlacar,conq:telaConquistas,opcoes:telaOpcoes,tsom:telaTeste})[t]();
 }
+// Historia da carreira: em que lugar cada cena fica guardada para rever. Quem desenha e toca e o historia.js
+const CENA_DE={0:'abertura'},vistas=()=>lerJ('vistas',[]);let cenaNoAr=null;
+function historiaDe(id,depois){
+  if(cenaNoAr||$('cortina').className==='fecha')return;audio();ac.resume();const T=$('historia');
+  const c=cenaNoAr=Historia.nova(id,T,ac,{nome:NOME,calmo:parado.matches,aoFalar:t=>T.querySelector('.lido').textContent=t,fim(){
+    guarda('vistas',JSON.stringify([...new Set([...vistas(),id])]));cortina(()=>{T.hidden=true;c.mata();cenaNoAr=null;Cena.liga(true);depois()},'Garagem','Onde tudo começa')}});
+  c.prepara().catch(e=>{console.warn('historia:',e);c.falhou=true});
+  cortina(()=>{T.hidden=false;Cena.liga(false)},'Anos depois…','num bar qualquer',()=>{if(c.falhou){c.sai();return true}if(!c.pronta)return false;if(c.i<0)c.comeca();return true})}
+addEventListener('keydown',e=>{if(!cenaNoAr||/^F\d/.test(e.key))return;e.stopImmediatePropagation();e.preventDefault();if(e.repeat||$('cortina').className==='fecha')return;if(e.code==='Escape')cenaNoAr.sai();else if(/^(Enter|NumpadEnter|Space|ArrowRight|ArrowDown)$/.test(e.code))cenaNoAr.avanca()},true);
+$('historia').onclick=()=>cenaNoAr?.avanca();
 // Entrada da musica: seis cordas fecham a tela, aparece o nome, e abrem quando o audio carregou
 let veioDoJogo=false,fechando=0;
 $('cortina').append(...COR.map((c,i)=>{const d=cria('i');d.style.cssText='--cor:'+c+';--n:'+i+';--l:'+(5-i*.6)+'px';return d}),cria('div'));
@@ -113,6 +124,7 @@ function telaCarreira(){
     else f.push(cria('p','','Nenhuma música '+(inst==='bass'?'de baixo':'de guitarra')+' aqui ainda.'))}
   const nav=cria('div','nav'),seta=(d,n)=>{const b=cria('button','',d<0?'‹':'›');b.setAttribute('aria-label',n);b.disabled=!CARREIRA[k+d];b.onclick=()=>mudaLugar(lugar+d);return b};
   nav.append(seta(-1,'Lugar anterior'),cria('span','',(k+1)+' de '+CARREIRA.length),seta(1,'Próximo lugar'));
+  if(vistas().includes(CENA_DE[k])){const b=cria('button','rever','Rever a história');b.onclick=()=>historiaDe(CENA_DE[k],()=>ir('carreira'));nav.append(b)}
   const fo=folha('papel',cabecalho(ok?'Setlist':'Trancado',...trocaInst(telaCarreira)),...f,cria('p','total',total+' de '+CARREIRA.reduce((s,l)=>s+l.musicas.length*5,0)+' estrelas na turnê'));fo.style.setProperty('--cor',COR_LUGAR[k]);
   T.replaceChildren(fo,nav);
   if(novoEncore){novoEncore=false;setTimeout(()=>{if(telaAtual==='carreira'&&$('jogo').hidden)acorde()},900)}

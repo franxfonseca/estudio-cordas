@@ -21,7 +21,10 @@ export function maoN(k, x, y, cor, a = 0) { com(k, x, y, a, () => { pecaN(k, cur
 export const mao = maoN;
 export const noTronco = (k, p, f) => com(k, p.lado * p.inc * 60, QUADRIL + p.abaixa, p.inc, f), naCabeca = (k, p, f) => com(k, 0, -126 + Math.max(0, p.cab) * 9, p.lado * p.cab * .1, f);
 const semNome = s => [...s].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 99991, 7) + 1;
-let E = 1; const guardados = new Map(), fator = {};
+let E = 1, base = 1, guardados = new Map(); const fator = {};
+// varias prateleiras de desenhos, cada uma no seu tamanho: os quadrinhos tem uma por quadro. b: em que escala a banda aparece ali, r: pontos da tela por unidade
+export const prateleira = (r, b, mapa = new Map()) => { base = b; E = r * b; return guardados = mapa };
+export const guardadoEm = (id, caixa, esc, f) => guardado(id, caixa, f, esc / base);
 // q: quanto cada tipo de desenho precisa ser maior que o normal (quem esta perto da camera)
 export const limpa = (e, q = {}) => { E = e; guardados.clear(); for (const k in fator) delete fator[k]; Object.assign(fator, q) }, quantos = () => guardados.size;
 // o publico de todas as cameras juntas nao cabe na memoria: passou do limite de pontos, sai o que esta ha mais tempo sem uso
@@ -31,3 +34,11 @@ const novaTela = (w, h) => { if (typeof document === 'undefined') return new Off
 export function guardado(id, [w, h, ox, oy], f, q) { let s = guardados.get(id); if (!s) { const tipo = id.split('/')[0], e = E * (q || fator[tipo] || 1), cv = novaTela(Math.ceil(w * e), Math.ceil(h * e)), k = cv.getContext('2d', maximo < Infinity ? { willReadFrequently: true } : undefined); k.scale(e, e); k.translate(ox, oy); const antes = semente(semNome(tipo)); f(k); semente(antes); s = { cv, w, h, ox, oy }; guardados.set(id, s);
     if (maximo < Infinity) { pontos += cv.width * cv.height; for (const [i, x] of guardados) { if (pontos <= maximo || x === s) break; guardados.delete(i); pontos -= x.cv.width * x.cv.height } } } else if (maximo < Infinity) { guardados.delete(id); guardados.set(id, s) } return s }
 export const cola = (k, s, x = 0, y = 0) => k.drawImage(s.cv, x - s.ox, y - s.oy, s.w, s.h);
+// ---------- poses da banda ----------
+// animo: normal, festa (x4) ou triste (errando). passo 0 = bateu no tempo, 1 = voltando, 2 = em cima, 3 = preparando. lado = -1 ou 1
+const POSES = {
+  normal: { abaixa: [13, 5, 0, 5], cab: [1, .35, -.25, .15], inc: [.075, .045, .02, .04] },
+  festa: { abaixa: [28, 9, -3, 12], cab: [1.9, .5, -.8, -.2], inc: [.15, .08, .03, .08] },
+  triste: { abaixa: [8, 8, 11, 11], cab: [1.5, 1.5, 1.7, 1.7], inc: [.05, .05, .06, .06] },
+};
+export const pose = (animo, passo, lado) => { const p = POSES[animo]; return { animo, passo, lado, abaixa: p.abaixa[passo], cab: p.cab[passo], inc: p.inc[passo] * lado } };
