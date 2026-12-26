@@ -17,9 +17,12 @@ export class Diretor {
   // devolve o que esta no ar: { n, zoom, x } ou { viagem: j, u }
   quadro(t, d) {
     const B = d.batidas || []; this.compassos(B);
+    // abertura da musica: a camera vem de outro ponto do lugar ate a da musica (ou so se aproxima, se a viagem nao ficou pronta)
+    if (d.abertura) { const { u, parada, cheia } = d.abertura, N = cheia && !this.calmo ? this.palco.temAbertura() : 0; if (this.trilho) { this.trilho = null; this.prox = null; this.palco.chegou() } if (this.prox?.viagem) this.prox = null; this.abriu = !parada; this.comeca = false; this.ult = t;
+      if (this.palco.tem(this.inicio)) this.n = this.inicio; else this.palco.pede(this.inicio); const j = Math.floor(u * N); if (N && !parada && j < N) return { viagem: j, N, a: this.palco.deOnde(), b: this.inicio }; return { n: this.n, zoom: this.calmo || parada || N ? 1 : 1 + (cheia ? .24 : .1) * (1 - u) ** 2, x: .5 } }
     if (!this.comeca || t < this.ult - .3 || t > this.ult + 2) { // comeco da musica, ou pulou para outro ponto
       if (this.trilho) { this.n = this.palco.tem(this.trilho.n) ? this.trilho.n : this.n; this.trilho = null; this.prox = null } if (t < 1 && this.palco.tem(this.inicio) && this.n !== this.inicio) { this.n = this.inicio; this.prox = null }
-      this.comeca = true; this.veioDeViagem = false; if (this.prox?.viagem) this.prox = null; this.planeja(t, d) } this.ult = t;
+      this.comeca = true; this.veioDeViagem = !!this.abriu; if (this.abriu) { this.abriu = false; this.palco.chegou() } if (this.prox?.viagem) this.prox = null; this.planeja(t, d) } this.ult = t;
     if (this.trilho) { const j = Math.floor((t - this.trilho.ini) * QPS); if (j < this.trilho.N) return { viagem: Math.max(0, j), N: this.trilho.N, a: this.n, b: this.trilho.n }; const fim = this.trilho.ini + this.trilho.N / QPS; this.n = this.trilho.n; this.trilho = null; this.prox = null; this.veioDeViagem = true; this.palco.chegou(); this.planeja(fim, d) }
     if (t >= this.ate && this.prox) { const p = this.prox;
       if (p.n !== undefined && this.palco.tem(p.n) && (!p.viagem || this.palco.temViagem())) { const h = t - this.ate < .25 ? this.ate : t;

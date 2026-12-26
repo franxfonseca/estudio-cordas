@@ -118,7 +118,7 @@ function errou(x){
   const a=performance.now();for(const n of x.notas)falha[n.c]=a;
   if(a-tranco.t>350)tranco={t:a,f:a-tranco.t<1500?.45:1}}   // erros em sequencia tremem menos, para nao virar bagunca
 function zerar(t=0,tudo=false){
-  if(tudo&&t===0){tolMax=0;pulou=soTab=false}falha=[];fotos=[];tranco={t:-1e9,f:0};zero=t;proximo=0;ultOnset=ultEstalo=-9;picos=[];
+  if(tudo&&t===0){tolMax=0;pulou=soTab=false}falha=[];fotos=[];tranco={t:-1e9,f:0};zero=Math.max(0,t);proximo=0;ultOnset=ultEstalo=-9;picos=[];
   for(const x of grupos)if(tudo||x.t>=t-.01)x.r=x.queda=x.ult=x.q=x.m=x.at=x.dt=x.fx=x.viva=x.rapida=x.antes=undefined;placar()}
 
 // ---------- pontos ----------

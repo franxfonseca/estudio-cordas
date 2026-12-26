@@ -1,5 +1,5 @@
 // A musica aberta: carrega notas e audio, toca, pausa, e os controles da tela do jogo
-let musica,modo,parte,D,grupos=[],maisLonga=0,ac,bufs,sons={},fontes=[],gb,gr,tocando=false,base=0,inicio=0,dur=0,pedido=0,pulou=false;
+let musica,modo,parte,D,grupos=[],maisLonga=0,ac,bufs,sons={},fontes=[],gb,gr,tocando=false,jaTocou=false,base=0,inicio=0,dur=0,pedido=0,pulou=false;
 const agora=()=>tocando?Math.max(base,base+ac.currentTime-inicio):base;
 
 // ---------- audio e saida de som ----------
@@ -22,9 +22,9 @@ async function som(m,nome){
 // ---------- abrir ----------
 async function abrir(m,id,doInicio){
   Cena.liga(false);$('cena').classList.add('fora');$('dicas').hidden=true;
-  if(doInicio)modoTab(treino);const p=++pedido,t=musica===m&&!doInicio?agora():0;if(tocando)parar();audio();ac.resume();
+  if(doInicio)modoTab(treino);const p=++pedido,t=musica===m&&!doInicio?Math.max(0,agora()):0;if(tocando)parar();audio();ac.resume();
   // o audio aberto ocupa uns 300 MB: so o da musica atual fica guardado
-  if(musica?.pasta!==m.pasta){sons={};bufs=null;D=null;g.reset()}
+  if(musica?.pasta!==m.pasta){sons={};bufs=null;D=entrada=null;g.reset()}
   musica=m;parte=m.partes.find(q=>q.id===id);modo=parte.inst;for(const x of document.querySelectorAll('.tela'))x.hidden=true;$('jogo').hidden=false;$('fim').hidden=$('afina').hidden=$('ajustes').hidden=true;$('nome').textContent=m.nome;$('play').disabled=true;$('play').textContent='Carregando';
   $('partes').replaceChildren(...m.partes.map(q=>{const b=cria('button',q===parte?'on':'',rotulo(m,q));b.onclick=()=>{if(q!==parte)abrir(m,q.id)};return b}));
   let d;
@@ -37,7 +37,7 @@ async function abrir(m,id,doInicio){
   grupos=[];for(const n of d.notas){const u=grupos.at(-1);if(u&&n.t-u.t<.03)u.notas.push(n);else grupos.push({t:n.t,notas:[n]});n.g=grupos.at(-1)}
   for(const x of grupos){x.fim=Math.max(...x.notas.map(n=>n.d));x.vivas=x.notas.filter(n=>!n.x);x.igual=x.notas.map(n=>n.n).join()}
   const ult={};for(const n of d.notas){if(n.l&&ult[n.c]?.f===n.de){n.o=ult[n.c];if(n.l==='s'||n.l==='S'){n.o.vai=n;n.ini=Math.max(n.o.t,n.t-.3)}}ult[n.c]=n}
-  D=d;base=t;zerar(0,true);pulou=t>0;$('play').disabled=false;$('play').textContent='Tocar'}
+  D=d;preparaAbertura();base=t;zerar(0,true);pulou=t>0;$('play').disabled=false;$('play').textContent='Tocar'}
 
 // ---------- a banda atras da pista: o lugar da musica na carreira. Cada musica comeca numa camera, e passa por todas as do lugar ----------
 let banda=null,animo='normal';
@@ -53,15 +53,18 @@ async function prepararPalco(m){
 // x4 anima a banda; metade das ultimas 8 notas erradas desanima
 const veAnimo=c=>{const u=c.f.slice(-8);animo=u.length>5&&u.filter(x=>x.r==='x').length>=4?'triste':c.x===4?'festa':'normal'};
 function mostraBanda(t,ms){
-  if(!banda)return;Palco.adianta(3);banda.bat??=(D.batidas||[]).map(([t],i)=>[t,i%2?'c':'b']); // musica sem palco.json: bumbo e caixa alternam no tempo
-  Palco.quadro({...banda,...treino?{gui:D.notas,bai:D.notas}:{},t,tocando,batidas:D.batidas,secoes:D.secoes,animo:anT?animo:'normal',erro:ms-tranco.t<420?(treino?'solo':modo==='bass'?'baixo':'guitarra'):''})}
+  if(!banda)return;Palco.adianta(3);if(banda.de!==D){banda.de=D;banda.bat??=(D.batidas||[]).map(([t],i)=>[t,i%2?'c':'b']); // musica sem palco.json: bumbo e caixa alternam no tempo
+    banda.bat=[...entrada.conta.map(c=>[c.t,'h']),...banda.bat.filter(b=>b[0]>=entrada.som-.1)]} // na contagem, o baterista marca
+  Palco.quadro({...banda,...treino?{gui:D.notas,bai:D.notas}:{},t,tocando,abertura:cameraDaAbertura(),batidas:D.grade,secoes:D.secoes,animo:anT?animo:'normal',erro:ms-tranco.t<420?(treino?'solo':modo==='bass'?'baixo':'guitarra'):''})}
 let ajeita;addEventListener('resize',()=>{barraDe='';clearTimeout(ajeita);ajeita=setTimeout(()=>{if(banda&&!$('jogo').hidden)Palco.monta($('palco'),...palcoDe(musica))},120)});
 
 // ---------- tocar ----------
-function parar(){base=agora();tocando=false;fontes.forEach(f=>f.stop());fontes=[];$('play').textContent='Tocar'}
+function parar(){base=Math.max(0,agora());tocando=false;fontes.forEach(f=>f.stop());fontes=[];$('play').textContent='Tocar'}
 function tocar(){
   if(base>=dur-.1)base=0;zerar(base,base===0);$('fim').hidden=$('afina').hidden=true;inicio=ac.currentTime+.08;
-  fontes=bufs.map((b,i)=>{const f=ac.createBufferSource();f.buffer=b;f.connect(i?gr:gb);f.start(inicio,base);return f});
+  // do comeco, o tempo parte de antes do zero: e a abertura, com a contagem
+  const abre=base===0;if(abre){if(jaTocou)cheia=false;jaTocou=true;base=tempos().ini}
+  fontes=bufs.map((b,i)=>{const f=ac.createBufferSource();f.buffer=b;f.connect(i?gr:gb);f.start(inicio+Math.max(0,-base),Math.max(0,base));return f});if(abre)fontes.push(...sonsDaConta());
   tocando=true;$('play').textContent='Pausar'}
 function acabou(){parar();if(treino){base=0;return}if(anT)for(const x of grupos)if(!x.r&&valendo(x))x.r='x';base=0;resultado()}
 async function recomecar(){if($('play').disabled)return;if(tocando)parar();base=0;await ac.resume();tocar()}

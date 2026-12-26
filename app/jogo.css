@@ -41,3 +41,12 @@ label{display:flex;gap:10px;align-items:center}
 #afina .cs{display:flex;justify-content:center;gap:12px;margin:22px 0 24px}#afina .cs button{width:52px;height:52px;padding:0;border:2px solid var(--cor);border-radius:50%;color:var(--cor);font-size:20px;opacity:.55}#afina .cs button.on,#afina .cs button:hover,#afina .cs .foi{opacity:1}#afina .cs button[aria-pressed=true]{box-shadow:0 0 0 3px #000,0 0 0 5px #fff}#afina .cs .foi{background:var(--cor);color:#000}
 #afina .cheio{margin-right:24px}
 @media (prefers-reduced-motion:reduce){#placar .sobe{animation:none}}
+/* abertura: o cartao da musica enquanto o lugar aparece, e o numero da contagem */
+#abertura{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#000c,#0000 17%);transition:opacity .35s}#abertura>div{position:absolute;left:6vw;bottom:9vh;display:flex;align-items:center;gap:3vh;max-width:74vw;padding:2.4vh 5vh 2.4vh 2.4vh;isolation:isolate;color:var(--tinta);rotate:-1.6deg;transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
+#abertura>div::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--papel);border:.7vh solid var(--tinta);box-shadow:1.2vh 1.4vh 0 var(--tinta);filter:url(#tremido)}
+#abertura img,#abertura canvas{width:25vh;height:25vh;object-fit:cover;border:.6vh solid var(--tinta);flex:none}#abertura>div>div{display:grid;gap:.6vh}
+#abertura b{font:400 7.6vh/1.02 Pincel;text-wrap:balance}#abertura span{font:400 4.2vh/1.15 Marcador}#abertura small{font:400 3.1vh/1.2 Marcador;opacity:.72}#abertura small:empty{display:none}
+#abertura.foi{opacity:0}#abertura.foi>div{transform:translate(-90vw,6vh) rotate(-9deg);transition-timing-function:cubic-bezier(.6,-.3,.8,.5)}
+#conta{position:fixed;left:0;right:0;top:13vh;text-align:center;font:400 20vh/1 Pincel;-webkit-text-stroke:1.8vh var(--tinta);paint-order:stroke fill;pointer-events:none;filter:drop-shadow(1vh 1.1vh 0 #fbeccb)}
+#barra,#secao,#placar{transition:opacity .4s}.abrindo #barra,.abrindo #secao,.abrindo #placar{opacity:0}
+@media (prefers-reduced-motion:reduce){#abertura>div{transition:none}#abertura.foi>div{transform:none}}

@@ -9,7 +9,7 @@
 <main id="treino" class="tela" hidden><canvas id="quarto" aria-hidden="true"></canvas><div id="aulas"></div></main>
 <main id="historia" hidden><p class="lido" aria-live="polite"></p><p class="teclas"><kbd>Enter</kbd>Avançar <kbd>Esc</kbd>Pular</p></main>
 <div id="dicas"></div><div id="cortina" aria-hidden="true"></div>
-<div id="jogo" hidden><canvas id="palco" aria-hidden="true"></canvas><canvas id="veu" aria-hidden="true"></canvas><canvas id="c"></canvas>
+<div id="jogo" hidden><canvas id="palco" aria-hidden="true"></canvas><canvas id="veu" aria-hidden="true"></canvas><canvas id="c"></canvas><div id="abertura" class="foi"><div></div></div><b id="conta" aria-hidden="true" hidden></b>
 <div id="topo"><div><b id="nome"></b><span id="partes"></span></div>
 <div class="acoes"><button id="voltar">Voltar</button><button id="btab" aria-pressed="false" title="A tablatura escrita, só para treinar (tecla T)">Tab</button><button id="bsom">Som</button><button id="bafina" title="Pausa a música e afina corda por corda (tecla A)">Afinador</button><button id="bajustes">Ajustes</button><button id="ouvir" class="on">Conectar instrumento</button><button id="recomeca" title="Volta ao começo da música (tecla R)">Recomeçar</button><button id="tras" title="Compasso anterior (seta para a esquerda)">‹ Compasso</button><button id="play" class="cheio">Tocar</button><button id="frente" title="Próximo compasso (seta para a direita)">Compasso ›</button></div></div>
 <div id="barra"><canvas id="onda"></canvas><input id="pos" type="range" min="0" step=".1" value="0" aria-label="Posição na música"></div><div id="secao"></div>
@@ -38,6 +38,7 @@
 <script src="/escuta.js"></script>
 <script src="/pista.js"></script>
 <script src="/tab.js"></script>
+<script src="/abertura.js"></script>
 <script src="/afinador.js"></script>
 <script src="/cena.js"></script>
 <script src="/palco.js"></script>

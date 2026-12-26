@@ -102,7 +102,7 @@ function vibra(c,casa,x0,x1,y,forca,apaga){
   g.lineWidth=2;g.globalAlpha=.4*forca;traco(1);g.stroke();traco(-1);g.stroke();
   g.globalAlpha=1;g.lineWidth=3;g.shadowColor=cor;g.shadowBlur=18*forca;traco(bal);g.stroke();g.shadowBlur=0}
 function cordas(){
-  const vib=[],chega=Array(NC).fill(0),alvos=[],ult=Array(NC).fill(-1e9),prox=Array(NC).fill(1e9);
+  const vib=[],chega=Array(NC).fill(0),alvos=[],ult=Array(NC).fill(t<11?0:-1e9),prox=Array(NC).fill(1e9);
   for(const n of notas){
     // cordas que estao soando agora: a ultima nota acertada de cada uma
     if(n.t<=t+.5&&n.t>=t-12&&n.g.r==='ok'&&!n.x){const f=forcaCorda(n);if(f>.02)vib[n.c]={n,f};else if(vib[n.c]?.n.g.fx<n.g.fx)vib[n.c]=undefined}
@@ -115,6 +115,7 @@ function cordas(){
     // corda parada ha 10 s fica cinza; a cor volta quando a proxima nota dela aparece no fundo
     const er=ms-(falha[c]??-1e9),cinza=er<700?1-(er/700)**2:0,apagada=1-Math.max(trava(11-(t-ult[c])),trava((JANELA-prox[c]+t)/.8)),cor=cinza||apagada?mistura(corDe(c),Math.max(cinza*.85,apagada)):corDe(c),luz=1-.5*apagada;
     if(!v&&cinza){const A=H*.005*Math.max(0,1-er/420)**1.5*Math.cos(er/1000*2*Math.PI*17);g.strokeStyle=cor;g.lineWidth=2.6;g.globalAlpha=.9;g.beginPath();for(let i=0;i<=120;i++){const u=i/120;g.lineTo(a[0]+(b[0]-a[0])*u,a[1]+A*Math.sin(u*Math.PI*7))}g.stroke();g.globalAlpha=1}
+    else if(!v&&!cn.deitada&&rasgueio(c)>.02)vibra(c,3,a[0],b[0],a[1],rasgueio(c));
     else if(!v)linha(a,b,cor,2.2+1.6*chega[c],(.5+.5*chega[c])*luz);
     else if(cn.deitada){linha(a,b,corDe(c),2.2,.5);if(!naTela(v.n)||v.n.d<=t)vibra(c,v.n.f,cn.X,cn.X+W*.42,a[1],v.f*.8,true)}
     else{const x0=cn.pos(c,0,v.n.f)[0];linha(a,[x0,a[1]],corDe(c),2.2,.8);vibra(c,v.n.f,x0,b[0],a[1],v.f)}
@@ -181,11 +182,11 @@ function quadro(){
   const de=t-maisLonga-12;notas=D.notas.slice(desde(D.notas,de),desde(D.notas,t+JANELA));perto=grupos.slice(desde(grupos,t-12),desde(grupos,t+JANELA));
   const tr=ms-tranco.t;
   if(tr<320){const e=tranco.f*(1-tr/320)**2,o=Math.sin(tr/320*Math.PI*5);g.translate(W/2+o*e*H*.006,H*.7);g.rotate(o*e*.0035);g.translate(-W/2,-H*.7)}
-  marcaTab();mostraBanda(t,ms);veu();if(naTab())return desenhaTab(t,W,H);
+  marcaTab();mostraBanda(t,ms);veu();const surge=mostraAbertura();if(naTab())return desenhaTab(t,W,H);if(!surge)return;if(surge<1)g.translate(0,subida(surge));
   if(!cn.deitada)for(const [a,b] of cn.trastes)linha(a,b,cn.cor,1);
   // tempo da musica: a linha forte e o comeco do compasso
   const trave=dt=>cn.deitada?[cn.pos(-.5,dt),cn.pos(NC-.5,dt)]:[cn.ponto(cn.A,-.8,dt),cn.ponto(cn.B,-.8,dt)];
-  for(const [b,forte] of D.batidas||[]){if(b>=t+JANELA)break;if(b>t)linha(...trave(b-t),'#fff',forte?2:1,(forte?.5:.17)*Math.min(1,(JANELA-b+t)*3))}
+  for(const [b,forte] of D.grade){if(b>=t+JANELA)break;if(b>t)linha(...trave(b-t),'#fff',forte?2:1,(forte?.5:.17)*Math.min(1,(JANELA-b+t)*3))}
   if(cn.deitada)linha(...trave(0),'#fff',3,.8);
   cordas();ligacoes();acordes();chegando()}   // de baixo para cima
 addEventListener('load',quadro);

@@ -21,10 +21,10 @@ def resumo(arq):
     return lidos[arq][1]
 
 def biblioteca():
-    saida = []; (DADOS / "musicas").mkdir(exist_ok=True)   # instalacao nova ainda nao tem a pasta
+    saida = []; discos = json.loads((RAIZ / "musicas.json").read_text(encoding="utf-8")); (DADOS / "musicas").mkdir(exist_ok=True)   # instalacao nova ainda nao tem a pasta
     for p in sorted((DADOS / "musicas").iterdir()):
         l = [resumo(a) for a in sorted(p.glob("bass*.json")) + sorted(p.glob("guitar*.json"))]
-        if l: saida.append({"pasta": p.name, "nome": l[-1]["nome"], "partes": [x["parte"] for x in l], "info": resumo(p / "musica.json") if (p / "musica.json").exists() else {}})
+        if l: saida.append({"pasta": p.name, "nome": l[-1]["nome"], "partes": [x["parte"] for x in l], "info": {**(resumo(p / "musica.json") if (p / "musica.json").exists() else {}), "album": discos.get(p.name, {}).get("album", "")}})
     return saida
 
 volta = None   # o retorno.py que esta aberto, se houver
