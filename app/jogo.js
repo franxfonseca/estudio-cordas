@@ -22,11 +22,11 @@ async function som(m,nome){
 // ---------- abrir ----------
 async function abrir(m,id,doInicio){
   Cena.liga(false);$('cena').classList.add('fora');$('dicas').hidden=true;
-  if(doInicio)modoTab(treino);const p=++pedido,t=musica===m&&!doInicio&&!vaiou?Math.max(0,agora()):0;if(tocando)parar();audio();ac.resume();
+  fechaPausa();$('jogo').classList.toggle('treino',treino);puxada=0;folhaDe='';const p=++pedido,t=musica===m&&!doInicio&&!vaiou?Math.max(0,agora()):0;if(tocando)parar();audio();ac.resume();
   // o audio aberto ocupa uns 300 MB: so o da musica atual fica guardado
   if(musica?.pasta!==m.pasta){sons={};bufs=null;D=entrada=null;g.reset()}
-  musica=m;parte=m.partes.find(q=>q.id===id);modo=parte.inst;for(const x of document.querySelectorAll('.tela'))x.hidden=true;$('jogo').hidden=false;$('fim').hidden=$('afina').hidden=$('ajustes').hidden=true;$('nome').textContent=m.nome;$('play').disabled=true;$('play').textContent='Carregando';
-  $('partes').replaceChildren(...m.partes.map(q=>{const b=cria('button',q===parte?'on':'',rotulo(m,q));b.onclick=()=>{if(q!==parte)abrir(m,q.id)};return b}));
+  musica=m;parte=m.partes.find(q=>q.id===id);modo=parte.inst;for(const x of document.querySelectorAll('.tela'))x.hidden=true;$('jogo').hidden=false;$('fim').hidden=$('afina').hidden=true;$('nome').textContent=m.nome;$('play').disabled=true;$('play').textContent='Carregando';
+  $('partes').replaceChildren(...m.partes.map(q=>{const b=cria('button',q===parte?'on':'',rotulo(m,q));b.onclick=()=>{if(q!==parte)abrir(m,q.id,!treino)};return b}));
   let d;
   try{ // a banda e desenhada enquanto o audio abre
     const [notas,b,g,r,s]=await Promise.all([fetch(url(m,id+'.json')).then(r=>r.json()),som(m,'bass'),som(m,'guitar'),som(m,'resto'),leJson(m,'som'),prepararPalco(m)]);
@@ -57,22 +57,29 @@ function mostraBanda(t,ms){
 let ajeita;addEventListener('resize',()=>{barraDe='';clearTimeout(ajeita);ajeita=setTimeout(()=>{if(banda&&!$('jogo').hidden)Palco.monta($('palco'),...palcoDe(musica))},120)});
 
 // ---------- tocar ----------
-function parar(){base=Math.max(0,agora());tocando=false;fontes.forEach(f=>f.stop());fontes=[];$('play').textContent='Tocar'}
-function tocar(){
-  if(base>=dur-.1||vaiou)base=0;zerar(base,base===0);$('fim').hidden=$('afina').hidden=true;inicio=ac.currentTime+.08;
+// retoma: a volta da pausa. O som entra em retoma.de, depois da contagem; pausar de novo durante ela nao perde o lugar
+let retoma=null;
+function parar(){base=Math.max(retoma?.de??0,agora());tocando=false;$('jogo').classList.remove('tocando');fontes.forEach(f=>f.stop());fontes=[];$('play').textContent='Tocar'}
+function tocar(conta){
+  if(base>=dur-.1||vaiou)base=0;
+  // nota que passou mas ainda nao tinha sido julgada quando pausou: volta ate ela, para nada ficar fora da conta
+  if(conta&&base>0&&anT&&!treino){const x=grupos.find(x=>!x.r&&x.t>base-1.2&&x.t<base);if(x)base=Math.max(.01,x.t-.03)}
+  const de=base;zerar(de,de===0);$('fim').hidden=$('afina').hidden=true;fechaPausa();inicio=ac.currentTime+.08;
   // do comeco, o tempo parte de antes do zero: e a abertura, com a contagem
-  const abre=base===0;if(abre){if(jaTocou)cheia=false;jaTocou=true;base=tempos().ini}
-  fontes=bufs.map((b,i)=>{const f=ac.createBufferSource();f.buffer=b;f.connect(i?gr:gb);f.start(inicio+Math.max(0,-base),Math.max(0,base));return f});if(abre)fontes.push(...sonsDaConta());
-  tocando=true;$('play').textContent='Pausar'}
+  retoma=null;if(de===0){if(jaTocou)cheia=false;jaTocou=true;base=tempos().ini}else if(conta){retoma=contaVolta(de);base=retoma.ini}
+  fontes=bufs.map((b,i)=>{const f=ac.createBufferSource();f.buffer=b;f.connect(i?gr:gb);f.start(inicio+de-base,de);return f});if(de===0||retoma)fontes.push(...sonsDaConta());
+  tocando=true;$('jogo').classList.add('tocando');$('play').textContent='Pausar'}
 function acabou(){parar();if(treino){base=0;return}if(anT)for(const x of grupos)if(!x.r&&valendo(x))x.r='x';base=0;resultado()}
 async function recomecar(){if($('play').disabled)return;if(tocando)parar();base=0;await ac.resume();tocar()}
 // no treino, pausar deixa o cursor onde estava na tela: o som guardado para a saida ainda nao tinha sido ouvido
-async function alternar(){if($('play').disabled)return;await ac.resume();if(!tocando)return tocar();parar();if(treino)base=Math.max(0,base-$('aj').value/1000)}
+async function alternar(){if($('play').disabled)return;await ac.resume();if(!tocando)return tocar(true);
+  if(!treino){if(agora()<dur-.4){parar();abrePausa()}return} // no ultimo instante a musica ja acabou: deixa terminar
+  const contando=retoma&&agora()<retoma.de;parar();if(!contando)base=Math.max(0,base-$('aj').value/1000)}
 // vai para um ponto da musica: a partida deixa de valer
 function pula(t){const v=tocando;if(v)parar();base=t;pulou=true;zerar(t);if(v)tocar()}
 
 // ---------- paineis ----------
-function painel(id,abre=$(id).hidden){for(const p of ['som','ajustes'])$(p).hidden=!(p===id&&abre)} // um aberto por vez
+function painel(id){for(const p of ['som','ajustes'])$(p).hidden=p!==id;$('pausa').classList.toggle('dentro',!!id);$('ptitulo').textContent=id?$('b'+id).textContent:jaTocou?'Pausa':'Menu'} // dentro do menu de pausa; sem id, volta as opcoes
 // Sugestao de som: so mostra, nao mexe na pedaleira nem no jogo
 function timbre(s){
   $('bsom').hidden=!s;if(!s){$('som').hidden=true;return}
@@ -88,7 +95,6 @@ const botao=(id,f)=>$(id).onclick=e=>{e.currentTarget.blur();f()};
 botao('play',alternar);botao('recomeca',recomecar);botao('ouvir',()=>conectar());botao('bsom',()=>painel('som'));botao('bajustes',()=>painel('ajustes'));
 $('vb').oninput=$('vr').oninput=volumes;$('pos').oninput=()=>pula(+$('pos').value);
 $('vpalco').checked=guarda('palco')!=='0';$('vpalco').onchange=e=>{guarda('palco',e.target.checked?1:0);e.target.blur();if(musica&&D)prepararPalco(musica)};
-$('visao').value=guarda('visao')==='tab'?'tab':'braco';$('visao').onchange=e=>{guarda('visao',e.target.value);e.target.blur()};
 $('tol').append(...DIFS.map(([n,ms])=>new Option(n+' (±'+ms+' ms)',ms)));
 const mudaDif=i=>{$('tol').selectedIndex=i;guarda('dif',i)};mudaDif(+(guarda('dif')??1));$('tol').onchange=e=>{mudaDif(e.target.selectedIndex);e.target.blur()};
 // A pontuacao passou a somar o ajuste da tab: desconta uma vez de quem ja tinha compensado na Escuta
@@ -97,9 +103,8 @@ $('lat').value=guarda('lat')??20;$('lat').oninput=()=>{$('latv').textContent=$('
 $('aj').oninput=()=>{$('ajv').textContent=$('aj').value+' ms';guarda(chaveAj(),$('aj').value)};lerAj();listarSaidas();
 $('ent').onchange=()=>conectar($('ent').value);$('sai').onchange=async()=>{audio();await usarSaida($('sai').value);ligaVolta()};
 onkeydown=e=>{
-  if($('jogo').hidden)return;const solta=!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey,campo=/INPUT|SELECT/.test(e.target.tagName);
-  if(e.code==='Space'){e.preventDefault();alternar()}
-  if(e.code==='KeyR'&&solta&&!$('cortina').className)recomecar();
+  if($('jogo').hidden||noMenu()&&e.code!=='Space'&&e.code!=='KeyR')return;const solta=!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey,campo=/INPUT|SELECT/.test(e.target.tagName);
+  if(e.code==='Space'&&!$('cortina').className){e.preventDefault();alternar()}
+  if(e.code==='KeyR'&&solta&&!campo&&!$('cortina').className)recomecar();
   if(treino){const s={ArrowLeft:[-1],ArrowRight:[1],ArrowUp:[-1,1],ArrowDown:[1,1]}[e.code];if(s&&!campo&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();anda(...s)}return}
-  if(e.code==='KeyT'&&solta&&!campo&&$('fim').hidden)modoTab(!naTab());
   if((e.code==='ArrowRight'||e.code==='ArrowLeft')&&!campo){$('aj').value=+$('aj').value+(e.code==='ArrowRight'?10:-10);$('aj').oninput()}};

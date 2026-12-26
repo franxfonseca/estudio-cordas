@@ -22,9 +22,9 @@ label{display:flex;gap:10px;align-items:center}
 #placar{--luz:#5c5c5c;--brilho:none}#placar b.x{color:var(--luz);text-shadow:var(--brilho)}#placar .seq i.on{background:var(--luz)!important;box-shadow:var(--brilho)}
 #placar.palco{color:#e4e4e4;text-shadow:0 0 5px #000,0 0 12px #000,0 1px 2px #000}#placar.palco b.x{text-shadow:var(--brilho),0 0 14px #000,0 2px 5px #000;font-weight:400}#placar.palco .seq i:not(.on){background:#777}
 #placar.n3 b.x{font-weight:400}#placar.n4 b.x{font-weight:600}
-#jogo.natab #placar{display:none}#jogo.treino #btab,#jogo.treino #lvisao,#jogo:not(.treino) #tras,#jogo:not(.treino) #frente{display:none}#placar .sobe{animation:sobe .35s ease-out}@keyframes sobe{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
+#jogo.treino #placar,#jogo.tocando:not(.treino) :is(#bmenu,#partes button:not(.on)){display:none}#jogo:not(.treino) #tras,#jogo:not(.treino) #frente{display:none}#placar .sobe{animation:sobe .35s ease-out}@keyframes sobe{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
 #placar .seq{display:flex;gap:6px;margin:12px 0 10px}#placar .seq i{width:17px;height:3px;background:#3a3a3a}#placar .seq i.on{background:#fff}#placar small{font-size:14px;display:block}
-.painel{position:fixed;top:96px;right:calc(3vw + 64px);width:380px;max-height:calc(100vh - 130px);overflow:auto;background:#080808f2;border:1px solid var(--fio);padding:22px}
+.painel{font-size:inherit}
 #ajustes{display:grid;gap:14px}#ajustes label{justify-content:space-between}
 #ajustes input[type=range]{width:130px;margin-left:auto}#ajustes label>span{width:62px;text-align:right;color:var(--cinza)}#ajustes hr{width:100%;border:0;border-top:1px solid var(--fio);margin:2px 0}
 #som p{margin:0 0 14px;font-size:17px;line-height:1.4}#som .e{border-top:1px solid #262626;padding:10px 0;font-size:14px;line-height:1.45}#som .e.nao{opacity:.5}#som .t{display:flex;align-items:center;gap:10px;font-size:16px}#som .t b{margin-right:auto;font-weight:600}#som .b{width:80px;height:3px;background:#3a3a3a}#som .b i{display:block;height:100%;background:#fff}#som small{display:block;font-size:13px;color:var(--cinza)}
@@ -51,7 +51,7 @@ label{display:flex;gap:10px;align-items:center}
 #barra,#secao,#placar{transition:opacity .4s}.abrindo #barra,.abrindo #secao,.abrindo #placar{opacity:0}
 @media (prefers-reduced-motion:reduce){#abertura>div{transition:none}#abertura.foi>div{transform:none}}
 /* medidor da galera: tres cores num arco, a agulha e uma cara no meio. A cor da vez fica acesa */
-#galera{position:fixed;left:2.8vw;top:43.5vh;width:17vh;text-align:center;font:400 2.3vh/1 Marcador;color:#fff;text-shadow:0 0 5px #000,0 0 12px #000;transition:opacity .4s;--c:#dcbf2c}.abrindo #galera,#jogo.natab #galera{opacity:0}
+#galera{position:fixed;left:2.8vw;top:43.5vh;width:17vh;text-align:center;font:400 2.3vh/1 Marcador;color:#fff;text-shadow:0 0 5px #000,0 0 12px #000;transition:opacity .4s;--c:#dcbf2c}.abrindo #galera,#jogo.treino #galera{opacity:0}
 #galera svg{display:block;width:100%;overflow:visible}#galera path{fill:none}#galera .borda{stroke-width:44}#galera .z{stroke-width:31;opacity:.28;transition:opacity .3s}#galera .z.vermelho{stroke:#e2343f}#galera .z.amarelo{stroke:#ffc93a}#galera .z.verde{stroke:#35b455}
 #galera .borda{stroke:#1b1022;filter:drop-shadow(0 0 1.5px #fbeccb)}
 #galera.verde{--c:#35b455}#galera.vermelho{--c:#e2343f}#galera.verde .z.verde,#galera.amarelo .z.amarelo,#galera.vermelho .z.vermelho{opacity:1}

@@ -1,12 +1,8 @@
-// Modo Tab: a tablatura escrita, compasso a compasso, com um cursor no tempo da musica. So treino: nao vale para passar
+// A tablatura escrita, compasso a compasso, com um cursor no tempo da musica. So existe no Treino do menu
 // treino = a musica foi aberta pelo Treino do menu: sempre na tab, no quarto, e as setas andam por ela
-let treino=false,soTab=false,folhaDe='',folhaTab=null,rolaTab=0,puxada=0,ultTab=0;
-const naTab=()=>$('btab').classList.contains('on');
-// tocou em qualquer visao que nao seja o Braco: a partida nao vale
-const valePassar=c=>!vaiou&&!pulou&&!soTab&&grupos.every(x=>x.r||x.pausa);
-const marcaTab=()=>{if(tocando&&(naTab()||$('visao').value==='tab'))soTab=true};
-function modoTab(liga){$('btab').classList.toggle('on',liga);$('btab').setAttribute('aria-pressed',liga);$('jogo').classList.toggle('natab',liga);$('jogo').classList.toggle('treino',treino);puxada=0;folhaDe=''}
-botao('btab',()=>modoTab(!naTab()));
+let treino=false,folhaDe='',folhaTab=null,rolaTab=0,puxada=0,ultTab=0;
+// a musica inteira, sem pular nem levar vaia
+const valePassar=c=>!vaiou&&!pulou&&!treino&&grupos.every(x=>x.r);
 
 // Compassos com a posicao de cada nota; trechos longos sem nota viram um compasso so, com o numero de compassos de pausa
 function compassosTab(){
@@ -75,6 +71,6 @@ function anda(d,linha){
 botao('tras',()=>anda(-1));botao('frente',()=>anda(1));$('pos').addEventListener('pointerup',()=>$('pos').blur());
 
 // Clique num compasso: a musica vai para ele. Roda do mouse: folheia com a musica parada
-$('c').addEventListener('click',ev=>{if(!naTab()||!folhaTab?.A||$('play').disabled)return;const {x0,y0,y1,e,alt,L}=folhaTab.A,j=Math.floor((ev.clientY-y0-e*.8)/alt+rolaTab),x=ev.clientX-x0;if(ev.clientY<y0||ev.clientY>y1||x<-10||x>L+10)return;
+$('c').addEventListener('click',ev=>{if(!treino||!folhaTab?.A||$('play').disabled)return;const {x0,y0,y1,e,alt,L}=folhaTab.A,j=Math.floor((ev.clientY-y0-e*.8)/alt+rolaTab),x=ev.clientX-x0;if(ev.clientY<y0||ev.clientY>y1||x<-10||x>L+10)return;
   const c=folhaTab.linhas[j]?.find(c=>x<c.x+c.w);if(c){puxada=0;pula(Math.max(0,c.a))}});
-addEventListener('wheel',ev=>{if(!$('jogo').hidden&&naTab()&&!tocando&&!ev.target.closest('.painel'))puxada+=Math.sign(ev.deltaY)},{passive:true});
+addEventListener('wheel',ev=>{if(!$('jogo').hidden&&treino&&!tocando&&!noMenu())puxada+=Math.sign(ev.deltaY)},{passive:true});

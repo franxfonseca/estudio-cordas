@@ -19,7 +19,7 @@ function mostraGalera(c){
   const q=curticao(grupos),e=$('galera');animo=q.cor==='vermelho'?'triste':c.x===4?'festa':'normal';
   e.hidden=!anT||treino;e.className=q.cor+(q.perigo?' perigo':'');e.style.setProperty('--a',angulo(q.v).toFixed(1)+'deg');
   e.lastElementChild.textContent=q.perigo?'Vão te vaiar!':{verde:'Pirando',amarelo:'De boa',vermelho:'Reclamando'}[q.cor];
-  if(q.vaia&&tocando&&!treino&&!pulou&&!soTab)vaiar()}
+  if(q.vaia&&tocando&&!treino&&!pulou)vaiar()}
 
 // ---------- a vaia ----------
 let vaiou=0; // relogio da tela na hora da vaia; 0 = o show segue

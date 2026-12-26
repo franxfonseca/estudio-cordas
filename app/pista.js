@@ -7,7 +7,7 @@ const corDe=(c,lista=COR)=>lista[c-Math.max(0,D.cordas.length-(modo==='bass'?4:6
 const mistura=(h,v)=>{const n=parseInt(h.slice(1),16),f=x=>Math.round(x+(125-x)*v);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};   // v=1: cinza
 const letraPista=(peso,tam)=>g.font=`${peso} ${tam}px "Segoe UI"`,naTela=n=>n.d-n.t>.35; // naTela: nota longa, com cauda
 
-// ---------- as duas visoes: tab deitada (notas vem da direita) e braco (notas vem do fundo, cada casa no seu lugar) ----------
+// ---------- o braco: as notas vem do fundo, cada casa no seu lugar ----------
 let vistaDe='',vista;
 // Que pedaco do braco aparece em cada momento: no minimo 8 casas, e so abre (ou anda) quando vem nota fora dele.
 // Fica pronto ao abrir a musica: a escala se mexe quando a nota surge no fundo, e so fecha 3 s depois que ela passou
@@ -26,8 +26,7 @@ function focar(notas,dur){
   focoA=macio(macio(a));focoB=macio(macio(b))}
 const foco=(l,t)=>{const x=Math.max(0,Math.min(l.length-1,t*PASSOS)),i=Math.floor(x),y=l[i];return y+((l[i+1]??y)-y)*(x-i)};
 function visao(){
-  const deitada=$('visao').value==='tab',A=foco(focoA,t),B=foco(focoB,t),n=B-A,de=[W,H,NC,!!banda,deitada||A.toFixed(3)+'/'+B.toFixed(3)].join();if(de===vistaDe)return vista;vistaDe=de;
-  if(deitada){const X=W*.25,V=W*.65/JANELA,E=Math.min(H*.085,70),Y=H*(banda?.7:.5)+(NC-1)*E/2;return vista={deitada,larg:E*.95,alt:E*.62,cauda:E*.15,X,pos:(c,dt)=>[X+dt*V,Y-c*E,1]}}
+  const A=foco(focoA,t),B=foco(focoB,t),n=B-A,de=[W,H,NC,!!banda,A.toFixed(3)+'/'+B.toFixed(3)].join();if(de===vistaDe)return vista;vistaDe=de;
   // corda solta: na borda esquerda, onde quer que a escala esteja
   const x=f=>f?f-.5:A,ponto=(casa,c,dt)=>{const k=1/(1+dt*1.1);return[W/2+(casa-(A+B)/2)*W*.86/n*k,(banda?H*.28+H*.52*k:H*.1+H*.7*k)-c*H*(.24/NC)*k,k]};
   // os trastes, todos com o mesmo degrade, e a cor deles
@@ -39,11 +38,10 @@ function visao(){
 // Com a banda atras, a pista ganha um chao quase preto que esmaece no fundo e nas beiradas
 // Fica numa camada parada, pintada de novo so quando muda a cena, a tela, a visao ou o numero de cordas
 let veuDe='';
-function veu(){const k=banda?[banda.pasta,W,H,NC,!!cn.deitada,naTab()].join():'';if(k===veuDe)return;veuDe=k;const v=$('veu');v.hidden=!banda;if(!banda)return;v.width=W;v.height=H;const q=v.getContext('2d');Palco.sombra(q,W,H);fundoPista(q)}
+function veu(){const k=banda?[banda.pasta,W,H,NC,treino].join():'';if(k===veuDe)return;veuDe=k;const v=$('veu');v.hidden=!banda;if(!banda)return;v.width=W;v.height=H;const q=v.getContext('2d');Palco.sombra(q,W,H);fundoPista(q)}
 function fundoPista(g){
   const faixa=(y,sobe,desce,forte)=>{const d=g.createLinearGradient(0,y-sobe,0,y+desce);d.addColorStop(0,'#0000');d.addColorStop(1,forte);g.fillStyle=d;g.fillRect(-20,y-sobe,W+40,H)};
-  if(naTab())return faixa(areaTab(W,H,NC).y0,H*.07,H*.03,'#000000ee');
-  if(cn.deitada)return faixa(H*.7-(NC-1)*Math.min(H*.085,70)/2,H*.13,-H*.03,'#000000e6');
+  if(treino)return faixa(areaTab(W,H,NC).y0,H*.07,H*.03,'#000000ee');
   const A=cn.ponto(cn.A,NC-.2,JANELA),B=cn.ponto(cn.A,NC-.2,0),y0=A[1]-H*.01,d=g.createLinearGradient(0,y0,0,y0+H*.12);d.addColorStop(0,'#0000');d.addColorStop(.45,'#000000b8');d.addColorStop(1,'#000000ea');
   // camadas cada vez mais estreitas: a beirada sai esfumada em vez de cortada
   g.fillStyle=d;for(const [e,a] of [[.034,.3],[.022,.4],[.011,.55],[0,1]]){const x=W*e;g.globalAlpha=a;g.beginPath();g.moveTo(A[0]-x*.5,y0);g.lineTo(B[0]-x,B[1]-x*.4);g.lineTo(B[0]-x-W*.05,H+20);g.lineTo(W-B[0]+x+W*.05,H+20);g.lineTo(W-B[0]+x,B[1]-x*.4);g.lineTo(W-A[0]+x*.5,y0);g.closePath();g.fill()}g.globalAlpha=1}
@@ -111,17 +109,14 @@ function cordas(){
     if(n.t<=t)ult[n.c]=Math.max(ult[n.c],n.d);else prox[n.c]=Math.min(prox[n.c],n.t)}
   g.textAlign='center';g.textBaseline='middle';
   for(let c=0;c<NC;c++){
-    const a=cn.deitada?cn.pos(c,-.25):cn.ponto(cn.A,c,0),b=cn.deitada?cn.pos(c,JANELA):cn.ponto(cn.B,c,0),v=vib[c];
+    const a=cn.ponto(cn.A,c,0),b=cn.ponto(cn.B,c,0),v=vib[c];
     // corda parada ha 10 s fica cinza; a cor volta quando a proxima nota dela aparece no fundo
     const er=ms-(falha[c]??-1e9),cinza=er<700?1-(er/700)**2:0,apagada=1-Math.max(trava(11-(t-ult[c])),trava((JANELA-prox[c]+t)/.8)),cor=cinza||apagada?mistura(corDe(c),Math.max(cinza*.85,apagada)):corDe(c),luz=1-.5*apagada;
     if(!v&&cinza){const A=H*.005*Math.max(0,1-er/420)**1.5*Math.cos(er/1000*2*Math.PI*17);g.strokeStyle=cor;g.lineWidth=2.6;g.globalAlpha=.9;g.beginPath();for(let i=0;i<=120;i++){const u=i/120;g.lineTo(a[0]+(b[0]-a[0])*u,a[1]+A*Math.sin(u*Math.PI*7))}g.stroke();g.globalAlpha=1}
-    else if(!v&&!cn.deitada&&rasgueio(c)>.02)vibra(c,3,a[0],b[0],a[1],rasgueio(c));
+    else if(!v&&rasgueio(c)>.02)vibra(c,3,a[0],b[0],a[1],rasgueio(c));
     else if(!v)linha(a,b,cor,2.2+1.6*chega[c],(.5+.5*chega[c])*luz);
-    else if(cn.deitada){linha(a,b,corDe(c),2.2,.5);if(!naTela(v.n)||v.n.d<=t)vibra(c,v.n.f,cn.X,cn.X+W*.42,a[1],v.f*.8,true)}
     else{const x0=cn.pos(c,0,v.n.f)[0];linha(a,[x0,a[1]],corDe(c),2.2,.8);vibra(c,v.n.f,x0,b[0],a[1],v.f)}
-    if(cn.deitada){pilula(cn.pos(c,0),1.12);g.fillStyle='#000';g.fill();g.globalAlpha=.5*chega[c];g.fillStyle=corDe(c);g.fill();g.globalAlpha=luz;g.strokeStyle=cor;g.lineWidth=3;g.stroke()}
-    g.globalAlpha=luz;g.fillStyle=cor;letraPista(400,Math.max(16,H*.021));g.fillText(TOM[D.cordas[c]%12],a[0]-(cn.deitada?26:W*.048),a[1]);g.globalAlpha=1}
-  if(cn.deitada)return;
+    g.globalAlpha=luz;g.fillStyle=cor;letraPista(400,Math.max(16,H*.021));g.fillText(TOM[D.cordas[c]%12],a[0]-W*.048,a[1]);g.globalAlpha=1}
   for(const [n,v] of alvos.reverse()){pilula(cn.pos(n.c,0,n.f),1.15);g.globalAlpha=Math.min(1,v*1.6);g.fillStyle='#000';g.fill();g.globalAlpha=.45*v;g.fillStyle=corDe(n.c);g.fill();g.globalAlpha=Math.min(1,v*1.6);g.strokeStyle=corDe(n.c);g.lineWidth=3;g.stroke();g.globalAlpha=1}
   letraPista(400,Math.max(15,H*.02));for(let f=Math.max(1,Math.ceil(cn.A));f<=cn.B+1;f++){const q=cn.ponto(f-.5,-1.1,0);g.globalAlpha=trava(Math.min(f-.5-cn.A,cn.B-f+.5)*2);g.fillStyle=[3,5,7,9,12,15,17,19].includes(f)?'#fff':'#666';g.fillText(f,q[0],q[1]+H*.03)}g.globalAlpha=1}
 
@@ -138,27 +133,23 @@ function envolve(ns,dt,op,morto){
   g.fillStyle=cor;g.globalAlpha=op*.3;g.fill();g.strokeStyle='#fff';g.lineWidth=Math.max(1.5,3*q);g.globalAlpha=op*.75;g.stroke();g.globalAlpha=1}
 function acordes(){
   for(let i=perto.length-1;i>=0;i--){const x=perto[i];if(x.notas.length<2||x.r==='ok')continue;const dt=onde(x.notas[0]);if(dt<=-PASSA)continue;
-    const v=1-(x.t-t)/.9;if(!cn.deitada&&!x.r&&x.t>=t&&v>0)envolve(x.notas,0,v*.8);envolve(x.notas,dt,Math.min(1,(JANELA-dt)*2)*(dt<0?Math.max(0,1+dt/PASSA):1),dt<-.12)}}
+    const v=1-(x.t-t)/.9;if(!x.r&&x.t>=t&&v>0)envolve(x.notas,0,v*.8);envolve(x.notas,dt,Math.min(1,(JANELA-dt)*2)*(dt<0?Math.max(0,1+dt/PASSA):1),dt<-.12)}}
 // lugar da mao durante o slide: u vai de 0 (casa de saida) a 1 (casa de chegada)
-const rampa=(n,u,dt)=>{if(cn.deitada){const q=cn.pos(n.c,dt);return[q[0],q[1]+(n.f>n.de?1:-1)*(1-2*u)*cn.alt*.36,1]}return cn.ponto(cn.x(n.de)+(cn.x(n.f)-cn.x(n.de))*u,n.c,dt)};
+const rampa=(n,u,dt)=>{return cn.ponto(cn.x(n.de)+(cn.x(n.f)-cn.x(n.de))*u,n.c,dt)};
 const segura=n=>n.g.r==='ok'&&(ms-n.g.fx<180||ms-n.g.viva<350);
 // slide e uma rampa ate a casa nova; hammer e pull-off, um arco
 function ligacoes(){
   for(const n of notas){if(!n.o||n.t<=t)continue;
     const viva=segura(n.o),slide=n.ini!==undefined,ini=slide?n.ini:Math.max(n.o.t,n.t-.6),a=Math.max(0,ini-t),b=n.t-t;
     g.strokeStyle=corDe(n.c,viva?VIVA:COR);g.lineCap='round';g.globalAlpha=Math.min(1,(JANELA-b)*2)*(viva?1:.9);g.beginPath();
-    if(slide){const q=rampa(n,Math.max(0,(t-ini)/(n.t-ini)),a),z=rampa(n,1,b);g.lineWidth=cn.cauda*(cn.deitada?.7:1.3)*(q[2]+z[2])/2;g.moveTo(q[0],q[1]);g.lineTo(z[0],z[1])}
+    if(slide){const q=rampa(n,Math.max(0,(t-ini)/(n.t-ini)),a),z=rampa(n,1,b);g.lineWidth=cn.cauda*1.3*(q[2]+z[2])/2;g.moveTo(q[0],q[1]);g.lineTo(z[0],z[1])}
     else{const q=cn.pos(n.c,a,n.de),z=cn.pos(n.c,b,n.f),h=cn.alt*z[2];g.lineWidth=Math.max(2,h*.12);g.moveTo(q[0],q[1]-cn.alt*q[2]*.5);g.quadraticCurveTo((q[0]+z[0])/2,Math.min(q[1],z[1])-h*1.5,z[0],z[1]-h*.5)}
     g.stroke();g.lineCap='butt';g.globalAlpha=1}}
 // cauda da nota longa: enquanto a corda soa ela acende e e consumida na linha; se nao, passa batido
 function cauda(n,a,b,op,presa,passou){
   const q=cn.pos(n.c,a,n.f),z=cn.pos(n.c,b,n.f),l=cn.cauda*(presa?1.25:1),lq=l*q[2],lz=l*z[2];
   g.globalAlpha=op*(presa?1:.5);g.fillStyle=passou?'#666':corDe(n.c,presa?VIVA:COR);if(presa){g.shadowColor=g.fillStyle;g.shadowBlur=16}
-  if(cn.deitada&&presa){ // na tab a propria nota longa ondula
-    const on=W*.86/ondas(n.c,n.f)*2,A=Math.min(.3,.24*2**(-grave(n.c)*1.2))*cn.alt*Math.cos((ms-n.g.fx)/1000*ritmoCorda(n.c));
-    g.strokeStyle=g.fillStyle;g.lineWidth=2*lq*.85;g.lineCap=g.lineJoin='round';g.beginPath();for(let X=q[0];X<z[0]-lq;X+=3)g.lineTo(X,q[1]+A*Math.sin((X-q[0])/on*4*Math.PI)*Math.min(1,(z[0]-X)/60));g.lineTo(Math.max(q[0],z[0]-lq),q[1]);g.stroke();g.lineCap='butt'}
-  else if(cn.deitada){const r=Math.hypot(q[0]-z[0],q[1]-z[1])/2,cq=Math.min(lq*.95,r),cz=Math.min(lz*.95,r);suave([[q[0],q[1]-lq],[z[0],z[1]-lz],[z[0],z[1]+lz],[q[0],q[1]+lq]],[cq,cz,cz,cq])}
-  else{const an=Math.atan2(z[1]-q[1],z[0]-q[0]),R=Math.min(lq*.8,cn.alt*q[2]*.44);g.beginPath();g.arc(z[0],z[1],lz*.8,an-Math.PI/2,an+Math.PI/2);g.arc(q[0],q[1],R,an+Math.PI/2,an+1.5*Math.PI);g.closePath();g.fill()}
+  {const an=Math.atan2(z[1]-q[1],z[0]-q[0]),R=Math.min(lq*.8,cn.alt*q[2]*.44);g.beginPath();g.arc(z[0],z[1],lz*.8,an-Math.PI/2,an+Math.PI/2);g.arc(q[0],q[1],R,an+Math.PI/2,an+1.5*Math.PI);g.closePath();g.fill()}
   g.shadowBlur=0;g.globalAlpha=1}
 function chegando(){
   const acertos=[];
@@ -182,11 +173,11 @@ function quadro(){
   const de=t-maisLonga-12;notas=D.notas.slice(desde(D.notas,de),desde(D.notas,t+JANELA));perto=grupos.slice(desde(grupos,t-12),desde(grupos,t+JANELA));
   const tr=ms-tranco.t;
   if(tr<320){const e=tranco.f*(1-tr/320)**2,o=Math.sin(tr/320*Math.PI*5);g.translate(W/2+o*e*H*.006,H*.7);g.rotate(o*e*.0035);g.translate(-W/2,-H*.7)}
-  marcaTab();mostraBanda(t,ms);veu();const surge=mostraAbertura();if(naTab())return desenhaTab(t,W,H);if(!surge)return;if(surge<1)g.translate(0,subida(surge));
-  if(!cn.deitada)for(const [a,b] of cn.trastes)linha(a,b,cn.cor,1);
+  mostraBanda(contandoVolta()?retoma.de:t,ms);veu();const surge=mostraAbertura();if(treino)return desenhaTab(t,W,H);if(!surge)return;if(surge<1)g.translate(0,subida(surge));
+  for(const [a,b] of cn.trastes)linha(a,b,cn.cor,1);
   // tempo da musica: a linha forte e o comeco do compasso
-  const trave=dt=>cn.deitada?[cn.pos(-.5,dt),cn.pos(NC-.5,dt)]:[cn.ponto(cn.A,-.8,dt),cn.ponto(cn.B,-.8,dt)];
+  const trave=dt=>[cn.ponto(cn.A,-.8,dt),cn.ponto(cn.B,-.8,dt)];
   for(const [b,forte] of D.grade){if(b>=t+JANELA)break;if(b>t)linha(...trave(b-t),'#fff',forte?2:1,(forte?.5:.17)*Math.min(1,(JANELA-b+t)*3))}
-  if(cn.deitada)linha(...trave(0),'#fff',3,.8);
-  cordas();ligacoes();acordes();chegando()}   // de baixo para cima
+  // na volta da pausa, a contagem passa de novo pelo que ja foi tocado: essas notas nao aparecem
+  cordas();if(retoma){notas=notas.filter(n=>n.g.t>=retoma.de-.01);perto=perto.filter(x=>x.t>=retoma.de-.01)}ligacoes();acordes();chegando()}   // de baixo para cima
 addEventListener('load',quadro);

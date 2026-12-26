@@ -86,7 +86,7 @@ function jogar(m,parte){
   if($('cortina').className==='fecha')return;
   origem=['lib','treino'].includes(telaAtual)?telaAtual:'carreira';treino=origem==='treino';audio();ac.resume();acorde();$('play').disabled=true;
   const k=CARREIRA.findIndex(l=>l.musicas.includes(m.pasta));
-  cortina(()=>{$('jogo').append($('ajustes'));for(const x of document.querySelectorAll('.tela'))x.classList.remove('entra','rapido','sai');abrir(m,parte,true)},
+  cortina(()=>{$('ajustes').hidden=true;$('paineis').append($('ajustes'));for(const x of document.querySelectorAll('.tela'))x.classList.remove('entra','rapido','sai');abrir(m,parte,true)},
     m.nome,origem==='carreira'&&k>=0?(CARREIRA[k].musicas[bisDe(k)]===m.pasta?'Encore, ':'')+CARREIRA[k].nome:infos[m.pasta]?.artista||'',()=>!$('play').disabled)}
 
 // ---------- menu ----------
@@ -177,7 +177,6 @@ function telaOpcoes(){const v=i=>{const e=$(i);return e.options?e.selectedIndex/
 // Fim da musica: guarda a partida e diz o que mudou na carreira. Devolve os elementos para a tela de resultado
 function registrar(c){
   const inteira=valePassar(c),i=parte.inst,k=CARREIRA.findIndex(l=>l.musicas.includes(musica.pasta)),sai=[];
-  if(soTab)return [cria('p','','Treino na tab não conta. Para passar, toque no Braço.')];
   if(inteira){
     const porCorda={};for(const x of grupos)for(const n of x.notas){const v=porCorda[n.c]??=[0,0];v[1]++;if(x.r==='ok')v[0]++}
     const h=historia();h.push({d:Date.now(),m:musica.pasta,p:parte.id,i,pts:c.pts,pct:c.pct,dif:difDaPartida(),maior:c.maior,ok:c.ok.length,tot:c.f.length,dt:Math.round(med(c.ok.filter(x=>!x.rapida).map(x=>x.dt))*1000),s:Math.round(dur),c:porCorda});guarda('hist',JSON.stringify(h.slice(-500)));sai.push(estrelas(nEst(c.pct)))}
@@ -253,7 +252,7 @@ function comecar(){if(telaAtual!=='titulo')return;audio();ac.resume();acorde();i
 $('titulo').onclick=comecar;
 $('opcoes').append(folha('metal',cabecalho('Opções')));$('opcoes').querySelector('.miolo').id='chapa';$('opcoes').addEventListener('input',telaOpcoes);
 $('sm').checked=guarda('sm')!=='0';$('sm').onchange=()=>{guarda('sm',$('sm').checked?'1':'0');dedilha(3)};
-$('voltar').onclick=()=>{pedido++;if(tocando)parar();cortina(()=>{$('jogo').append($('ajustes'));veioDoJogo=true;ir(origem)})};
+$('voltar').onclick=()=>{pedido++;if(tocando)parar();cortina(()=>{$('ajustes').hidden=true;$('paineis').append($('ajustes'));veioDoJogo=true;ir(origem)})};
 let redim;addEventListener('resize',()=>{clearTimeout(redim);redim=setTimeout(()=>{if(['tplacar','conq'].includes(telaAtual)&&$('jogo').hidden)ir(telaAtual)},150)});
 document.title=$('titulo').querySelector('h1').textContent=NOME.join(' ');
 Cena.comeca($('cena'),NOME).then(ok=>{document.body.classList.toggle('sem3d',!ok);$('cena').classList.add('pronta');assinatura=escrito=caseFeito='';cartazes()});

@@ -85,12 +85,11 @@ Abra **`String Hero.bat`**. O jogo aparece em http://localhost:7780. Se já esta
 
 | Tecla | O que faz |
 |---|---|
-| Espaço | tocar e pausar |
+| Espaço | tocar e pausar (a pausa abre o menu) |
 | R | recomeçar |
 | A | afinador |
-| T | modo Tab (só treino, não conta para passar) |
 | ← → | adiantar ou atrasar a tab |
-| Esc | voltar |
+| Esc | pausar, voltar |
 
 Para passar de uma música, acerte 70% dela, do começo ao fim. As músicas usam afinação padrão ou drop D, e o afinador avisa qual é.
 

@@ -118,9 +118,8 @@ function errou(x){
   const a=performance.now();for(const n of x.notas)falha[n.c]=a;
   if(a-tranco.t>350)tranco={t:a,f:a-tranco.t<1500?.45:1}}   // erros em sequencia tremem menos, para nao virar bagunca
 function zerar(t=0,tudo=false){
-  limpaVaia();if(tudo&&t===0){tolMax=0;pulou=soTab=false}falha=[];fotos=[];tranco={t:-1e9,f:0};zero=Math.max(0,t);proximo=0;ultOnset=ultEstalo=-9;picos=[];
-  // pausou com a nota ainda por julgar: ela fica de fora da conta, e a partida continua valendo
-  for(const x of grupos)if(!tudo&&x.t<t-.01){if(!x.r&&x.t>t-1)x.pausa=true}else x.pausa=x.r=x.queda=x.ult=x.q=x.m=x.at=x.dt=x.fx=x.viva=x.rapida=x.antes=undefined;placar()}
+  limpaVaia();if(tudo&&t===0){tolMax=0;pulou=false}falha=[];fotos=[];tranco={t:-1e9,f:0};zero=Math.max(0,t);proximo=0;ultOnset=ultEstalo=-9;picos=[];
+  for(const x of grupos)if(tudo||x.t>=t-.01)x.r=x.queda=x.ult=x.q=x.m=x.at=x.dt=x.fx=x.viva=x.rapida=x.antes=undefined;placar()}
 
 // ---------- pontos ----------
 // Pontos da nota (pela dificuldade) vezes o multiplicador: sobe a cada NIVEL seguidas (ate x4) e volta ao inicio no erro
@@ -157,7 +156,7 @@ function resultado(parou){
   const bs=cria('div'),bt=(n,f)=>{const b=cria('button','',n);b.onclick=f;bs.append(b)},ganhou=parou===undefined?registrar(c):[],nome=assinar(c);
   $('fim').replaceChildren(cria('h2','',parou===undefined?mil(c.pts)+' pontos':'BOOO!'),...ganhou,momentos(parou),...linhas.map(l=>cria('p','',l)),...nome?[nome]:[],bs);confere();if(SITE)coletivo(c,bs);
   bt(origem==='carreira'?'Voltar à carreira':'Voltar',()=>$('voltar').click());
-  bt(parou===undefined?'Tocar de novo':'Tentar de novo',recomecar);if(soTab)bt('Tocar no Braço',()=>{modoTab(false);$('visao').value='braco';$('visao').onchange({target:$('visao')});recomecar()});
+  bt(parou===undefined?'Tocar de novo':'Tentar de novo',recomecar);
   if(fora)bt('Corrigir escuta',e=>{$('lat').value=+$('lat').value+dm;$('lat').oninput();e.target.disabled=true});
   if(parou===undefined)bt('Ver a pista',()=>$('fim').hidden=true);$('fim').hidden=false}
 // Placar do site. So vale musica inteira, sem pular, e com a tolerancia do placar
