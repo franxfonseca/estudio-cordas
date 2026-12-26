@@ -13,7 +13,7 @@
 <div id="topo"><div><b id="nome"></b><span id="partes"></span></div>
 <div class="acoes"><button id="voltar">Voltar</button><button id="btab" aria-pressed="false" title="A tablatura escrita, só para treinar (tecla T)">Tab</button><button id="bsom">Som</button><button id="bafina" title="Pausa a música e afina corda por corda (tecla A)">Afinador</button><button id="bajustes">Ajustes</button><button id="ouvir" class="on">Conectar instrumento</button><button id="recomeca" title="Volta ao começo da música (tecla R)">Recomeçar</button><button id="tras" title="Compasso anterior (seta para a esquerda)">‹ Compasso</button><button id="play" class="cheio">Tocar</button><button id="frente" title="Próximo compasso (seta para a direita)">Compasso ›</button></div></div>
 <div id="barra"><canvas id="onda"></canvas><input id="pos" type="range" min="0" step=".1" value="0" aria-label="Posição na música"></div><div id="secao"></div>
-<div id="placar" hidden></div>
+<div id="placar" hidden></div><div id="galera" role="img" aria-label="Medidor da galera" hidden></div><div id="booo" aria-hidden="true" hidden></div>
 <div id="fim" hidden></div>
 <div id="afina" role="dialog" aria-label="Afinador" hidden></div>
 <div id="som" class="painel" hidden></div>
@@ -39,6 +39,7 @@
 <script src="/pista.js"></script>
 <script src="/tab.js"></script>
 <script src="/abertura.js"></script>
+<script src="/galera.js"></script>
 <script src="/afinador.js"></script>
 <script src="/cena.js"></script>
 <script src="/palco.js"></script>

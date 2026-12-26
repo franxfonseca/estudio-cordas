@@ -22,7 +22,7 @@ async function som(m,nome){
 // ---------- abrir ----------
 async function abrir(m,id,doInicio){
   Cena.liga(false);$('cena').classList.add('fora');$('dicas').hidden=true;
-  if(doInicio)modoTab(treino);const p=++pedido,t=musica===m&&!doInicio?Math.max(0,agora()):0;if(tocando)parar();audio();ac.resume();
+  if(doInicio)modoTab(treino);const p=++pedido,t=musica===m&&!doInicio&&!vaiou?Math.max(0,agora()):0;if(tocando)parar();audio();ac.resume();
   // o audio aberto ocupa uns 300 MB: so o da musica atual fica guardado
   if(musica?.pasta!==m.pasta){sons={};bufs=null;D=entrada=null;g.reset()}
   musica=m;parte=m.partes.find(q=>q.id===id);modo=parte.inst;for(const x of document.querySelectorAll('.tela'))x.hidden=true;$('jogo').hidden=false;$('fim').hidden=$('afina').hidden=$('ajustes').hidden=true;$('nome').textContent=m.nome;$('play').disabled=true;$('play').textContent='Carregando';
@@ -40,7 +40,7 @@ async function abrir(m,id,doInicio){
   D=d;preparaAbertura();base=t;zerar(0,true);pulou=t>0;$('play').disabled=false;$('play').textContent='Tocar'}
 
 // ---------- a banda atras da pista: o lugar da musica na carreira. Cada musica comeca numa camera, e passa por todas as do lugar ----------
-let banda=null,animo='normal';
+let banda=null,animo='normal'; // animo: x4 anima a banda, medidor no vermelho desanima (galera.js)
 // musica fora da carreira ganha sempre o mesmo lugar e a mesma cena, tirados do nome
 const cenaDe=p=>{const k=CARREIRA.findIndex(l=>l.musicas.includes(p));if(k>=0)return [k,CARREIRA[k].musicas.indexOf(p)];const n=[...p].reduce((s,c)=>s*31+c.charCodeAt(0)>>>0,7);return [n%CARREIRA.length,(n>>>8)%5]};
 // o treino acontece no quarto, com um musico so, tocando o mesmo instrumento
@@ -50,8 +50,6 @@ async function prepararPalco(m){
   $('palco').hidden=false;Palco.monta($('palco'),...palcoDe(m));
   const p=pedido,dados=Promise.all(['palco','guitar','bass'].map(a=>leJson(m,a)));while(Palco.adianta(12)&&p===pedido)await(Palco.soEspera()?dorme(20):respira());
   const [pal,gui,bai]=await dados;if(p===pedido)banda={pasta:m.pasta,bat:pal?.bat,voz:pal?.voz||'',gui:emOrdem(gui?.notas),bai:emOrdem(bai?.notas)}}
-// x4 anima a banda; metade das ultimas 8 notas erradas desanima
-const veAnimo=c=>{const u=c.f.slice(-8);animo=u.length>5&&u.filter(x=>x.r==='x').length>=4?'triste':c.x===4?'festa':'normal'};
 function mostraBanda(t,ms){
   if(!banda)return;Palco.adianta(3);if(banda.de!==D){banda.de=D;banda.bat??=(D.batidas||[]).map(([t],i)=>[t,i%2?'c':'b']); // musica sem palco.json: bumbo e caixa alternam no tempo
     banda.bat=[...entrada.conta.map(c=>[c.t,'h']),...banda.bat.filter(b=>b[0]>=entrada.som-.1)]} // na contagem, o baterista marca
@@ -61,7 +59,7 @@ let ajeita;addEventListener('resize',()=>{barraDe='';clearTimeout(ajeita);ajeita
 // ---------- tocar ----------
 function parar(){base=Math.max(0,agora());tocando=false;fontes.forEach(f=>f.stop());fontes=[];$('play').textContent='Tocar'}
 function tocar(){
-  if(base>=dur-.1)base=0;zerar(base,base===0);$('fim').hidden=$('afina').hidden=true;inicio=ac.currentTime+.08;
+  if(base>=dur-.1||vaiou)base=0;zerar(base,base===0);$('fim').hidden=$('afina').hidden=true;inicio=ac.currentTime+.08;
   // do comeco, o tempo parte de antes do zero: e a abertura, com a contagem
   const abre=base===0;if(abre){if(jaTocou)cheia=false;jaTocou=true;base=tempos().ini}
   fontes=bufs.map((b,i)=>{const f=ac.createBufferSource();f.buffer=b;f.connect(i?gr:gb);f.start(inicio+Math.max(0,-base),Math.max(0,base));return f});if(abre)fontes.push(...sonsDaConta());

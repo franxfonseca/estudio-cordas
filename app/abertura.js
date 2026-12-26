@@ -37,13 +37,13 @@ function sonsDaConta(){return entrada.conta.filter(c=>c.t>=base).map(c=>{const f
 let numero=-1,saiu=null;
 // quanto do braco ja surgiu, de 0 a 1. Antes do primeiro Tocar ele ainda nao esta la
 const esperando=()=>!!entrada&&!tocando&&base<=0&&cheia&&!treino;
-const quantoBraco=()=>!entrada||treino?1:esperando()?0:t<entrada.som&&tocando?trava((t-tempos().braco)/.75):1;
+const quantoBraco=()=>!entrada||treino?1:vaiou?1-trava((ms-vaiou)/650)**2:esperando()?0:t<entrada.som&&tocando?trava((t-tempos().braco)/.75):1;
 // para o palco: por onde anda a camera (0 a 1). null = a musica ja comecou
 function cameraDaAbertura(){
   if(!entrada||treino)return null;if(esperando())return{u:1,parada:true};if(!tocando||t>=Math.min(0,entrada.som))return null;
   const {ini,braco}=tempos();return{u:trava((t-ini)/(braco-ini||1)),cheia}}
 function mostraAbertura(){
-  const e=$('abertura'),u=quantoBraco(),tab=naTab(),surge=tab?1:u,cartao=!tab&&u===0&&$('fim').hidden;
+  const e=$('abertura'),u=quantoBraco(),tab=naTab(),surge=tab?1:u,cartao=!tab&&u===0&&!vaiou&&$('fim').hidden;
   $('c').style.opacity=$('veu').style.opacity=$('palco').hidden?1:trava(surge*2.5);$('jogo').classList.toggle('abrindo',surge<.5);
   if(saiu!==!cartao){saiu=!cartao;e.classList.toggle('foi',saiu)}
   const i=tocando&&entrada&&t<entrada.som?entrada.conta.findLastIndex(c=>t>=c.t&&t<c.t+c.dura*.96):-1;

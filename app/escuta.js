@@ -118,7 +118,7 @@ function errou(x){
   const a=performance.now();for(const n of x.notas)falha[n.c]=a;
   if(a-tranco.t>350)tranco={t:a,f:a-tranco.t<1500?.45:1}}   // erros em sequencia tremem menos, para nao virar bagunca
 function zerar(t=0,tudo=false){
-  if(tudo&&t===0){tolMax=0;pulou=soTab=false}falha=[];fotos=[];tranco={t:-1e9,f:0};zero=Math.max(0,t);proximo=0;ultOnset=ultEstalo=-9;picos=[];
+  limpaVaia();if(tudo&&t===0){tolMax=0;pulou=soTab=false}falha=[];fotos=[];tranco={t:-1e9,f:0};zero=Math.max(0,t);proximo=0;ultOnset=ultEstalo=-9;picos=[];
   for(const x of grupos)if(tudo||x.t>=t-.01)x.r=x.queda=x.ult=x.q=x.m=x.at=x.dt=x.fx=x.viva=x.rapida=x.antes=undefined;placar()}
 
 // ---------- pontos ----------
@@ -132,32 +132,33 @@ function conta(){
   return{f,ok,seq,maior,pts,x:multi(seq),pct:f.length?Math.round(100*ok.length/f.length):0,cedo:ok.filter(x=>x.dt<-.07).length,tarde:ok.filter(x=>x.dt>.07).length}}
 let xAntes=1;
 function placar(){
-  const c=conta(),cheias=c.x===4?NIVEL:c.seq%NIVEL,p=$('placar');p.hidden=false;veAnimo(c);
+  const c=conta(),cheias=c.x===4?NIVEL:c.seq%NIVEL,p=$('placar');p.hidden=false;
   // o branco acende nota a nota: apagado no zero, no maximo e com brilho forte no x4
   const n=Math.min(1,c.seq/(3*NIVEL)),fraco=banda?170:88,l=Math.round(fraco+(255-fraco)*n**.8),a=n**1.3;
   p.className='n'+c.x+(banda?' palco':'');p.style.setProperty('--luz',`rgb(${l},${l},${l})`);
   p.style.setProperty('--brilho',a<.05?'0 0 0 #0000':`0 0 ${6+10*a}px rgba(255,255,255,${(.75*a).toFixed(2)}),0 0 ${14+46*a}px rgba(255,255,255,${(.6*a).toFixed(2)})`);
   p.innerHTML=`<b class="x x${c.x}${c.x>xAntes?' sobe':''}">x${c.x}</b><div class="seq">${Array.from({length:NIVEL},(_,i)=>`<i class="${i<cheias?'on':''}"></i>`).join('')}</div><b>${mil(c.pts)}</b>`+
-    (anT?`${c.seq} seguidas<small>${c.f.length?c.pct+'%, ':''}${c.ok.length} de ${c.f.length} notas</small><small>${c.cedo} adiantadas, ${c.tarde} atrasadas</small>`:'Conecte o instrumento<br>para pontuar');
-  xAntes=c.x}
+    (anT?`${c.seq} seguidas<small>${c.cedo} adiantadas, ${c.tarde} atrasadas</small>`:'Conecte o instrumento<br>para pontuar');
+  xAntes=c.x;mostraGalera(c)}
 
 // ---------- resultado ----------
-function resultado(){
+// parou: segundo em que a galera vaiou e a musica acabou antes da hora
+function resultado(parou){
   if(!anT)return;const c=conta();if(!c.f.length)return;
   const tr={};for(const x of c.f){const k=Math.floor(x.t/10)*10;(tr[k]??=[0,0])[1]++;if(x.r==='x')tr[k][0]++}
   const pior=Object.entries(tr).filter(([,v])=>v[0]>1).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1])[0],dm=Math.round(med(c.ok.filter(x=>!x.rapida).map(x=>x.dt))*1000),fora=Math.abs(dm)>25&&c.ok.length>15;
-  const k=musica.pasta+':'+parte.id,linhas=[`${c.pct}% no ${DIFS[difDaPartida()][0]}. Maior sequência: ${c.maior} notas.`,`${c.ok.length} de ${c.f.length} notas certas. ${c.cedo} adiantadas, ${c.tarde} atrasadas.`];
+  const k=musica.pasta+':'+parte.id,linhas=[...parou===undefined?[]:[`A galera perdeu a paciência e o show parou em ${hms(parou)} de ${hms(dur)}.`],`${c.pct}% no ${DIFS[difDaPartida()][0]}. Maior sequência: ${c.maior} notas.`,`${c.ok.length} de ${c.f.length} notas certas. ${c.cedo} adiantadas, ${c.tarde} atrasadas.`];
   if(valePassar(c)){
     if(c.pts>+(guarda('pts:'+k)??0))guarda('pts:'+k,c.pts);const antes=+(guarda('rec:'+k)??-1);
     if(c.pct>antes)guarda('rec:'+k,c.pct);linhas.push(c.pct<=antes?`Seu recorde é ${antes}%.`:antes<0?'Primeiro recorde desta música.':`Novo recorde! Antes era ${antes}%.`)}
   if(pior)linhas.push(`Trecho mais difícil: ${hms(+pior[0])}, com ${pior[1][0]} erros em ${pior[1][1]} notas.`);
   if(fora)linhas.push(`Você ficou em média ${Math.abs(dm)} ms ${dm>0?'atrasado':'adiantado'}. Se parecia certo no ouvido, é atraso do som.`);
-  const bs=cria('div'),bt=(n,f)=>{const b=cria('button','',n);b.onclick=f;bs.append(b)},ganhou=registrar(c),nome=assinar(c);
-  $('fim').replaceChildren(cria('h2','',mil(c.pts)+' pontos'),...ganhou,...linhas.map(l=>cria('p','',l)),...nome?[nome]:[],bs);confere();if(SITE)coletivo(c,bs);
+  const bs=cria('div'),bt=(n,f)=>{const b=cria('button','',n);b.onclick=f;bs.append(b)},ganhou=parou===undefined?registrar(c):[],nome=assinar(c);
+  $('fim').replaceChildren(cria('h2','',parou===undefined?mil(c.pts)+' pontos':'BOOO!'),...ganhou,momentos(parou),...linhas.map(l=>cria('p','',l)),...nome?[nome]:[],bs);confere();if(SITE)coletivo(c,bs);
   bt(origem==='carreira'?'Voltar à carreira':'Voltar',()=>$('voltar').click());
-  bt('Tocar de novo',recomecar);if(soTab)bt('Tocar no Braço',()=>{modoTab(false);$('visao').value='braco';$('visao').onchange({target:$('visao')});recomecar()});
+  bt(parou===undefined?'Tocar de novo':'Tentar de novo',recomecar);if(soTab)bt('Tocar no Braço',()=>{modoTab(false);$('visao').value='braco';$('visao').onchange({target:$('visao')});recomecar()});
   if(fora)bt('Corrigir escuta',e=>{$('lat').value=+$('lat').value+dm;$('lat').oninput();e.target.disabled=true});
-  bt('Ver a pista',()=>$('fim').hidden=true);$('fim').hidden=false}
+  if(parou===undefined)bt('Ver a pista',()=>$('fim').hidden=true);$('fim').hidden=false}
 // Placar do site. So vale musica inteira, sem pular, e com a tolerancia do placar
 async function coletivo(c,antesDe){
   const caixa=cria('section'),k=musica.pasta+'/'+parte.id,nota=x=>caixa.append(cria('p','',x));antesDe.before(caixa);

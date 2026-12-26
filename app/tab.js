@@ -3,7 +3,7 @@
 let treino=false,soTab=false,folhaDe='',folhaTab=null,rolaTab=0,puxada=0,ultTab=0;
 const naTab=()=>$('btab').classList.contains('on');
 // tocou em qualquer visao que nao seja o Braco: a partida nao vale
-const valePassar=c=>!pulou&&!soTab&&c.f.length===grupos.length;
+const valePassar=c=>!vaiou&&!pulou&&!soTab&&c.f.length===grupos.length;
 const marcaTab=()=>{if(tocando&&(naTab()||$('visao').value==='tab'))soTab=true};
 function modoTab(liga){$('btab').classList.toggle('on',liga);$('btab').setAttribute('aria-pressed',liga);$('jogo').classList.toggle('natab',liga);$('jogo').classList.toggle('treino',treino);puxada=0;folhaDe=''}
 botao('btab',()=>modoTab(!naTab()));
