@@ -43,9 +43,9 @@ $('vvolta').oninput=()=>{guarda('vvolta',$('vvolta').value);if(voltaAberta)fetch
 const rms=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=bt[i]*bt[i];return Math.sqrt(s/(b-a))};
 const barraSinal=r=>Math.min(100,Math.max(0,(20*Math.log10(r+1e-6)+60)*1.8))+'%';
 // YIN: altura da nota mais forte, em numero MIDI. Para na primeira repeticao boa da onda
-function altura(){
+function altura(grave=modo==='bass'?33:65){ // grave: ate onde procurar, em Hz. A D do drop D fica em 36,7 e 73,4
   for(let i=0;i<2048;i++)bd[i]=(bt[2*i]+bt[2*i+1])/2;
-  const sr=ac.sampleRate/2,max=Math.min(1000,Math.floor(sr/(modo==='bass'?37:75))),min=Math.floor(sr/1300),ini=1024-max,d=yin;let soma=0,k=0;d[0]=0;
+  const sr=ac.sampleRate/2,max=Math.min(1000,Math.floor(sr/grave)),min=Math.floor(sr/1300),ini=1024-max,d=yin;let soma=0,k=0;d[0]=0;
   for(let l=1;l<=max&&!k;l++){let s=0;for(let i=ini;i<ini+1024;i++){const x=bd[i]-bd[i+l];s+=x*x}soma+=s;d[l]=soma?s*l/soma:1;if(l-1>min&&d[l-1]<.18&&d[l-1]<=d[l])k=l-1}
   if(!k)return null;const a=d[k-1],b=d[k],c=d[k+1];
   return 69+12*Math.log2(sr/(k+((a-c)/(2*(a-2*b+c)||1)))/440)}
@@ -65,7 +65,8 @@ function acordeSoa(x,topo){const ns=x.alturas??=[...new Set(x.vivas.map(n=>n.n))
 // ---------- cada quadro: o que soa agora contra as notas que estao na hora ----------
 function escutar(){
   if(!anT)return;tolMax=Math.max(tolMax,+$('tol').value);anT.getFloatTimeDomainData(bt);
-  const r=rms(3328,4096),t=agora()-atraso(),p=r>.0025?altura():null;
+  const r=rms(3328,4096),t=agora()-atraso(),af=!$('afina').hidden,p=r>(af?.0012:.0025)?altura(af?(modo==='bass'?26:50):undefined):null;
+  if(af)afinando(p);
   if(!$('ajustes').hidden){$('nivel').firstChild.style.width=barraSinal(r);$('nota').textContent=nomeNota(p)}
   if(!tocando)return;
   if(r>.004&&r>rms(1024,2560)*1.5&&t-ultOnset>.07){ultOnset=t;picos.push(t-.008);if(picos.length>40)picos.shift()}

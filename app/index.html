@@ -10,10 +10,11 @@
 <div id="dicas"></div><div id="cortina" aria-hidden="true"></div>
 <div id="jogo" hidden><canvas id="palco" aria-hidden="true"></canvas><canvas id="veu" aria-hidden="true"></canvas><canvas id="c"></canvas>
 <div id="topo"><div><b id="nome"></b><span id="partes"></span></div>
-<div class="acoes"><button id="voltar">Voltar</button><button id="btab" aria-pressed="false" title="A tablatura escrita, só para treinar (tecla T)">Tab</button><button id="bsom">Som</button><button id="bajustes">Ajustes</button><button id="ouvir" class="on">Conectar instrumento</button><button id="recomeca" title="Volta ao começo da música (tecla R)">Recomeçar</button><button id="tras" title="Compasso anterior (seta para a esquerda)">‹ Compasso</button><button id="play" class="cheio">Tocar</button><button id="frente" title="Próximo compasso (seta para a direita)">Compasso ›</button></div></div>
+<div class="acoes"><button id="voltar">Voltar</button><button id="btab" aria-pressed="false" title="A tablatura escrita, só para treinar (tecla T)">Tab</button><button id="bsom">Som</button><button id="bafina" title="Pausa a música e afina corda por corda (tecla A)">Afinador</button><button id="bajustes">Ajustes</button><button id="ouvir" class="on">Conectar instrumento</button><button id="recomeca" title="Volta ao começo da música (tecla R)">Recomeçar</button><button id="tras" title="Compasso anterior (seta para a esquerda)">‹ Compasso</button><button id="play" class="cheio">Tocar</button><button id="frente" title="Próximo compasso (seta para a direita)">Compasso ›</button></div></div>
 <div id="barra"><canvas id="onda"></canvas><input id="pos" type="range" min="0" step=".1" value="0" aria-label="Posição na música"></div><div id="secao"></div>
 <div id="placar" hidden></div>
 <div id="fim" hidden></div>
+<div id="afina" role="dialog" aria-label="Afinador" hidden></div>
 <div id="som" class="painel" hidden></div>
 <div id="ajustes" class="painel" hidden>
 <label id="lvisao" title="Braço: as notas vêm do fundo, é o que vale para passar. Tab deitada: vêm da direita, só treino">Visão <select id="visao"><option value="braco">Braço</option><option value="tab">Tab deitada (treino)</option></select></label>
@@ -36,6 +37,7 @@
 <script src="/escuta.js"></script>
 <script src="/pista.js"></script>
 <script src="/tab.js"></script>
+<script src="/afinador.js"></script>
 <script src="/cena.js"></script>
 <script src="/palco.js"></script>
 <script src="/carreira.js"></script>

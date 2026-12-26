@@ -32,4 +32,12 @@ label{display:flex;gap:10px;align-items:center}
 #msg{position:fixed;bottom:18px;left:0;right:0;text-align:center;color:var(--cinza);pointer-events:none}
 #fim{position:fixed;inset:0;margin:auto;width:540px;height:max-content;background:#080808f5;border:1px solid var(--fio);padding:36px 40px}
 #fim h2{margin:0 0 14px;font-size:54px;font-weight:300;line-height:1.05}#fim p{margin:7px 0;color:#c4c4c4}#fim div{display:flex;gap:26px;margin-top:26px}
+/* afinador: o fio e a corda, a bola e onde ela esta; no meio, afinada */
+#afina{position:fixed;inset:0;margin:auto;width:620px;max-width:94vw;height:max-content;background:#080808f5;border:1px solid var(--fio);padding:30px 40px;text-align:center}
+#afina h2{margin:0;font-size:20px;font-weight:400}#afina .qual{margin:4px 0 0;color:var(--cinza);font-size:15px}#afina .n{display:block;font-size:64px;font-weight:300;line-height:1.1;margin:26px 0 34px}
+#afina .fio{position:relative;height:3px;margin:0 10px;background:var(--cor);opacity:.9}#afina .fio:before{content:"";position:absolute;left:calc(50% - 22px);width:44px;top:-20.5px;height:44px;border:2px solid #777;border-radius:22px}
+#afina .fio i{position:absolute;top:-12px;width:27px;height:27px;margin-left:-13.5px;border-radius:50%;background:var(--cor);transition:left .09s linear,opacity .3s}#afina .fio.boa:before{border-color:#fff;box-shadow:0 0 18px #fff8}
+#afina .d{margin:36px 0 0;font-size:26px}#afina small{display:block;height:22px;color:var(--cinza);font-size:15px}
+#afina .cs{display:flex;justify-content:center;gap:12px;margin:22px 0 24px}#afina .cs button{width:52px;height:52px;padding:0;border:2px solid var(--cor);border-radius:50%;color:var(--cor);font-size:20px;opacity:.55}#afina .cs button.on,#afina .cs button:hover,#afina .cs .foi{opacity:1}#afina .cs button[aria-pressed=true]{box-shadow:0 0 0 3px #000,0 0 0 5px #fff}#afina .cs .foi{background:var(--cor);color:#000}
+#afina .cheio{margin-right:24px}
 @media (prefers-reduced-motion:reduce){#placar .sobe{animation:none}}

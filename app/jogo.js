@@ -25,7 +25,7 @@ async function abrir(m,id,doInicio){
   if(doInicio)modoTab(treino);const p=++pedido,t=musica===m&&!doInicio?agora():0;if(tocando)parar();audio();ac.resume();
   // o audio aberto ocupa uns 300 MB: so o da musica atual fica guardado
   if(musica?.pasta!==m.pasta){sons={};bufs=null;D=null;g.reset()}
-  musica=m;parte=m.partes.find(q=>q.id===id);modo=parte.inst;for(const x of document.querySelectorAll('.tela'))x.hidden=true;$('jogo').hidden=false;$('fim').hidden=true;$('ajustes').hidden=true;$('nome').textContent=m.nome;$('play').disabled=true;$('play').textContent='Carregando';
+  musica=m;parte=m.partes.find(q=>q.id===id);modo=parte.inst;for(const x of document.querySelectorAll('.tela'))x.hidden=true;$('jogo').hidden=false;$('fim').hidden=$('afina').hidden=$('ajustes').hidden=true;$('nome').textContent=m.nome;$('play').disabled=true;$('play').textContent='Carregando';
   $('partes').replaceChildren(...m.partes.map(q=>{const b=cria('button',q===parte?'on':'',rotulo(m,q));b.onclick=()=>{if(q!==parte)abrir(m,q.id)};return b}));
   let d;
   try{ // a banda e desenhada enquanto o audio abre
@@ -60,7 +60,7 @@ let ajeita;addEventListener('resize',()=>{barraDe='';clearTimeout(ajeita);ajeita
 // ---------- tocar ----------
 function parar(){base=agora();tocando=false;fontes.forEach(f=>f.stop());fontes=[];$('play').textContent='Tocar'}
 function tocar(){
-  if(base>=dur-.1)base=0;zerar(base,base===0);$('fim').hidden=true;inicio=ac.currentTime+.08;
+  if(base>=dur-.1)base=0;zerar(base,base===0);$('fim').hidden=$('afina').hidden=true;inicio=ac.currentTime+.08;
   fontes=bufs.map((b,i)=>{const f=ac.createBufferSource();f.buffer=b;f.connect(i?gr:gb);f.start(inicio,base);return f});
   tocando=true;$('play').textContent='Pausar'}
 function acabou(){parar();if(treino){base=0;return}if(anT)for(const x of grupos)if(!x.r&&valendo(x))x.r='x';base=0;resultado()}
