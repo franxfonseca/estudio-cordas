@@ -9,14 +9,31 @@ const letraPista=(peso,tam)=>g.font=`${peso} ${tam}px "Segoe UI"`,naTela=n=>n.d-
 
 // ---------- as duas visoes: tab deitada (notas vem da direita) e braco (notas vem do fundo, cada casa no seu lugar) ----------
 let vistaDe='',vista;
+// Que pedaco do braco aparece em cada momento: no minimo 8 casas, e so abre (ou anda) quando vem nota fora dele.
+// Fica pronto ao abrir a musica: a escala se mexe quando a nota surge no fundo, e so fecha 3 s depois que ela passou
+const FOCO=8,PASSOS=20;let focoA=[0],focoB=[FOCO]; // borda esquerda e direita, em trastes, a cada 1/20 s
+function focar(notas,dur){
+  const N=Math.ceil(dur*PASSOS)+PASSOS,lo=new Uint8Array(N).fill(99),hi=new Uint8Array(N),a=new Float32Array(N),b=new Float32Array(N);
+  for(const n of notas)for(const f of [n.f,n.l?n.de:0])if(f>0)for(let i=Math.max(0,Math.floor((n.t-JANELA+.1)*PASSOS)),e=Math.min(N,(n.d+3)*PASSOS);i<e;i++){if(f<lo[i])lo[i]=f;if(f>hi[i])hi[i]=f}
+  // olha 7 s adiante: nao fecha para abrir logo em seguida, e quando anda ja vai para onde serve por mais tempo
+  let A=0,B=0;const L=7*PASSOS,vai=i=>{let l=99,h=0;for(let j=i;j<Math.min(N,i+L);j++){if(lo[j]<l)l=lo[j];if(hi[j]>h)h=hi[j]}return[l-1,h]};
+  for(let j=Math.max(0,hi.findIndex(x=>x)),i=0;i<N;i++){const k=Math.max(i,j);let l=lo[k]-1,h=hi[k];
+    if(h){const falta=l<A||h>B,[l2,h2]=falta||B-A>FOCO?vai(k):[l,h];if(falta?h2-l2<=FOCO:true){l=l2;h=h2}
+      if(falta||B-A>FOCO&&Math.max(FOCO,h-l)<B-A-1){if(h-l>FOCO){A=l;B=h}else{A=h<=FOCO?0:Math.max(h-FOCO,Math.min(l,A));B=A+FOCO}}}
+    a[i]=A;b[i]=B||FOCO}
+  // duas medias de meio segundo: comeca e termina o movimento devagar
+  const macio=v=>{const r=new Float32Array(N),k=PASSOS/4;for(let i=0;i<N;i++){let s=0;for(let j=-k;j<=k;j++)s+=v[Math.max(0,Math.min(N-1,i+j))];r[i]=s/(2*k+1)}return r};
+  focoA=macio(macio(a));focoB=macio(macio(b))}
+const foco=(l,t)=>{const x=Math.max(0,Math.min(l.length-1,t*PASSOS)),i=Math.floor(x),y=l[i];return y+((l[i+1]??y)-y)*(x-i)};
 function visao(){
-  const deitada=$('visao').value==='tab',de=[W,H,NC,maxCasa,!!banda,deitada].join();if(de===vistaDe)return vista;vistaDe=de;
+  const deitada=$('visao').value==='tab',A=foco(focoA,t),B=foco(focoB,t),n=B-A,de=[W,H,NC,!!banda,deitada||A.toFixed(3)+'/'+B.toFixed(3)].join();if(de===vistaDe)return vista;vistaDe=de;
   if(deitada){const X=W*.25,V=W*.65/JANELA,E=Math.min(H*.085,70),Y=H*(banda?.7:.5)+(NC-1)*E/2;return vista={deitada,larg:E*.95,alt:E*.62,cauda:E*.15,X,pos:(c,dt)=>[X+dt*V,Y-c*E,1]}}
-  const x=f=>f?f-.5:0,ponto=(casa,c,dt)=>{const k=1/(1+dt*1.1);return[W/2+(casa-maxCasa/2)*W*.86/maxCasa*k,(banda?H*.28+H*.52*k:H*.1+H*.7*k)-c*H*(.24/NC)*k,k]};
+  // corda solta: na borda esquerda, onde quer que a escala esteja
+  const x=f=>f?f-.5:A,ponto=(casa,c,dt)=>{const k=1/(1+dt*1.1);return[W/2+(casa-(A+B)/2)*W*.86/n*k,(banda?H*.28+H*.52*k:H*.1+H*.7*k)-c*H*(.24/NC)*k,k]};
   // os trastes, todos com o mesmo degrade, e a cor deles
-  const trastes=[],a=ponto(0,-.8,0),b=ponto(0,-.8,JANELA),cor=g.createLinearGradient(0,b[1],0,a[1]);cor.addColorStop(0,'#fff0');cor.addColorStop(.35,'#ffffff30');cor.addColorStop(1,'#ffffff30');
-  for(let f=0;f<=maxCasa;f++)trastes.push([ponto(f,-.8,0),ponto(f,-.8,JANELA)]);
-  return vista={x,larg:Math.min(W*.058,W*.8/maxCasa),alt:H*.044,cauda:W*.01,ponto,pos:(c,dt,f)=>ponto(x(f),c,dt),trastes,cor}}
+  const trastes=[],a=ponto(A,-.8,0),b=ponto(A,-.8,JANELA),cor=g.createLinearGradient(0,b[1],0,a[1]);cor.addColorStop(0,'#fff0');cor.addColorStop(.35,'#ffffff30');cor.addColorStop(1,'#ffffff30');
+  for(let f=Math.ceil(A-.001);f<=B+.001;f++)trastes.push([ponto(f,-.8,0),ponto(f,-.8,JANELA)]);
+  return vista={A,B,x,larg:Math.min(W*(.058+.014*trava((12-n)/4)),W*.8/n),alt:H*.044,cauda:W*.01,ponto,pos:(c,dt,f)=>ponto(x(f),c,dt),trastes,cor}}
 
 // ---------- fundo ----------
 // Com a banda atras, a pista ganha um chao quase preto que esmaece no fundo e nas beiradas
@@ -27,7 +44,7 @@ function fundoPista(g){
   const faixa=(y,sobe,desce,forte)=>{const d=g.createLinearGradient(0,y-sobe,0,y+desce);d.addColorStop(0,'#0000');d.addColorStop(1,forte);g.fillStyle=d;g.fillRect(-20,y-sobe,W+40,H)};
   if(naTab())return faixa(areaTab(W,H,NC).y0,H*.07,H*.03,'#000000ee');
   if(cn.deitada)return faixa(H*.7-(NC-1)*Math.min(H*.085,70)/2,H*.13,-H*.03,'#000000e6');
-  const A=cn.ponto(0,NC-.2,JANELA),B=cn.ponto(0,NC-.2,0),y0=A[1]-H*.01,d=g.createLinearGradient(0,y0,0,y0+H*.12);d.addColorStop(0,'#0000');d.addColorStop(.45,'#000000b8');d.addColorStop(1,'#000000ea');
+  const A=cn.ponto(cn.A,NC-.2,JANELA),B=cn.ponto(cn.A,NC-.2,0),y0=A[1]-H*.01,d=g.createLinearGradient(0,y0,0,y0+H*.12);d.addColorStop(0,'#0000');d.addColorStop(.45,'#000000b8');d.addColorStop(1,'#000000ea');
   // camadas cada vez mais estreitas: a beirada sai esfumada em vez de cortada
   g.fillStyle=d;for(const [e,a] of [[.034,.3],[.022,.4],[.011,.55],[0,1]]){const x=W*e;g.globalAlpha=a;g.beginPath();g.moveTo(A[0]-x*.5,y0);g.lineTo(B[0]-x,B[1]-x*.4);g.lineTo(B[0]-x-W*.05,H+20);g.lineTo(W-B[0]+x+W*.05,H+20);g.lineTo(W-B[0]+x,B[1]-x*.4);g.lineTo(W-A[0]+x*.5,y0);g.closePath();g.fill()}g.globalAlpha=1}
 
@@ -94,7 +111,7 @@ function cordas(){
     if(n.t<=t)ult[n.c]=Math.max(ult[n.c],n.d);else prox[n.c]=Math.min(prox[n.c],n.t)}
   g.textAlign='center';g.textBaseline='middle';
   for(let c=0;c<NC;c++){
-    const a=cn.deitada?cn.pos(c,-.25):cn.ponto(0,c,0),b=cn.deitada?cn.pos(c,JANELA):cn.ponto(maxCasa,c,0),v=vib[c];
+    const a=cn.deitada?cn.pos(c,-.25):cn.ponto(cn.A,c,0),b=cn.deitada?cn.pos(c,JANELA):cn.ponto(cn.B,c,0),v=vib[c];
     // corda parada ha 10 s fica cinza; a cor volta quando a proxima nota dela aparece no fundo
     const er=ms-(falha[c]??-1e9),cinza=er<700?1-(er/700)**2:0,apagada=1-Math.max(trava(11-(t-ult[c])),trava((JANELA-prox[c]+t)/.8)),cor=cinza||apagada?mistura(corDe(c),Math.max(cinza*.85,apagada)):corDe(c),luz=1-.5*apagada;
     if(!v&&cinza){const A=H*.005*Math.max(0,1-er/420)**1.5*Math.cos(er/1000*2*Math.PI*17);g.strokeStyle=cor;g.lineWidth=2.6;g.globalAlpha=.9;g.beginPath();for(let i=0;i<=120;i++){const u=i/120;g.lineTo(a[0]+(b[0]-a[0])*u,a[1]+A*Math.sin(u*Math.PI*7))}g.stroke();g.globalAlpha=1}
@@ -102,10 +119,10 @@ function cordas(){
     else if(cn.deitada){linha(a,b,corDe(c),2.2,.5);if(!naTela(v.n)||v.n.d<=t)vibra(c,v.n.f,cn.X,cn.X+W*.42,a[1],v.f*.8,true)}
     else{const x0=cn.pos(c,0,v.n.f)[0];linha(a,[x0,a[1]],corDe(c),2.2,.8);vibra(c,v.n.f,x0,b[0],a[1],v.f)}
     if(cn.deitada){pilula(cn.pos(c,0),1.12);g.fillStyle='#000';g.fill();g.globalAlpha=.5*chega[c];g.fillStyle=corDe(c);g.fill();g.globalAlpha=luz;g.strokeStyle=cor;g.lineWidth=3;g.stroke()}
-    g.globalAlpha=luz;g.fillStyle=cor;letraPista(400,Math.max(16,H*.021));g.fillText(TOM[D.cordas[c]%12],a[0]-(cn.deitada?26:W*.04),a[1]);g.globalAlpha=1}
+    g.globalAlpha=luz;g.fillStyle=cor;letraPista(400,Math.max(16,H*.021));g.fillText(TOM[D.cordas[c]%12],a[0]-(cn.deitada?26:W*.048),a[1]);g.globalAlpha=1}
   if(cn.deitada)return;
   for(const [n,v] of alvos.reverse()){pilula(cn.pos(n.c,0,n.f),1.15);g.globalAlpha=Math.min(1,v*1.6);g.fillStyle='#000';g.fill();g.globalAlpha=.45*v;g.fillStyle=corDe(n.c);g.fill();g.globalAlpha=Math.min(1,v*1.6);g.strokeStyle=corDe(n.c);g.lineWidth=3;g.stroke();g.globalAlpha=1}
-  letraPista(400,Math.max(15,H*.02));for(let f=1;f<=maxCasa;f++){const q=cn.ponto(f-.5,-1.1,0);g.fillStyle=[3,5,7,9,12,15,17,19].includes(f)?'#fff':'#666';g.fillText(f,q[0],q[1]+H*.03)}}
+  letraPista(400,Math.max(15,H*.02));for(let f=Math.max(1,Math.ceil(cn.A));f<=cn.B+1;f++){const q=cn.ponto(f-.5,-1.1,0);g.globalAlpha=trava(Math.min(f-.5-cn.A,cn.B-f+.5)*2);g.fillStyle=[3,5,7,9,12,15,17,19].includes(f)?'#fff':'#666';g.fillText(f,q[0],q[1]+H*.03)}g.globalAlpha=1}
 
 // ---------- notas ----------
 // Depois da hora: a nota espera na corda enquanto ainda da para acertar; so desce quando vira erro
@@ -167,7 +184,7 @@ function quadro(){
   marcaTab();mostraBanda(t,ms);veu();if(naTab())return desenhaTab(t,W,H);
   if(!cn.deitada)for(const [a,b] of cn.trastes)linha(a,b,cn.cor,1);
   // tempo da musica: a linha forte e o comeco do compasso
-  const trave=dt=>cn.deitada?[cn.pos(-.5,dt),cn.pos(NC-.5,dt)]:[cn.ponto(0,-.8,dt),cn.ponto(maxCasa,-.8,dt)];
+  const trave=dt=>cn.deitada?[cn.pos(-.5,dt),cn.pos(NC-.5,dt)]:[cn.ponto(cn.A,-.8,dt),cn.ponto(cn.B,-.8,dt)];
   for(const [b,forte] of D.batidas||[]){if(b>=t+JANELA)break;if(b>t)linha(...trave(b-t),'#fff',forte?2:1,(forte?.5:.17)*Math.min(1,(JANELA-b+t)*3))}
   if(cn.deitada)linha(...trave(0),'#fff',3,.8);
   cordas();ligacoes();acordes();chegando()}   // de baixo para cima

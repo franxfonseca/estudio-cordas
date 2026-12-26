@@ -1,5 +1,5 @@
 // A musica aberta: carrega notas e audio, toca, pausa, e os controles da tela do jogo
-let musica,modo,parte,D,grupos=[],maxCasa=12,maisLonga=0,ac,bufs,sons={},fontes=[],gb,gr,tocando=false,base=0,inicio=0,dur=0,pedido=0,pulou=false;
+let musica,modo,parte,D,grupos=[],maisLonga=0,ac,bufs,sons={},fontes=[],gb,gr,tocando=false,base=0,inicio=0,dur=0,pedido=0,pulou=false;
 const agora=()=>tocando?Math.max(base,base+ac.currentTime-inicio):base;
 
 // ---------- audio e saida de som ----------
@@ -32,7 +32,7 @@ async function abrir(m,id,doInicio){
     const [notas,b,g,r,s]=await Promise.all([fetch(url(m,id+'.json')).then(r=>r.json()),som(m,'bass'),som(m,'guitar'),som(m,'resto'),leJson(m,'som'),prepararPalco(m)]);
     if(p!==pedido)return;d=notas;emOrdem(d.notas);d.batidas?.sort((a,b)=>a[0]-b[0]);bufs=modo==='bass'?[b,r,g]:[g,r,b];timbre(s?.[id]);
   }catch(e){if(p===pedido)$('play').textContent='Erro no '+e.message;return}
-  dur=bufs[0].duration;$('pos').max=dur;volume=medir(bufs);barraDe='';maxCasa=Math.max(12,...d.notas.map(n=>n.f));maisLonga=Math.max(0,...d.notas.map(n=>n.d-n.t));
+  dur=bufs[0].duration;$('pos').max=dur;volume=medir(bufs);barraDe='';focar(d.notas,dur);maisLonga=Math.max(0,...d.notas.map(n=>n.d-n.t));
   // grupo = notas que soam juntas. vivas: as que tem altura (nao abafadas); igual: para reconhecer a mesma nota repetida
   grupos=[];for(const n of d.notas){const u=grupos.at(-1);if(u&&n.t-u.t<.03)u.notas.push(n);else grupos.push({t:n.t,notas:[n]});n.g=grupos.at(-1)}
   for(const x of grupos){x.fim=Math.max(...x.notas.map(n=>n.d));x.vivas=x.notas.filter(n=>!n.x);x.igual=x.notas.map(n=>n.n).join()}
