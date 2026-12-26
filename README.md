@@ -1,6 +1,6 @@
 # String Hero
 
-Jogo de ritmo para tocar com **guitarra ou baixo de verdade**, no estilo Rocksmith e Guitar Hero. Roda no próprio PC, pelo navegador: você liga o instrumento, as notas vêm pela pista e o jogo escuta se você acertou. Tem carreira com 41 músicas, treino com tablatura, afinador, placar e conquistas.
+Jogo de ritmo para tocar com **guitarra ou baixo de verdade**, no estilo Rocksmith e Guitar Hero. Roda no próprio PC, pelo navegador: você liga o instrumento, as notas vêm pela pista e o jogo escuta se você acertou. Tem carreira com 40 músicas, treino com tablatura, afinador, placar e conquistas.
 
 > **Este repositório tem só o código.** Os MP3, as tabs e as capas não estão aqui, porque pertencem aos artistas e às gravadoras. Este guia mostra como conseguir cada parte.
 >
@@ -114,7 +114,6 @@ A coluna **Pasta** é o nome usado em `tabs\` e em `musicas\`. Os arquivos exato
 |---|---|---|---|
 | 505 | Arctic Monkeys | `505` | [página](https://gprotab.net/en/tabs/arctic-monkeys) |
 | All My Life | Foo Fighters | `all-my-life` | [página](https://gprotab.net/en/tabs/foo-fighters) |
-| Another Brick in the Wall, Pt. 2 | Pink Floyd | `another-brick-in-the-wall` | [página](https://gprotab.net/en/tabs/pink-floyd) |
 | Arabella | Arctic Monkeys | `arabella` | [página](https://gprotab.net/en/tabs/arctic-monkeys) |
 | Are You Gonna Be My Girl | Jet | `are-you-gonna-be-my-girl` | [página](https://gprotab.net/en/tabs/jet) |
 | Around the World | Red Hot Chili Peppers | `around-the-world` | [página](https://gprotab.net/en/tabs/red-hot-chili-peppers) |
