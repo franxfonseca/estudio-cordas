@@ -1,6 +1,6 @@
 # String Hero
 
-Jogo de ritmo para tocar com **guitarra ou baixo de verdade**, no estilo Rocksmith e Guitar Hero. Roda no próprio PC, pelo navegador: você liga o instrumento, as notas vêm pela pista e o jogo escuta se você acertou. Tem carreira com 42 músicas, treino com tablatura, afinador, placar e conquistas.
+Jogo de ritmo para tocar com **guitarra ou baixo de verdade**, no estilo Rocksmith e Guitar Hero. Roda no próprio PC, pelo navegador: você liga o instrumento, as notas vêm pela pista e o jogo escuta se você acertou. Tem carreira com 41 músicas, treino com tablatura, afinador, placar e conquistas.
 
 > **Este repositório tem só o código.** Os MP3, as tabs e as capas não estão aqui, porque pertencem aos artistas e às gravadoras. Este guia mostra como conseguir cada parte.
 >
@@ -113,7 +113,6 @@ A coluna **Pasta** é o nome usado em `tabs\` e em `musicas\`. Os arquivos exato
 | Música | Artista | Pasta | Tabs do artista |
 |---|---|---|---|
 | 505 | Arctic Monkeys | `505` | [página](https://gprotab.net/en/tabs/arctic-monkeys) |
-| Alive | Pearl Jam | `alive` | [página](https://gprotab.net/en/tabs/pearl-jam) |
 | All My Life | Foo Fighters | `all-my-life` | [página](https://gprotab.net/en/tabs/foo-fighters) |
 | Another Brick in the Wall, Pt. 2 | Pink Floyd | `another-brick-in-the-wall` | [página](https://gprotab.net/en/tabs/pink-floyd) |
 | Arabella | Arctic Monkeys | `arabella` | [página](https://gprotab.net/en/tabs/arctic-monkeys) |

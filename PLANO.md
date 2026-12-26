@@ -62,7 +62,7 @@ Regra: uma etapa por vez. Só passa pra próxima depois que o Francisco testar. 
 - [ ] Limpar a cópia local depois que ele aprovar o site (envio: `site/enviar.mjs`)
 
 ## Carreira (pedido em 24/12/2026)
-- 42 músicas em 8 lugares (decidido em 25/12/2026): 5 por lugar e 7 no último, Turnê na gringa (6 + encore). Da mais fácil para a mais difícil. O lugar seguinte só libera depois de passar todas.
+- 42 músicas em 8 lugares (decidido em 25/12/2026) (26/12: Alive saiu, tab não encaixava; ficaram 41, falta escolher uma): 5 por lugar e 7 no último, Turnê na gringa (6 + encore). Da mais fácil para a mais difícil. O lugar seguinte só libera depois de passar todas.
 - Passar: música inteira, 70% das notas, do começo ao fim, em qualquer dificuldade (Fácil ±250, Médio ±180, Difícil ±120 ms). Estrelas: até 50% = 1, 50 = 2, 70 = 3, 85 = 4, 95 = 5. Pontos por nota: 100, 150 e 200. Quando voltar ao site: `api/placar.mjs` limita a 400 por nota e precisa subir para 800, e `RANK` (150 ms) sai. Baixo e guitarra são carreiras separadas. Errar muito não para a música.
 - Lugares: Garagem, Bar da esquina, Casa de show, Teatro, Arena, Festival (`app/carreira.js`).
 - [x] Menus em 3D no estilo PS2 (24/12/2026): camarim com câmera andando entre as telas, sons de corda, passagem de seis cordas até a música. A pista continua no visual Onda
