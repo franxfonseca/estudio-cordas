@@ -10,13 +10,15 @@ function alturaFina(p){
 const nomeCorda=c=>{const n=TOM[D.cordas[c]%12],iguais=D.cordas.filter(m=>m%12===D.cordas[c]%12);return n+(iguais.length>1?(c===D.cordas.indexOf(iguais[0])?' grave':' aguda'):'')};
 
 function abreAfinador(){
-  if($('jogo').hidden||!D)return;if(tocando)alternar();painel();afCorda=afPresa=-1;afLidas=[];afFoi=D.cordas.map(()=>false);afVisto=afBoa=0;
+  if($('jogo').hidden||!D)return;const tocava=tocando;if(tocando)alternar();afCorda=afPresa=-1;afLidas=[];afFoi=D.cordas.map(()=>false);afVisto=afBoa=0;
   const P=afPecas={nota:cria('b','n'),diz:cria('p','d'),quanto:cria('small'),fio:cria('div','fio'),bola:cria('i'),cordas:cria('div','cs'),liga:cria('button','cheio','Conectar instrumento'),fecha:cria('button','','Fechar')},drop=D.cordas[1]-D.cordas[0]===7;
   P.fio.append(P.bola);P.liga.onclick=()=>conectar();P.fecha.onclick=fechaAfinador;
   P.cordas.append(...D.cordas.map((_,c)=>{const b=cria('button','',TOM[D.cordas[c]%12]);b.title='Afinar só esta corda: '+nomeCorda(c);b.style.setProperty('--cor',corDe(c));b.onclick=()=>{b.blur();afPresa=afPresa===c?-1:c;afCorda=afPresa;afLidas=[];afBoa=0;mostraAfinador()};return b}));
   $('afina').replaceChildren(cria('h2','','Afinador'),cria('p','qual',drop?'Esta música é em drop D: a corda mais grave desce de E para D.':'Esta música é em afinação padrão.'),P.nota,P.fio,P.diz,P.quanto,P.cordas,P.liga,P.fecha);
-  $('afina').hidden=false;mostraAfinador();if(!fluxo?.active&&!anT)conectar()}
-function fechaAfinador(){$('afina').hidden=true;if(noMenu())$('continua').focus({preventScroll:true})}
+  $('afina').hidden=false;if(noMenu())painel();else if(afSo=!tocava||treino)abrePausa();mostraAfinador();if(!fluxo?.active&&!anT)conectar()}
+// aberto pela tecla A com a musica parada: fecha tudo junto
+let afSo=false;
+function fechaAfinador(){$('afina').hidden=true;chamaRodie();if(afSo){afSo=false;return fechaPausa()}if(noMenu())$('continua').focus({preventScroll:true})}
 
 // chamado pela escuta a cada quadro, com a nota que soa agora (ou null)
 function afinando(p){

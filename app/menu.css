@@ -86,9 +86,9 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}#start{animation:none}}
 /* menu da musica: a cena escurece em pontos de gibi, o Rodie-boy de um lado e a folha do outro */
 #pausa{position:fixed;inset:0;overflow:hidden;color:var(--tinta);background:radial-gradient(circle,#1b1022 34%,#0000 37%) 0 0/1.5vh 1.5vh,#1b1022b8}
-#rodie{position:absolute;left:7vw;bottom:-7vh;width:60.4vh;height:86vh;transform-origin:50% 100%;animation:rodievem .42s cubic-bezier(.2,1.35,.4,1) both}#rodie canvas:not(.balao){position:absolute;inset:0;width:100%;height:100%}
+#rodie{position:absolute;left:7vw;bottom:-7vh;width:86vh;height:86vh;transform-origin:32% 100%;animation:rodievem .42s cubic-bezier(.2,1.35,.4,1) both}#rodie canvas:not(.balao){position:absolute;inset:0;width:100%;height:100%}
 #rodie .balao{position:absolute;left:26vh;top:-6vh;width:38vh;animation:estala .3s .3s cubic-bezier(.2,1.9,.4,1) both;transform-origin:0 100%}@keyframes rodievem{from{transform:translate(-50vw,8vh) rotate(-14deg)}}
-#pausa .folha{right:7vw;width:min(39vw,760px);animation:cola .38s .08s cubic-bezier(.2,1.35,.4,1) backwards}#pausa.dentro .folha{width:min(47vw,900px)}#pausa.dentro #rodie{left:1vw}#pausa.dentro .balao{display:none}
+#pausa .folha{right:7vw;width:min(39vw,760px);animation:cola .38s .08s cubic-bezier(.2,1.35,.4,1) backwards}#pausa.dentro .folha{width:min(47vw,900px)}#pausa.dentro #rodie{left:1vw}
 #opc{display:grid;gap:.5vh}#opc button{position:relative;z-index:0;justify-self:start;font:400 5vh/1.2 Pincel;color:var(--tinta);border:0;padding:.5vh 2.4vh .8vh 1vh;outline:0;transition:transform .13s;white-space:nowrap}
 #opc button::before{content:"";position:absolute;inset:.3vh 0;z-index:-1;background:var(--cor);border:.55vh solid var(--tinta);box-shadow:.6vh .7vh 0 var(--tinta);transform:scaleX(0) skewX(-9deg);transform-origin:left;transition:transform .15s ease-out;filter:url(#tremido)}
 #opc button:focus{color:#fff3d2;-webkit-text-stroke:.9vh var(--tinta);paint-order:stroke fill;transform:translateX(1.4vh) rotate(-1deg)}#opc button:focus::before{transform:skewX(-9deg)}

@@ -4,7 +4,7 @@ import { TINTA, ret, elipse, curva, traco, forma, dentro, letra } from '../traco
 import { caveira } from '../pichacao.mjs';
 import { pecaN, tubo, tom, com, dobra, maoN, QUADRIL } from '../ferramentas.mjs';
 import { rosto, olhos, mecha } from '../nanquim.mjs';
-import { MEIO, INCL, guitarra } from '../instrumentos.mjs';
+import { MEIO, INCL, guitarra, baixoV } from '../instrumentos.mjs';
 export const PELE_R = '#efb98e'; const LOIRO = '#e9b93c', LUZ = '#fff0a8', RAIZ = '#8a5a1c';
 const cabeca = (k, f) => com(k, 0, -37, 0, () => f(k), .3);
 // jeito: roupa 'pizza' | 'equipe'; olho e boca; inc = tronco, cab = cabeca (radianos); vento = cabelo voando; e, d = [x, y, lado do cotovelo] de cada mao; pes = [[x, y], [x, y]]
@@ -27,7 +27,7 @@ export function rodie(k, { roupa = 'equipe', olho = 'abre', boca = 'riso', inc =
     else { // cinto: rolo de fita e molho de chaves
       forma(k, ret(-44, 6, 88, 10), '#2a1a18', 3.4); for (const [r, c] of [[19, '#cfd6d8'], [9, '#8a7a5a']]) forma(k, elipse(-34, 28, r), c, r > 10 ? 4.2 : 3); forma(k, elipse(-34, 28, 5), '#3a2a20', 2); forma(k, elipse(34, 24, 9), null, 3.4); for (const [x, a] of [[28, .3], [35, 0], [42, -.35]]) com(k, x, 30, a, () => { forma(k, ret(-3, 0, 6, 22), '#ffc93a', 2.4); traco(k, [[2, 14], [7, 14]], 2.6, TINTA, false) }) }
     if (colete) for (const l of [-1, 1]) pecaN(k, l < 0 ? [[-48, -116], [-20, -128], [-15, -92], [-19, -40], [-21, 12], [-42, 14], [-43, -50]] : [[20, -128], [48, -116], [43, -50], [42, 14], [21, 12], [19, -40], [15, -92]], '#5b8bcb', 4.6, () => forma(k, [[l * 16, -124], [l * 36, -120], [l * 20, -84]], '#8fb4e2', 3));
-    if (toca) com(k, ...MEIO.guitarra, INCL.guitarra, () => guitarra(k)); noPeito?.(k);
+    if (toca) { const q = toca === 'baixo' ? 'baixo' : 'guitarra'; com(k, ...MEIO[q], INCL[q], () => q === 'baixo' ? baixoV(k) : guitarra(k)) } noPeito?.(k);
     pecaN(k, [[-10, -14 - 124], [10, -14 - 124], [13, -116], [0, -108], [-13, -116]], tom(PELE_R, -.16), 3.6);
     com(k, 0, -126, cab, () => cabeca(k, () => {
       for (const l of [-1, 1]) forma(k, curva([[l * 78, -22], [l * 106, -32], [l * 108, 6], [l * 80, 18]], true, 4), PELE_R, 10);

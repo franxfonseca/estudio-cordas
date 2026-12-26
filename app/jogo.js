@@ -79,7 +79,7 @@ async function alternar(){if($('play').disabled)return;await ac.resume();if(!toc
 function pula(t){const v=tocando;if(v)parar();base=t;pulou=true;zerar(t);if(v)tocar()}
 
 // ---------- paineis ----------
-function painel(id){for(const p of ['som','ajustes'])$(p).hidden=p!==id;$('pausa').classList.toggle('dentro',!!id);$('ptitulo').textContent=id?$('b'+id).textContent:jaTocou?'Pausa':'Menu'} // dentro do menu de pausa; sem id, volta as opcoes
+function painel(id){for(const p of ['som','ajustes'])$(p).hidden=p!==id;$('pausa').classList.toggle('dentro',!!id);$('ptitulo').textContent=id?$('b'+id).textContent:jaTocou?'Pausa':'Menu';chamaRodie()} // dentro do menu de pausa; sem id, volta as opcoes
 // Sugestao de som: so mostra, nao mexe na pedaleira nem no jogo
 function timbre(s){
   $('bsom').hidden=!s;if(!s){$('som').hidden=true;return}
