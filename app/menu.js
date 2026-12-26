@@ -53,7 +53,8 @@ async function carrega(denovo){
 let assinatura='';
 function cartazes(){const d=CARREIRA.map((l,k)=>({nome:l.nome,aberto:aberto(inst,k),linha:aberto(inst,k)?feitas(inst,k)+' DE '+l.musicas.length:l.musicas.length+' MÚSICAS'})),s=JSON.stringify(d);if(s!==assinatura){assinatura=s;Cena.lugares(d)}escreve();mostraCase()}
 async function ir(t){
-  if(t==='carreira'&&telaAtual!=='carreira'&&!veioDoJogo&&!vistas().includes(CENA_DE[0]))return historiaDe(CENA_DE[0],()=>ir('carreira'));
+  // cena ainda nao vista toca antes da carreira; depois de passar um encore, o cartaz do lugar novo ja aparece aberto
+  if(t==='carreira'&&(telaAtual!=='carreira'||veioDoJogo)){const c=pendente();if(c)return historiaDe(c,()=>{if(novoLugar>=0){novoLugar=-1;veioDoJogo=false;telaAtual=''}ir('carreira')})}
   const de=telaAtual;telaAtual=t;
   if(!await carrega()){telaAtual=t='lib'}
   if(telaAtual!==t||t==='titulo'&&!$('jogo').hidden)return;
@@ -63,14 +64,15 @@ async function ir(t){
   if(telaAtual!==t)return;if(t!=='titulo')confere();
   await ({titulo(){},inicio:telaInicio,carreira:telaCarreira,lib:biblioteca,treino(){abreQuarto(+$('treino').style.getPropertyValue('--chega').slice(0,-2));return biblioteca()},tplacar:telaPlacar,conq:telaConquistas,opcoes:telaOpcoes,tsom:telaTeste})[t]();
 }
-// Historia da carreira: em que lugar cada cena fica guardada para rever. Quem desenha e toca e o historia.js
-const CENA_DE={0:'abertura'},vistas=()=>lerJ('vistas',[]);let cenaNoAr=null;
+// Historia da carreira: uma cena antes de cada lugar e o fim depois do ultimo encore. Quem desenha e toca e o historia.js
+const CENA_DE=['abertura','bar','festa','casa','teatro','arena','festival','gringa'],vistas=()=>lerJ('vistas',[]);let cenaNoAr=null;
+const pendente=()=>[...CENA_DE.filter((_,k)=>aberto(inst,k)),...passou(inst,CARREIRA.at(-1).musicas.at(-1))?['fim']:[]].find(c=>!vistas().includes(c));
 function historiaDe(id,depois){
-  if(cenaNoAr||$('cortina').className==='fecha')return;audio();ac.resume();const T=$('historia');
+  if(cenaNoAr)return;audio();ac.resume();const T=$('historia'),l=CARREIRA[CENA_DE.indexOf(id)];
   const c=cenaNoAr=Historia.nova(id,T,ac,{nome:NOME,calmo:parado.matches,aoFalar:t=>T.querySelector('.lido').textContent=t,fim(){
-    guarda('vistas',JSON.stringify([...new Set([...vistas(),id])]));cortina(()=>{T.hidden=true;c.mata();cenaNoAr=null;Cena.liga(true);depois()},'Garagem','Onde tudo começa')}});
+    guarda('vistas',JSON.stringify([...new Set([...vistas(),id])]));cortina(()=>{T.hidden=true;c.mata();cenaNoAr=null;Cena.liga(true);depois()},l?l.nome:'Obrigado!',l?l===CARREIRA[0]?'Onde tudo começa':'':'Boa noite!')}});
   c.prepara().catch(e=>{console.warn('historia:',e);c.falhou=true});
-  cortina(()=>{T.hidden=false;Cena.liga(false)},'Anos depois…','num bar qualquer',()=>{if(c.falhou){c.sai();return true}if(!c.pronta)return false;if(c.i<0)c.comeca();return true})}
+  cortina(()=>{T.hidden=false;$('jogo').hidden=true;Cena.liga(false)},...Historia.placa(id),()=>{if(c.falhou){c.sai();return true}if(!c.pronta)return false;if(c.i<0)c.comeca();return true})}
 addEventListener('keydown',e=>{if(!cenaNoAr||/^F\d/.test(e.key))return;e.stopImmediatePropagation();e.preventDefault();if(e.repeat||$('cortina').className==='fecha')return;if(e.code==='Escape')cenaNoAr.sai();else if(/^(Enter|NumpadEnter|Space|ArrowRight|ArrowDown)$/.test(e.code))cenaNoAr.avanca()},true);
 $('historia').onclick=()=>cenaNoAr?.avanca();
 // Entrada da musica: seis cordas fecham a tela, aparece o nome, e abrem quando o audio carregou
@@ -124,7 +126,7 @@ function telaCarreira(){
     else f.push(cria('p','','Nenhuma música '+(inst==='bass'?'de baixo':'de guitarra')+' aqui ainda.'))}
   const nav=cria('div','nav'),seta=(d,n)=>{const b=cria('button','',d<0?'‹':'›');b.setAttribute('aria-label',n);b.disabled=!CARREIRA[k+d];b.onclick=()=>mudaLugar(lugar+d);return b};
   nav.append(seta(-1,'Lugar anterior'),cria('span','',(k+1)+' de '+CARREIRA.length),seta(1,'Próximo lugar'));
-  if(vistas().includes(CENA_DE[k])){const b=cria('button','rever','Rever a história');b.onclick=()=>historiaDe(CENA_DE[k],()=>ir('carreira'));nav.append(b)}
+  for(const [c,n] of [[CENA_DE[k],'Rever a história'],...k===CARREIRA.length-1?[['fim','Rever o final']]:[]])if(vistas().includes(c)){const b=cria('button','rever',n);b.onclick=()=>{if($('cortina').className!=='fecha')historiaDe(c,()=>ir('carreira'))};nav.append(b)}
   const fo=folha('papel',cabecalho(ok?'Setlist':'Trancado',...trocaInst(telaCarreira)),...f,cria('p','total',total+' de '+CARREIRA.reduce((s,l)=>s+l.musicas.length*5,0)+' estrelas na turnê'));fo.style.setProperty('--cor',COR_LUGAR[k]);
   T.replaceChildren(fo,nav);
   if(novoEncore){novoEncore=false;setTimeout(()=>{if(telaAtual==='carreira'&&$('jogo').hidden)acorde()},900)}

@@ -17,7 +17,7 @@ export async function abre({ url = '/', tam = '1920,1080', pronto = 'typeof tela
   function cmd(method, params = {}) { return new Promise(r => { esperando.set(++id, r); ws.send(JSON.stringify({ id, method, params })) }) }
   const js = async x => { const r = await cmd('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: x }); return r.exceptionDetails ? 'ERRO ' + JSON.stringify(r.exceptionDetails.exception?.description) : r.result?.value };
   await cmd('Runtime.enable'); for (let i = 0; i < 100 && await js(`document.readyState==="complete"&&${pronto}`) !== true; i++) await dorme(100);
-  if (!historia) await js("typeof guarda==='function'&&guarda('vistas','[\"abertura\"]')"); // senao a carreira abre com a cena
+  if (!historia) await js("typeof guarda==='function'&&guarda('vistas',JSON.stringify([...typeof CENA_DE==='object'?CENA_DE:[],'fim']))"); // senao a carreira abre com a cena
   const foto = async (nome, extra) => { const p = Buffer.from((await cmd('Page.captureScreenshot', extra)).data, 'base64'); if (nome) fs.writeFileSync(`${process.env.FOTOS ?? 'teste'}/v_${nome}.png`, p); return p };
   const tecla = c => js(`(document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{code:'${c}',key:'${c}',bubbles:true,cancelable:true}))`);
   return { cmd, js, foto, tecla, fecha, erros, porta }

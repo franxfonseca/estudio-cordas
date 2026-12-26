@@ -12,17 +12,9 @@ import { garrafa } from '../lugares/bar.mjs';
 import { rodie, caixaPizza, fatia } from './rodie.mjs';
 import { musico } from './banda.mjs';
 import { COMPASSO } from './som.mjs';
+import { raios, reticula, impacto, falando, amp } from './coisas.mjs';
 const guarda = guardadoEm, poe = (g, s, x, y, e = 1, a = 0) => com(g, x, y, a, () => cola(g, s), e);
 const CR = [340, 460, 170, 420], roda = (g, id, x, y, e, o, a = 0, vira = 1) => com(g, x, y, a, () => cola(g, guarda('rodie/' + id, CR, e, k => rodie(k, o))), e * vira, e);
-const raios = (k, x, y, n, r, cor, miolo = 0, gira = 0) => { k.fillStyle = cor; for (let i = 0; i < n; i++) { const a = gira + i / n * 6.2832, l = 3.1416 / n * ale(.7, 1.1); k.beginPath(); k.moveTo(x + Math.cos(a) * miolo, y + Math.sin(a) * miolo); k.lineTo(x + Math.cos(a - l) * r, y + Math.sin(a - l) * r); k.lineTo(x + Math.cos(a + l) * r, y + Math.sin(a + l) * r); k.fill() } };
-const reticula = (k, x, y, w, h, cor, passo = 22, max = 9) => { k.fillStyle = cor; for (let j = 0; j * passo < h; j++) for (let i = 0; i * passo < w; i++) { const r = max * (j * passo / h); if (r < .8) continue; k.beginPath(); k.arc(x + i * passo + (j % 2) * passo / 2, y + j * passo, r, 0, 7); k.fill() } };
-const impacto = (k, x, y, r0, r1, n, esp, cor = TINTA) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + ale(-.08, .08), q = ale(.8, 1.2); traco(k, [[x + Math.cos(a) * r0 * q, y + Math.sin(a) * r0 * q], [x + Math.cos(a) * r1 * q, y + Math.sin(a) * r1 * q]], esp * ale(.6, 1.2), cor, false) } };
-const falando = (t, seg) => t < seg && Math.floor(t * 7) % 2;
-
-// ---------- o amplificador do Zeca: origem no chao, no meio ----------
-const AMP = [380, 460, 190, 430];
-const amp = vivo => guarda('amp/' + (vivo ? 'v' : 'm'), AMP, 2.35, k => { pecaN(k, ret(-130, -250, 260, 246), '#4a3266', 6); for (const x of [-104, 82]) forma(k, ret(x, -8, 22, 12), '#15101c', 3); const g = ret(-112, -234, 224, 214); forma(k, g, '#c9a869', 5); dentro(k, g, () => { hachura(k, -112, -234, 224, 214, 9, 1.6, '#9a7c44'); hachura(k, -112, -234, 224, 214, 9, 1.6, '#9a7c44', -1) }); falante(k, -55, -128, 50, { rasgado: true }); falante(k, 57, -128, 50, { fita: true });
-  pecaN(k, ret(-122, -332, 244, 80), '#2f2340', 6); forma(k, ret(-110, -318, 220, 50), vivo ? '#ffc93a' : '#a58a3a', 4); for (let i = 0; i < 5; i++) { forma(k, elipse(-88 + i * 32, -293, 11), '#d8323c', 3.4); traco(k, [[-88 + i * 32, -293], [-88 + i * 32 + (i % 2 ? 7 : -5), -301]], 3, '#fff3d2', false) } forma(k, elipse(86, -293, 12), vivo ? '#ff4f3a' : '#4a2a30', 4); if (vivo) forma(k, elipse(83, -297, 4), '#fff3d2', 0); traco(k, curva([[-36, -332], [-30, -352], [30, -352], [36, -332]], false), 13); traco(k, curva([[-36, -332], [-30, -352], [30, -352], [36, -332]], false), 6, '#8a5a38', false); com(k, 60, -44, -.08, () => { forma(k, ret(-44, -13, 88, 26), '#f6ead0', 3.4); letra(k, 'ZECA', 0, 9, 24, 80, TINTA, 'Marcador') }) });
 
 // ---------- 1. o bar ----------
 const Q1 = { q: [0, 0, 1300, 1000],
