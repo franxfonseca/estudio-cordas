@@ -27,7 +27,7 @@ function focar(notas,dur){
 const foco=(l,t)=>{const x=Math.max(0,Math.min(l.length-1,t*PASSOS)),i=Math.floor(x),y=l[i];return y+((l[i+1]??y)-y)*(x-i)};
 function visao(){
   const deitada=$('visao').value==='tab',A=foco(focoA,t),B=foco(focoB,t),n=B-A,de=[W,H,NC,!!banda,deitada||A.toFixed(3)+'/'+B.toFixed(3)].join();if(de===vistaDe)return vista;vistaDe=de;
-  if(deitada){const X=W*.25,V=W*.65/JANELA,E=Math.min(H*.085,70),Y=H*(banda?.7:.5)+(NC-1)*E/2;return vista={deitada,larg:E*.95,alt:E*.62,cauda:E*.15,X,pos:(c,dt)=>[X+dt*V,Y-c*E,1]}}
+  if(deitada){const X=W*.25,V=W*.65/JANELA,E=Math.min(H*.085,70),Y=H*(banda?.7:.5)+(NC-1)*E/2;return vista={deitada,larg:E*.95,alt:E*.62,cauda:E*.15,X,pos:(c,dt)=>[X+dt*V,Y-(NC-1-c)*E,1]}}
   // corda solta: na borda esquerda, onde quer que a escala esteja
   const x=f=>f?f-.5:A,ponto=(casa,c,dt)=>{const k=1/(1+dt*1.1);return[W/2+(casa-(A+B)/2)*W*.86/n*k,(banda?H*.28+H*.52*k:H*.1+H*.7*k)-c*H*(.24/NC)*k,k]};
   // no Braco a mizona fica em cima e a mizinha embaixo, perto de quem toca
